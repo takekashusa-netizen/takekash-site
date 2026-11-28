@@ -49,11 +49,11 @@ label{display:block;font-size:11px;font-weight:600;color:var(--mute);text-transf
 
 <section id="app" hidden>
   <nav class="tabs" role="tablist">
-    <button data-t="command" aria-selected="true">Command Center</button><button data-t="overview">Overview</button><button data-t="jobs">Clip jobs</button>
+    <button data-t="command" aria-selected="true">Command Center</button><button data-t="overview">Overview</button><button data-t="jobs">Clip jobs</button><button data-t="crew">Clip Crew</button>
     <button data-t="inbox">Inbox</button><button data-t="contacts">Customers</button><button data-t="leads">Outreach</button>
     <button data-t="orders">Orders</button><button data-t="streams">Streams</button><button data-t="stats">Stats</button><button data-t="social">Social</button><button data-t="email">Email</button><button data-t="system">System</button>
   </nav>
-  <div id="v-command"></div><div id="v-overview" hidden></div><div id="v-jobs" hidden></div><div id="v-inbox" hidden></div><div id="v-contacts" hidden></div><div id="v-leads" hidden></div><div id="v-orders" hidden></div><div id="v-streams" hidden></div><div id="v-stats" hidden></div><div id="v-social" hidden></div><div id="v-email" hidden></div><div id="v-system" hidden></div>
+  <div id="v-command"></div><div id="v-overview" hidden></div><div id="v-jobs" hidden></div><div id="v-crew" hidden></div><div id="v-inbox" hidden></div><div id="v-contacts" hidden></div><div id="v-leads" hidden></div><div id="v-orders" hidden></div><div id="v-streams" hidden></div><div id="v-stats" hidden></div><div id="v-social" hidden></div><div id="v-email" hidden></div><div id="v-system" hidden></div>
 </section>
 </div>
 <div class="dlg" id="dlg" hidden><div class="card" id="dlgc"></div></div>
@@ -64,7 +64,7 @@ label{display:block;font-size:11px;font-weight:600;color:var(--mute);text-transf
   const ago = (iso) => { if (!iso) return "never"; const s = (Date.now() - Date.parse(iso)) / 1000; return s < 90 ? `${Math.round(s)}s ago` : s < 5400 ? `${Math.round(s / 60)} min ago` : s < 172800 ? `${Math.round(s / 3600)} h ago` : new Date(iso).toLocaleDateString(); };
   const when = (iso) => iso ? new Date(iso).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit" }) : "";
   let token = null, data = null;
-  const TABS = ["command", "overview", "jobs", "inbox", "contacts", "leads", "orders", "streams", "stats", "social", "email", "system"];
+  const TABS = ["command", "overview", "jobs", "crew", "inbox", "contacts", "leads", "orders", "streams", "stats", "social", "email", "system"];
   try { token = localStorage.getItem("tk_admin"); } catch {}
   const q = new URLSearchParams(location.search).get("t");
   if (q) { token = q; try { localStorage.setItem("tk_admin", q); } catch {} history.replaceState(null, "", "/admin/hub"); }
@@ -77,6 +77,43 @@ label{display:block;font-size:11px;font-weight:600;color:var(--mute);text-transf
   }
   function show(on) { $("signin").hidden = on; $("app").hidden = !on; $("out").hidden = !on; $("refresh").hidden = !on; }
 
+  // ---------- Clip Crew review queue (Mac pushes plans; you approve here; the Mac renders on its next check-in)
+  const crewApi = (method, body, qs = "") => fetch("/api/crew-sync" + qs, { method, headers: { Authorization: `Bearer ${token}`, ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const imgCache = {};
+  async function crewLoad() {
+    const r = await crewApi("GET"); if (!r.ok) { $("v-crew").innerHTML = `<div class="card"><p class="bad">Couldn't load the Clip Crew queue (${r.status}).</p></div>`; return; }
+    const d = await r.json();
+    const head = `<div class="card"><h2>Clip Crew review</h2><p class="mute small">Your Mac plans clips with <code>python3 crew.py plan &lt;video&gt; --job &lt;name&gt;</code> and sends them here. Tick the clips to keep, then approve. The Mac renders them on its next check-in (every 5 min). Last Mac sync: ${health(d.lastSync && d.lastSync.at, 12)}</p></div>`;
+    if (!d.jobs.length) { $("v-crew").innerHTML = head + `<div class="card"><p class="mute">No crew jobs yet.</p></div>`; return; }
+    $("v-crew").innerHTML = head + d.jobs.map((j) => {
+      const dec = j.decision;
+      const state = dec ? (dec.applied ? `<span class="ok">Done ${ago(dec.appliedAt)}: ${esc((dec.result && dec.result.rendered || []).length)} rendered</span>` : `<span class="warn">Approved ${ago(dec.at)}, waiting for the Mac</span>`) : `<span class="mute">${esc(j.status)}</span>`;
+      const rows = j.clips.map((c) => `<div class="card" style="margin:.6rem 0">
+        <label style="display:flex;gap:.6rem;align-items:flex-start"><input type="checkbox" data-crew="${esc(j.job)}" value="${esc(c.id)}" ${c.status === "queued" ? "checked" : ""} ${c.status === "error" ? "disabled" : ""}>
+        <span><b>${esc(c.id)}</b> · ${c.score ?? "-"}/100 · <span class="${c.status === "queued" ? "ok" : c.status === "rejected" || c.status === "error" ? "bad" : "warn"}">${esc(c.status)}</span> · ${esc(c.archetype)}<br>${esc(c.title || "(no title)")}
+        <br><span class="small mute">${esc((c.codes || []).join(", "))}${c.src && c.src.length ? ` · source ${Number(c.src[0]).toFixed(1)}-${Number(c.src[1]).toFixed(1)}s` : ""}</span>
+        ${c.why && c.why.length ? `<br><span class="small mute">${esc(c.why.join(" · "))}</span>` : ""}${c.error ? `<br><span class="small bad">${esc(c.error)}</span>` : ""}</span></label>
+        <img data-img="${esc(j.job)}/${esc(c.id)}" alt="storyboard ${esc(c.id)}" style="width:100%;margin-top:.5rem;border-radius:8px;display:none"></div>`).join("");
+      return `<div class="card"><h2>${esc(j.job)}</h2><p class="small mute">${esc(j.source)} · pushed ${ago(j.at)} · ${state}</p>${rows}
+        <label class="small"><input type="checkbox" data-post="${esc(j.job)}"> Also post live after rendering (otherwise a test run of the posts)</label><br>
+        <button data-approve="${esc(j.job)}">Approve ticked clips</button></div>`;
+    }).join("");
+    document.querySelectorAll("img[data-img]").forEach(async (im) => {
+      const k = im.dataset.img;
+      if (!imgCache[k]) { const r2 = await crewApi("GET", null, "?img=" + encodeURIComponent(k).replace("%2F", "/")); if (!r2.ok) return; imgCache[k] = URL.createObjectURL(await r2.blob()); }
+      im.src = imgCache[k]; im.style.display = "block";
+    });
+    document.querySelectorAll("button[data-approve]").forEach((b) => b.onclick = async () => {
+      const job = b.dataset.approve;
+      const ids = [...document.querySelectorAll(`input[data-crew="${CSS.escape(job)}"]:checked`)].map((x) => x.value);
+      const post = document.querySelector(`input[data-post="${CSS.escape(job)}"]`).checked;
+      b.disabled = true; b.textContent = "Sending…";
+      const r3 = await (await crewApi("POST", { action: "decide", job, approve: ids, post })).json();
+      if (r3.error) { b.disabled = false; b.textContent = "Approve ticked clips"; $("v-crew").insertAdjacentHTML("afterbegin", `<div class="card"><p class="bad">${esc(r3.error)}</p></div>`); return; }
+      crewLoad();
+    });
+  }
+
   function health(iso, okMin) { if (!iso) return '<span class="bad">never</span>'; const m = (Date.now() - Date.parse(iso)) / 60000; return `<span class="${m <= okMin ? "ok" : "warn"}">${ago(iso)}</span>`; }
 
   // ---------- Command Center: every feature in one place (actions, tabs, tools, Mac commands)
@@ -84,6 +121,7 @@ label{display:block;font-size:11px;font-weight:600;color:var(--mute);text-transf
     ["Sell clips", [
       ["New clip job", "Long video in, short high-impact clips out (first 3 free for customers).", {form: "clip"}],
       ["Clip jobs", "Every job: waiting, in progress, delivered, failed.", {tab: "jobs"}],
+      ["Clip Crew review", "Approve clips your Mac planned. It renders them on its next check-in.", {tab: "crew"}],
       ["Streams", "Your own streams queued for clipping.", {tab: "streams"}],
       ["Orders", "Paid orders and done-for-you requests.", {tab: "orders"}],
     ]],
@@ -212,7 +250,7 @@ label{display:block;font-size:11px;font-weight:600;color:var(--mute);text-transf
     $("v-system").innerHTML = `<div class="card"><h2>Health check</h2>${d.health ? (d.health.problems.length ? `<ul>${d.health.problems.map((p) => `<li${p.severity === "info" ? ' class="mute"' : ""}>${esc(p.text)}${p.severity === "info" ? " <span class=\"small\">(no email)</span>" : ""}</li>`).join("")}</ul>` : '<p>All good.</p>') + `<p class="mute small">Checked ${esc(when(d.health.at))}; you get an email when something breaks.</p>` : '<p class="mute">First check runs within 15 minutes.</p>'}</div><div class="card"><h2>Where everything runs</h2><table>
       <tr><td>Website + APIs</td><td><a href="https://app.netlify.com/projects/takekash/deploys" target="_blank" rel="noopener">Netlify deploys</a></td></tr>
       <tr><td>Clip engine runs</td><td><a href="https://github.com/takekashusa-netizen/autoclip-pipeline/actions/workflows/customer-job.yml" target="_blank" rel="noopener">GitHub Actions</a></td></tr>
-      <tr><td>Clip downloads storage</td><td><a href="https://railway.com/project/21752529-23a0-4732-960e-16dc11a45eb0" target="_blank" rel="noopener">Railway bucket</a></td></tr>
+      <tr><td>Video storage (uploads + delivered clips)</td><td><a href="https://secure.backblaze.com/b2_buckets.htm" target="_blank" rel="noopener">Backblaze B2</a></td></tr>
       <tr><td>Gmail sender</td><td><a href="https://script.google.com/home" target="_blank" rel="noopener">Apps Script</a></td></tr>
       <tr><td>Payments</td><td><a href="https://dashboard.stripe.com" target="_blank" rel="noopener">Stripe</a></td></tr>
       <tr><td>Older stats dashboard</td><td><a href="/admin.html">admin.html</a></td></tr></table></div>
@@ -301,6 +339,7 @@ label{display:block;font-size:11px;font-weight:600;color:var(--mute);text-transf
   document.querySelectorAll("nav.tabs button").forEach((b) => b.onclick = () => {
     document.querySelectorAll("nav.tabs button").forEach((x) => x.setAttribute("aria-selected", x === b));
     TABS.forEach((t) => $(`v-${t}`).hidden = t !== b.dataset.t);
+    if (b.dataset.t === "crew") crewLoad();
   });
   $("sf").onsubmit = async (e) => { e.preventDefault(); $("sm").textContent = "Sending…";
     const r = await (await fetch("/api/admin-hub/signin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: $("se").value }) })).json();
