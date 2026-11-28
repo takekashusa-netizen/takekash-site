@@ -102,6 +102,15 @@ label{display:block;font-size:11px;font-weight:600;color:var(--mute);text-transf
       ["Customer portal", "What customers see after they pay.", {url: "/portal"}],
       ["Ebooks", "Ebook store.", {url: "/ebooks"}],
     ]],
+    ["Clip Crew agents (run on your Mac, in autoclip-pipeline)", [
+      ["1. Plan clips", "Scout, lead agent, Clipper workers and Judge build a scored review queue. Nothing renders yet.", {cmd: "python3 crew.py plan <video.mp4> --job <job>"}],
+      ["2. Review queue", "Scores, failure codes and storyboards for every clip.", {cmd: "python3 crew.py status <job>\nopen projects/<job>/crew/APPROVAL.md"}],
+      ["3. Approve", "Your call. The queue, or exactly the clips you name.", {cmd: "python3 crew.py approve <job>\npython3 crew.py approve <job> --only clip01,clip03"}],
+      ["4. Render", "Approved clips only: tight cut, safe-zone captions, bleeps, Made by TakeKash, thumbnail.", {cmd: "python3 crew.py render <job>"}],
+      ["5. Post", "SEO packs and scheduled slots. Dry run first, then live.", {cmd: "python3 crew.py post <job>\npython3 crew.py post <job> --live"}],
+      ["6. Report", "Real numbers feed the next run.", {cmd: "python3 crew.py report <job>"}],
+      ["Drive it from Claude", "MCP server: crew_plan, crew_status, crew_approve, crew_render, crew_post, crew_report.", {cmd: "python3 mcp_server.py"}],
+    ]],
     ["In-house studio (run on your Mac, in autoclip-pipeline)", [
       ["Clip a long video", "Transcript, best moments, vertical clips with captions.", {cmd: "./clip_pipeline.sh <job> tiktok --clip-length 45 --clip-count 8 --content-type podcast"}],
       ["Studio package", "Tighten, hook first, thumbnails, Made by TakeKash, by tier.", {cmd: "python3 studio.py run --tier premium <clips_dir>"}],
