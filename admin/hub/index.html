@@ -183,7 +183,14 @@ label{display:block;font-size:11px;font-weight:600;color:var(--mute);text-transf
     document.querySelectorAll("[data-cctab]").forEach((b) => b.onclick = () => pick(b.dataset.cctab));
     document.querySelectorAll("[data-ccact]").forEach((b) => b.onclick = async () => { b.disabled = true; b.textContent = "Running…"; await doAct(JSON.parse(b.dataset.ccact)); });
     document.querySelectorAll(".cmd").forEach((c) => c.onclick = () => { try { navigator.clipboard.writeText(c.textContent); c.style.borderColor = "var(--kash)"; } catch {} });
-    const mk = $("ccmac"); if (mk) mk.onclick = () => { try { navigator.clipboard.writeText(token); $("ccmacm").textContent = "Copied. It's your sign-in key: keep it private."; } catch { $("ccmacm").textContent = "Copy failed"; } };
+    const mk = $("ccmac"); if (mk) mk.onclick = async () => {
+      const m = $("ccmacm");
+      try { await navigator.clipboard.writeText(token); m.textContent = "Copied on this device. It's your sign-in key: keep it private. (On a phone? Open the Command Center on the Mac instead.)"; }
+      catch {                                            // clipboard blocked: show it once in a box to select + copy
+        m.innerHTML = `Your browser blocked copying. Select all in the box and copy it (keep it private):<br><textarea readonly rows="3" style="width:100%" id="ccmackey"></textarea>`;
+        const t = $("ccmackey"); t.value = token; t.focus(); t.select();
+      }
+    };
     const go = $("ccgo"); if (go) go.onclick = async () => {
       $("ccm").textContent = "Sending…";
       const r = await fetch("/api/clip-request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: $("ccu").value.trim(), email: $("cce").value.trim() }) });
