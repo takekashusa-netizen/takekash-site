@@ -50,7 +50,7 @@ export default async (req) => {
   const now = new Date().toISOString();
 
   if (body.action === "pull") {
-    await store.setJSON("lastSync", { at: now });
+    await store.setJSON("lastSync", { at: now, keyExpires: Number.isFinite(body.keyExpires) ? body.keyExpires : null });
     const out = [];
     for (const { key } of (await store.list({ prefix: "decision:" })).blobs) {
       const d = await store.get(key, { type: "json" }); if (d && !d.applied) out.push(d);
@@ -72,7 +72,8 @@ export default async (req) => {
       if (buf.length > MAX_IMG || buf[0] !== 0xff || buf[1] !== 0xd8) continue;          // JPEG only
       await store.set(`img:${job}:${cid}`, buf); imgs++;
     }
-    await store.setJSON("lastSync", { at: now });
+    const prev = (await store.get("lastSync", { type: "json" })) || {};
+    await store.setJSON("lastSync", { ...prev, at: now });
     return json(200, { ok: true, clips: clips.length, images: imgs });
   }
   if (body.action === "decide") {

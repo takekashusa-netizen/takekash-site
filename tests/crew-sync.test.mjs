@@ -25,7 +25,8 @@ ok((await call(owner, null, "?img=../etc/clip01")).status === 400, "image path c
 ok((await call(owner, { action: "decide", job: "stream1", approve: ["clip99"] })).status === 400, "can't approve a clip that isn't in the queue");
 r = await (await call(owner, { action: "decide", job: "stream1", approve: ["clip01", "clip99"], post: true })).json();
 ok(r.decision.approve.join() === "clip01" && r.decision.post === true, "owner decision stored (unknown ids dropped)");
-let p = await (await call(owner, { action: "pull" })).json();
+let p = await (await call(owner, { action: "pull", keyExpires: 1800000000000 })).json();
+ok((await (await call(owner)).json()).lastSync.keyExpires === 1800000000000, "Mac key expiry shown to the owner");
 ok(p.decisions.length === 1 && p.decisions[0].approve[0] === "clip01", "Mac pulls the pending decision");
 ok((await call(owner, { action: "applied", job: "stream1", result: { rendered: ["clip01.final.mp4"] } })).status === 200, "Mac reports it applied");
 p = await (await call(owner, { action: "pull" })).json();

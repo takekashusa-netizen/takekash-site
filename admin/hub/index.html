@@ -83,7 +83,7 @@ label{display:block;font-size:11px;font-weight:600;color:var(--mute);text-transf
   async function crewLoad() {
     const r = await crewApi("GET"); if (!r.ok) { $("v-crew").innerHTML = `<div class="card"><p class="bad">Couldn't load the Clip Crew queue (${r.status}).</p></div>`; return; }
     const d = await r.json();
-    const head = `<div class="card"><h2>Clip Crew review</h2><p class="mute small">Your Mac plans clips with <code>python3 crew.py plan &lt;video&gt; --job &lt;name&gt;</code> and sends them here. Tick the clips to keep, then approve. The Mac renders them on its next check-in (every 5 min). Last Mac sync: ${health(d.lastSync && d.lastSync.at, 12)}</p></div>`;
+    const head = `<div class="card"><h2>Clip Crew review</h2><p class="mute small">Your Mac plans clips with <code>python3 crew.py plan &lt;video&gt; --job &lt;name&gt;</code> and sends them here. Tick the clips to keep, then approve. The Mac renders them on its next check-in (every 5 min). Last Mac sync: ${health(d.lastSync && d.lastSync.at, 12)}${(() => { const x = d.lastSync && d.lastSync.keyExpires; if (!x) return ""; const days = Math.floor((x - Date.now()) / 86400000); return days < 5 ? ` · <span class="${days < 0 ? "bad" : "warn"}">Mac key ${days < 0 ? "expired" : `expires in ${days} day(s)`}: Command Center → Your Mac → Copy Mac key, then re-save it on the Mac</span>` : ` · Mac key good for ${days} days`; })()}</p></div>`;
     if (!d.jobs.length) { $("v-crew").innerHTML = head + `<div class="card"><p class="mute">No crew jobs yet.</p></div>`; return; }
     $("v-crew").innerHTML = head + d.jobs.map((j) => {
       const dec = j.decision;
