@@ -1,0 +1,90 @@
+#!/usr/bin/env node
+// TakeKash nightly encrypted backup of the self-hosted site's data (customers, orders, jobs, keys, CRM, lists).
+//   node scripts/mac-host/backup.mjs run                 back up now
+//   node scripts/mac-host/backup.mjs restore <slot> <dir> download + decrypt slot (01-31 or "latest") into a NEW folder
+//   node scripts/mac-host/backup.mjs install | uninstall  nightly at 03:17 (LaunchAgent)
+// What: ~/.takekash/site-data + ~/.takekash/site.env, tar.gz, AES-256-GCM (key = scrypt of BACKUP_PASSPHRASE), uploaded
+// to the backup bucket under its own key (BACKUP_* in ~/.takekash/site.env). Retention: 31 day-of-month slots that
+// overwrite themselves, so about 30 days are always kept with no listing or deleting needed. The passphrase never
+// leaves the Mac; keep a copy of it somewhere safe (without it the backups can't be opened).
+import fs from "fs"; import os from "os"; import path from "path"; import crypto from "crypto"; import { execFileSync } from "child_process";
+import { createRequire } from "module";
+const require = createRequire(import.meta.url);
+const S3 = require("../../lib/s3.cjs");
+const HOME = path.join(os.homedir(), ".takekash"), ENV = path.join(HOME, "site.env"), DATA = path.join(HOME, "site-data");
+const MAGIC = Buffer.from("TKB1");
+
+export function readEnv(file = ENV) {
+  const out = {};
+  try { for (const l of fs.readFileSync(file, "utf8").split("\n")) { const m = l.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/); if (m) out[m[1]] = m[2].replace(/^["']|["']$/g, ""); } } catch {}
+  return out;
+}
+export function config(env) {
+  const need = ["BACKUP_ENDPOINT", "BACKUP_BUCKET", "BACKUP_KEY_ID", "BACKUP_SECRET", "BACKUP_PASSPHRASE"].filter((k) => !env[k]);
+  if (need.length) throw new Error(`missing in ${ENV}: ${need.join(", ")}`);
+  if (env.BACKUP_PASSPHRASE.length < 16) throw new Error("BACKUP_PASSPHRASE must be at least 16 characters");
+  return { s3: { endpoint: env.BACKUP_ENDPOINT, bucket: env.BACKUP_BUCKET, region: env.BACKUP_REGION || "auto", accessKeyId: env.BACKUP_KEY_ID, secretAccessKey: env.BACKUP_SECRET }, pass: env.BACKUP_PASSPHRASE };
+}
+export function encrypt(buf, pass) {
+  const salt = crypto.randomBytes(16), iv = crypto.randomBytes(12), key = crypto.scryptSync(pass, salt, 32);
+  const c = crypto.createCipheriv("aes-256-gcm", key, iv), body = Buffer.concat([c.update(buf), c.final()]);
+  return Buffer.concat([MAGIC, salt, iv, c.getAuthTag(), body]);
+}
+export function decrypt(blob, pass) {
+  if (!blob.subarray(0, 4).equals(MAGIC)) throw new Error("not a TakeKash backup");
+  const salt = blob.subarray(4, 20), iv = blob.subarray(20, 32), tag = blob.subarray(32, 48), key = crypto.scryptSync(pass, salt, 32);
+  const d = crypto.createDecipheriv("aes-256-gcm", key, iv); d.setAuthTag(tag);
+  return Buffer.concat([d.update(blob.subarray(48)), d.final()]);       // throws on a wrong passphrase or a damaged file
+}
+export const slot = (d = new Date()) => String(d.getDate()).padStart(2, "0");
+
+async function put(cfg, key, body, fetcher) {
+  const r = await fetcher(S3.presign(cfg, "PUT", key, { expires: 900 }), { method: "PUT", body });
+  if (!r.ok) throw new Error(`upload ${key} failed: HTTP ${r.status}`);
+}
+export async function run({ env = readEnv(), dataDir = DATA, extra = [ENV], fetcher = fetch, now = new Date() } = {}) {
+  const c = config(env);
+  if (!fs.existsSync(dataDir)) throw new Error(`no data folder at ${dataDir}`);
+  const files = [path.basename(dataDir), ...extra.filter((f) => fs.existsSync(f) && path.dirname(f) === path.dirname(dataDir)).map((f) => path.basename(f))];
+  const tar = execFileSync("tar", ["-czf", "-", "-C", path.dirname(dataDir), ...files], { maxBuffer: 1 << 30 });
+  const blob = encrypt(tar, c.pass), s = slot(now);
+  await put(c.s3, `backups/site-data-${s}.tkb`, blob, fetcher);
+  await put(c.s3, "backups/latest.tkb", blob, fetcher);
+  const line = `${now.toISOString()} backup ok: slot ${s}, ${(blob.length / 1048576).toFixed(2)} MB\n`;
+  try { fs.mkdirSync(HOME, { recursive: true }); fs.appendFileSync(path.join(HOME, "backup.log"), line); } catch {}
+  return { slot: s, bytes: blob.length };
+}
+export async function restore(which, outDir, { env = readEnv(), fetcher = fetch } = {}) {
+  const c = config(env);
+  if (fs.existsSync(outDir) && fs.readdirSync(outDir).length) throw new Error(`${outDir} is not empty: restore into a new folder`);
+  const key = which === "latest" ? "backups/latest.tkb" : `backups/site-data-${String(which).padStart(2, "0")}.tkb`;
+  const r = await fetcher(S3.presign(c.s3, "GET", key, { expires: 900 }));
+  if (!r.ok) throw new Error(`download ${key} failed: HTTP ${r.status}`);
+  const tar = decrypt(Buffer.from(await r.arrayBuffer()), c.pass);
+  fs.mkdirSync(outDir, { recursive: true });
+  execFileSync("tar", ["-xzf", "-", "-C", outDir], { input: tar });
+  return { restoredTo: outDir };
+}
+function install() {
+  const label = "com.takekash.backup", plist = path.join(os.homedir(), "Library/LaunchAgents", `${label}.plist`);
+  const xml = `<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict><key>Label</key><string>${label}</string>
+<key>ProgramArguments</key><array><string>${process.execPath}</string><string>${path.resolve(process.argv[1])}</string><string>run</string></array>
+<key>StartCalendarInterval</key><dict><key>Hour</key><integer>3</integer><key>Minute</key><integer>17</integer></dict>
+<key>StandardErrorPath</key><string>${path.join(HOME, "backup.log")}</string></dict></plist>`;
+  fs.mkdirSync(path.dirname(plist), { recursive: true }); fs.writeFileSync(plist, xml);
+  const uid = String(process.getuid());
+  try { execFileSync("launchctl", ["bootout", `gui/${uid}`, plist], { stdio: "ignore" }); } catch {}
+  execFileSync("launchctl", ["bootstrap", `gui/${uid}`, plist]);
+  console.log("nightly backup on (03:17). Run one now: node scripts/mac-host/backup.mjs run");
+}
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const [cmd, a, b] = process.argv.slice(2);
+  try {
+    if (cmd === "run") console.log(await run());
+    else if (cmd === "restore") console.log(await restore(a || "latest", b || path.join(os.homedir(), `takekash-restore-${Date.now()}`)));
+    else if (cmd === "install") install();
+    else if (cmd === "uninstall") { const p = path.join(os.homedir(), "Library/LaunchAgents/com.takekash.backup.plist"); try { execFileSync("launchctl", ["bootout", `gui/${process.getuid()}`, p]); } catch {} fs.rmSync(p, { force: true }); console.log("removed"); }
+    else console.log("usage: backup.mjs run | restore <slot|latest> [dir] | install | uninstall");
+  } catch (e) { console.error("backup error:", e.message); process.exit(1); }
+}
