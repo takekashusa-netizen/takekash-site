@@ -197,8 +197,18 @@ label{display:block;font-size:11px;font-weight:600;color:var(--mute);text-transf
       const j = await r.json(); $("ccm").textContent = j.message || j.error; if (r.ok) load();
     };
   }
+  // ---------- Where visitors and orders come from (?ref= links on every post / bio / video description)
+  async function srcLoad() {
+    try {
+      const r = await fetch("/api/funnel?days=30", { headers: { Authorization: `Bearer ${token}` } }); if (!r.ok) return;
+      const f = await r.json(), rows = Object.entries(f.sources || {}).filter(([, v]) => v.visits || v.orders);
+      const box = `<div class="card" id="srccard"><h2>Where customers come from (30 days)</h2>${rows.length ? `<table><tr><th>Source</th><th>Visits</th><th>Orders</th></tr>${rows.sort((a, b) => b[1].visits - a[1].visits).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v.visits}</td><td>${v.orders}</td></tr>`).join("")}</table>` : `<p class="mute">No tagged visits yet. Every post links to takekash.com/?ref=yt, ?ref=tt, ?ref=ig and so on, so each platform shows up here.</p>`}</div>`;
+      const old = $("srccard"); if (old) old.outerHTML = box; else $("v-overview").insertAdjacentHTML("beforeend", box);
+    } catch {}
+  }
   function render() {
     renderCommand();
+    setTimeout(srcLoad);
     const d = data, jc = d.jobCounts, unread = d.inbox.filter((c) => c.unread && c.status === "open").length;
     $("v-overview").innerHTML = `
       <div class="card"><h2>Right now</h2><div class="grid">
