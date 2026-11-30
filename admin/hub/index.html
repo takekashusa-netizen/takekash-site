@@ -129,6 +129,13 @@ label{display:block;font-size:11px;font-weight:600;color:var(--mute);text-transf
       ["Stats", "YouTube views per channel. Refresh pulls the latest now.", {tab: "stats", act: {action: "statsNow"}, label: "Refresh stats"}],
       ["Social calendar", "Schedule posts; you get a 'post now' email with caption + video.", {tab: "social"}],
       ["Email", "Lists, welcome sequences, send to a list.", {tab: "email"}],
+      ["Growth tree", "Content is the trunk; visits and orders per branch (SEO, SEM, media, partners, email, ABM).", {tab: "overview"}],
+      ["Target accounts (ABM)", "Speaker bureaus, event organizers, sponsors: personal pages, openers, engagement.", {tab: "leads"}],
+      ["Partners", "Referral, affiliate and creator links; rewards owed.", {tab: "leads"}],
+      ["Partner sign-up page", "Share it with creators and customers.", {url: "/partners"}],
+      ["Events & speakers page", "The B2B page every account link opens.", {url: "/events"}],
+      ["Problem pages (SEO)", "Keynote, conference, podcast and stream clips.", {url: "/keynote-clips"}],
+      ["Press page", "Story, facts, proof clips, logo.", {url: "/press"}],
       ["Outreach", "Streamer and podcast leads, by stage.", {tab: "leads"}],
       ["Customers", "One list of everyone: requests, members, subscribers, chats.", {tab: "contacts"}],
       ["Inbox", "Site chats; reply from here.", {tab: "inbox"}],
@@ -261,7 +268,7 @@ label{display:block;font-size:11px;font-weight:600;color:var(--mute);text-transf
       <input id="aw" placeholder="Why them (one line)" style="margin-top:8px"><input id="ac" placeholder="Contact (role or public business email)" style="margin-top:8px"><div class="row" style="margin-top:10px"><button class="btn" id="ab">Add account</button></div></div>`;
     const pa = d.partners || [], owed = pa.flatMap((p) => p.orders.filter((o) => /owed/.test(o.reward)).map((o) => ({ p, o })));
     const partnerCard = `<div class="card"><h2>Partners: referral, affiliate, creator (${pa.length})</h2><p class="mute small">Sign-up page: <a href="/partners" target="_blank">/partners</a>. Links look like takekash.com/?r=CODE. Self-referrals never count. Commission rate: ${esc(d.partnerPct ? d.partnerPct + "%" : "not set (PARTNER_COMMISSION_PCT in Netlify)")}.</p>
-      ${owed.length ? `<h3>Rewards owed (${owed.length})</h3><table>${owed.map(({ p, o }) => `<tr><td><b>${esc(p.name || p.email)}</b> <span class="chip">${esc(p.kind)}</span><div class="mute small">${esc(o.email)} · ${esc(when(o.at))} · ${esc(o.reward)}</div></td><td><button class="btn ghost" data-settle="${esc(p.code)}|${esc(o.id)}">Mark done</button></td></tr>`).join("")}</table>` : ""}
+      ${owed.length ? `<h3>Rewards owed (${owed.length})</h3><table>${owed.map(({ p, o }) => `<tr><td><b>${esc(p.name || p.email)}</b> <span class="chip">${esc(p.kind)}</span><div class="mute small">${esc(o.email)} · ${esc(when(o.at))} · ${esc(o.reward)}${Number.isFinite(o.amount) ? ` · order $${(o.amount / 100).toFixed(2)}${o.livemode ? "" : " (test)"}${d.partnerPct ? ` → $${(o.amount * d.partnerPct / 10000).toFixed(2)}` : ""}` : ""}</div></td><td><button class="btn ghost" data-settle="${esc(p.code)}|${esc(o.id)}">Mark done</button></td></tr>`).join("")}</table>` : ""}
       <table style="margin-top:8px"><tr><th>Partner</th><th>Visits</th><th>Orders</th></tr>${pa.map((p) => `<tr><td><b>${esc(p.name || p.email)}</b> <span class="chip">${esc(p.kind)}</span><div class="mute small">${esc(p.email)} · ?r=${esc(p.code)}</div></td><td>${p.visits || 0}</td><td>${p.orders.length}</td></tr>`).join("") || '<tr><td class="mute">No partners yet.</td></tr>'}</table></div>`;
     $("v-leads").innerHTML = partnerCard + abmCard + `<div class="card"><h2>Outreach pipeline (${d.leads.length})</h2><div class="grid">${byStage.map(([st, ls]) => `<div class="stat"><b>${ls.length}</b><span>${esc(st)}</span></div>`).join("")}</div>
       <table style="margin-top:10px"><tr><th>Lead</th><th>Stage</th></tr>${d.leads.map((l) => `<tr><td><b>${esc(l.name || l.email)}</b><div class="mute small">${esc(l.email)} · ${esc(l.subject)}</div></td><td><select data-stage="${esc(l.email)}">${d.leadStages.map((st) => `<option ${st === l.stage ? "selected" : ""}>${st}</option>`).join("")}</select></td></tr>`).join("") || '<tr><td class="mute">No leads yet. Import below.</td></tr>'}</table></div>
