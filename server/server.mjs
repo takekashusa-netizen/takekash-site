@@ -1,6 +1,7 @@
 // takekash site on Railway: static pages + the same API functions the site ran on Netlify.
 import http from "http"; import fs from "fs"; import path from "path"; import { fileURLToPath, pathToFileURL } from "url";
 import { createRequire } from "module";
+import { startScheduler } from "./scheduler.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
 const PORT = +process.env.PORT || 8080;
@@ -8,10 +9,12 @@ const MAX_BODY = 1024 * 1024;   // 1 MB: nothing legitimate sends more
 
 // ---- functions ----
 const routes = new Map();
+const scheduled = [];   // functions with config.schedule (Netlify scheduled functions) run here instead
 for (const f of fs.readdirSync(path.join(ROOT, "netlify/functions"))) {
   if (!f.endsWith(".mjs")) continue;
   const mod = await import(pathToFileURL(path.join(ROOT, "netlify/functions", f)).href);
   for (const p of [].concat(mod.config?.path || [])) routes.set(p, mod.default);
+  if (mod.config?.schedule && typeof mod.default === "function") scheduled.push({ name: f.replace(/\.mjs$/, ""), schedule: mod.config.schedule, run: mod.default });
 }
 // classic (event-style) handlers
 const lambda = (h) => async (req) => {
@@ -76,4 +79,7 @@ http.createServer(async (req, res) => {
     if (!res.headersSent) res.writeHead(500, { "content-type": "application/json", ...SECURITY });
     res.end('{"error":"server error"}');
   }
-}).listen(PORT, () => console.log(`site listening on ${PORT} (${routes.size} api routes)`));
+}).listen(PORT, () => {
+  console.log(`site listening on ${PORT} (${routes.size} api routes)`);
+  if (process.env.SCHEDULER !== "off") startScheduler(scheduled);
+});
