@@ -14,12 +14,14 @@ once(){
   git fetch -q origin main || { log "fetch failed"; exit 1; }
   if ! git merge --ff-only -q origin/main 2>>"$LOG"; then log "not a fast-forward (local changes?): skipped"; exit 0; fi
   after=$(git rev-parse HEAD)
-  [ "$before" = "$after" ] && exit 0
+  PUB="$HOME/.takekash/published-sha"; published=$(cat "$PUB" 2>/dev/null || echo none)
+  [ "$before" = "$after" ] && [ "$published" = "$after" ] && exit 0      # nothing new, and the running site has it
+  [ "$published" != none ] && [ "$published" != "$after" ] && before="$published"
   for f in netlify/functions/*.mjs server/*.mjs; do
-    node --check "$f" 2>>"$LOG" || { log "syntax error in $f: rolling back to $before"; git reset -q --hard "$before"; exit 1; }
+    node --check "$f" 2>>"$LOG" || { log "syntax error in $f: rolling back to $before"; git cat-file -e "$before" 2>/dev/null && git reset -q --hard "$before"; exit 1; }
   done
   if ! git diff --quiet "$before" "$after" -- package.json package-lock.json; then npm ci --omit=dev --no-audit --no-fund -q >>"$LOG" 2>&1 || log "npm ci failed"; fi
-  launchctl kickstart -k "gui/$(id -u)/com.takekash.site" 2>>"$LOG" && log "published ${after:0:7} (was ${before:0:7})"
+  launchctl kickstart -k "gui/$(id -u)/com.takekash.site" 2>>"$LOG" && echo "$after" > "$PUB" && log "published ${after:0:7} (was ${before:0:7})"
 }
 case "${1:-once}" in
   once) once ;;
