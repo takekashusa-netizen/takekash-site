@@ -5,6 +5,7 @@ import { startScheduler } from "./scheduler.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
 const PORT = +process.env.PORT || 8080;
+const HOST = process.env.HOST || "0.0.0.0";   // Mac host sets 127.0.0.1: reachable only through the Cloudflare Tunnel
 const MAX_BODY = 1024 * 1024;   // 1 MB: nothing legitimate sends more
 
 // ---- functions ----
@@ -79,7 +80,7 @@ http.createServer(async (req, res) => {
     if (!res.headersSent) res.writeHead(500, { "content-type": "application/json", ...SECURITY });
     res.end('{"error":"server error"}');
   }
-}).listen(PORT, () => {
-  console.log(`site listening on ${PORT} (${routes.size} api routes)`);
+}).listen(PORT, HOST, () => {
+  console.log(`site listening on ${HOST}:${PORT} (${routes.size} api routes)`);
   if (process.env.SCHEDULER !== "off") startScheduler(scheduled);
 });
