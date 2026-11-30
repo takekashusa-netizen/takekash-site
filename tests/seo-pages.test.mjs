@@ -1,0 +1,14 @@
+// node tests/seo-pages.test.mjs — problem pages: unique titles/descriptions, canonical, in sitemap, form posts to the clip flow
+import fs from "fs";
+let pass = 0; const ok = (c, m) => { if (!c) { console.error("FAIL:", m); process.exit(1); } pass++; console.log("ok -", m); };
+const slugs = ["keynote", "conference", "podcast", "stream"], titles = new Set(), descs = new Set();
+const map = fs.readFileSync("sitemap.xml", "utf8");
+for (const s of slugs) {
+  const h = fs.readFileSync(`${s}-clips/index.html`, "utf8");
+  titles.add(h.match(/<title>([^<]+)/)[1]); descs.add(h.match(/name="description" content="([^"]+)/)[1]);
+  ok(h.includes(`rel="canonical" href="https://takekash.com/${s}-clips"`) && map.includes(`/${s}-clips<`), `${s}: canonical + sitemap`);
+  ok(h.includes("/api/clip-request") && !/opus/i.test(h), `${s}: orders through the clip flow, no competitor names`);
+}
+ok(titles.size === slugs.length && descs.size === slugs.length, "every page has its own title and description");
+for (const p of ["events", "partners"]) ok(map.includes(`/${p}<`), `${p} in sitemap`);
+console.log(`seo-pages: ${pass} passed`);
