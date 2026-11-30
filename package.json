@@ -3,6 +3,7 @@
   "private": true,
   "description": "takekash.com static site + Netlify functions",
   "dependencies": {
-    "@netlify/blobs": "^11.1.9"
+    "@netlify/blobs": "^11.1.9",
+    "ws": "^8.23.1"
   }
 }

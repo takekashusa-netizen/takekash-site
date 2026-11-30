@@ -1,10 +1,10 @@
 #!/bin/bash
-# TakeKash site on this Mac, published through a Cloudflare Tunnel.
+# TakeKash site on this Mac, published through TakeKash Edge (our own tunnel on a Cloudflare Worker).
 #   bash ~/takekash-site/scripts/mac-host/install.sh          # install / update (safe to re-run)
 #   bash ~/takekash-site/scripts/mac-host/install.sh status   # health of server + tunnel
 #   bash ~/takekash-site/scripts/mac-host/install.sh uninstall
 #
-# Security: the tunnel only dials OUT to Cloudflare. No router ports are opened, the Mac's home IP is
+# Security: the Mac only dials OUT to the edge. No router ports are opened, the Mac's home IP is
 # never in DNS, and visitors only ever see Cloudflare. The server listens on 127.0.0.1 only.
 set -euo pipefail
 
@@ -14,10 +14,10 @@ DATA_DIR="$HOME_DIR/site-data"
 ENV_FILE="$HOME_DIR/site.env"
 PORT=8787
 DOMAIN="takekash.com"
-TUNNEL="takekash"
+EDGE_ENV="$HOME_DIR/edge.env"
 LA="$HOME/Library/LaunchAgents"
 SITE_PLIST="$LA/com.takekash.site.plist"
-TUN_PLIST="$LA/com.takekash.tunnel.plist"
+TUN_PLIST="$LA/com.takekash.edge.plist"
 LOGS="$HOME/Library/Logs"
 say() { printf '\n\033[1;32m==> %s\033[0m\n' "$*"; }
 die() { printf '\n\033[1;31mStopped: %s\033[0m\n' "$*"; exit 1; }
@@ -25,7 +25,8 @@ die() { printf '\n\033[1;31mStopped: %s\033[0m\n' "$*"; exit 1; }
 status() {
   local ok=1
   if curl -fsS --max-time 5 "http://127.0.0.1:$PORT/healthz" >/dev/null; then echo "server: running on 127.0.0.1:$PORT"; else echo "server: DOWN (log: $LOGS/takekash-site.log)"; ok=0; fi
-  if pgrep -f "cloudflared.*tunnel.*run" >/dev/null; then echo "tunnel: running"; else echo "tunnel: DOWN (log: $LOGS/takekash-tunnel.log)"; ok=0; fi
+  if pgrep -f "edge-agent.mjs" >/dev/null; then echo "edge agent: running"; else echo "edge agent: DOWN (log: $LOGS/takekash-edge.log)"; ok=0; fi
+  echo "edge: $(curl -fsS --max-time 10 "https://$DOMAIN/__edge/status" 2>/dev/null || echo 'not reachable yet')"
   if curl -fsS --max-time 10 "https://$DOMAIN/healthz" >/dev/null 2>&1; then echo "public: https://$DOMAIN reachable"; else echo "public: https://$DOMAIN not reachable yet (DNS can take a few minutes)"; fi
   [ -f "$DATA_DIR/blobs/.imported" ] && echo "data: imported $(cat "$DATA_DIR/blobs/.imported")" || echo "data: not imported yet"
   [ $ok = 1 ]
@@ -39,17 +40,17 @@ uninstall() {
 case "${1:-install}" in status) status; exit $?;; uninstall) uninstall; exit 0;; install) ;; *) die "unknown command $1";; esac
 
 # ---- 1. tools ----
-say "1/7 Tools (Node, cloudflared)"
+say "1/7 Tools (Node)"
 export PATH="$HOME/.takekash/bin:$HOME/.takekash/node/bin:$PATH"   # tools from mac-bootstrap.sh (no Homebrew needed)
 command -v node >/dev/null && [ "$(node -p 'process.versions.node.split(".")[0]')" -ge 20 ] || die "Node 20+ is missing. Run mac-bootstrap.sh first."
-command -v cloudflared >/dev/null && cloudflared --version >/dev/null 2>&1 || die "cloudflared is missing or will not run on this macOS. Run mac-bootstrap.sh first."
-NODE="$(command -v node)"; CFD="$(command -v cloudflared)"
+NODE="$(command -v node)"
 
 # ---- 2. code ----
 say "2/7 Site code"
 [ -d "$SITE_DIR/.git" ] || git clone https://github.com/takekashusa-netizen/takekash-site "$SITE_DIR"
 git -C "$SITE_DIR" pull --ff-only || echo "(could not fast-forward; keeping the local copy)"
 [ -f "$SITE_DIR/server/scheduler.mjs" ] || die "server/scheduler.mjs missing. Apply self-host-scheduler.patch first: cd $SITE_DIR && git am ~/Downloads/self-host-scheduler.patch"
+(cd "$SITE_DIR" && npm install --no-save --no-package-lock --no-audit --no-fund --silent ws@8 >/dev/null)   # edge agent
 # Netlify Blobs -> files on this Mac (same as the Dockerfile)
 rm -rf "$SITE_DIR/node_modules/@netlify/blobs"; mkdir -p "$SITE_DIR/node_modules/@netlify"
 cp -R "$SITE_DIR/server/blobs-shim" "$SITE_DIR/node_modules/@netlify/blobs"
@@ -116,41 +117,36 @@ for i in $(seq 1 20); do curl -fsS --max-time 2 "http://127.0.0.1:$PORT/healthz"
 curl -fsS "http://127.0.0.1:$PORT/healthz" >/dev/null || die "site did not start; see $LOGS/takekash-site.log"
 echo "Site is running on 127.0.0.1:$PORT (local only)."
 
-# ---- 6. Cloudflare Tunnel ----
-say "6/7 Cloudflare Tunnel for $DOMAIN"
-if [ ! -f "$HOME/.cloudflared/cert.pem" ]; then
-  echo "A browser opens: sign in to Cloudflare and pick $DOMAIN (add it to Cloudflare first if it is not listed)."
-  "$CFD" tunnel login
+# ---- 6. TakeKash Edge (our tunnel) ----
+say "6/7 TakeKash Edge for $DOMAIN"
+[ -f "$EDGE_ENV" ] || { umask 077; echo "EDGE_SECRET=$("$NODE" -e 'process.stdout.write(require("crypto").randomBytes(32).toString("base64url"))')" > "$EDGE_ENV"; }
+chmod 600 "$EDGE_ENV"
+if [ ! -f "$HOME_DIR/.edge-deployed" ] || [ "${REDEPLOY:-0}" = 1 ]; then
+  echo "Paste a Cloudflare API token (dash.cloudflare.com -> My Profile -> API Tokens -> Create Token ->"
+  echo "'Edit Cloudflare Workers' template, Zone Resources: takekash.com). Used once, not saved."
+  read -rsp "Token: " CF_API_TOKEN; echo
+  CF_API_TOKEN="$CF_API_TOKEN" "$NODE" --env-file="$EDGE_ENV" "$SITE_DIR/scripts/mac-host/deploy-edge.mjs"
+  unset CF_API_TOKEN; date '+%Y-%m-%d %H:%M' > "$HOME_DIR/.edge-deployed"
 fi
-"$CFD" tunnel info "$TUNNEL" >/dev/null 2>&1 || "$CFD" tunnel create "$TUNNEL"
-TID="$("$CFD" tunnel list -o json | "$NODE" -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const t=JSON.parse(s).find(x=>x.name===process.argv[1]);process.stdout.write(t?t.id:"")})' "$TUNNEL")"
-[ -n "$TID" ] || die "could not find the tunnel id"
-cat > "$HOME/.cloudflared/config.yml" <<EOF
-tunnel: $TID
-credentials-file: $HOME/.cloudflared/$TID.json
-ingress:
-  - hostname: $DOMAIN
-    service: http://127.0.0.1:$PORT
-  - hostname: www.$DOMAIN
-    service: http://127.0.0.1:$PORT
-  - service: http_status:404
-EOF
-"$CFD" tunnel route dns --overwrite-dns "$TUNNEL" "$DOMAIN" || true
-"$CFD" tunnel route dns --overwrite-dns "$TUNNEL" "www.$DOMAIN" || true
-cat > "$TUN_PLIST" <<EOF
+cat > "$TUN_PLIST" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>Label</key><string>com.takekash.tunnel</string>
+  <key>Label</key><string>com.takekash.edge</string>
   <key>ProgramArguments</key><array>
-    <string>$CFD</string><string>tunnel</string><string>--no-autoupdate</string>
-    <string>--config</string><string>$HOME/.cloudflared/config.yml</string><string>run</string><string>$TUNNEL</string>
+    <string>$NODE</string><string>--env-file=$EDGE_ENV</string><string>$SITE_DIR/scripts/mac-host/edge-agent.mjs</string>
   </array>
+  <key>WorkingDirectory</key><string>$SITE_DIR</string>
+  <key>EnvironmentVariables</key><dict>
+    <key>EDGE_URL</key><string>wss://$DOMAIN/__edge/connect</string>
+    <key>LOCAL_ORIGIN</key><string>http://127.0.0.1:$PORT</string>
+  </dict>
   <key>RunAtLoad</key><true/><key>KeepAlive</key><true/><key>ThrottleInterval</key><integer>10</integer>
-  <key>StandardOutPath</key><string>$LOGS/takekash-tunnel.log</string>
-  <key>StandardErrorPath</key><string>$LOGS/takekash-tunnel.log</string>
+  <key>StandardOutPath</key><string>$LOGS/takekash-edge.log</string>
+  <key>StandardErrorPath</key><string>$LOGS/takekash-edge.log</string>
 </dict></plist>
-EOF
+PLIST
+launchctl bootout "gui/$(id -u)" "$LA/com.takekash.tunnel.plist" 2>/dev/null || true; rm -f "$LA/com.takekash.tunnel.plist"
 launchctl bootout "gui/$(id -u)" "$TUN_PLIST" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$TUN_PLIST"
 
@@ -158,7 +154,7 @@ launchctl bootstrap "gui/$(id -u)" "$TUN_PLIST"
 say "7/7 Keep this Mac awake while plugged in (asks for your Mac password)"
 sudo pmset -c sleep 0 disksleep 0 || echo "(skipped; set Energy settings -> prevent sleep when plugged in)"
 sudo pmset -a autorestart 1 2>/dev/null || true   # come back on after a power cut where supported
-# firewall on + stealth mode: the Mac ignores unsolicited connections from the network (the tunnel only dials out)
+# firewall on + stealth mode: the Mac ignores unsolicited connections from the network (the edge agent only dials out)
 FW=/usr/libexec/ApplicationFirewall/socketfilterfw
 sudo "$FW" --setglobalstate on >/dev/null && sudo "$FW" --setstealthmode on >/dev/null && echo "Firewall on, stealth mode on." || echo "(firewall not changed)"
 
