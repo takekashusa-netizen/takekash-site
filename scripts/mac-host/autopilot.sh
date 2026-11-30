@@ -61,8 +61,8 @@ case "${1:-check}" in
     mkdir -p "$LA"
     plist com.takekash.awake "<string>/usr/bin/caffeinate</string><string>-s</string>" "<key>KeepAlive</key><true/><key>RunAtLoad</key><true/>"
     plist com.takekash.watchdog "<string>/bin/bash</string><string>$SITE_DIR/scripts/mac-host/autopilot.sh</string><string>check</string>" "<key>StartInterval</key><integer>120</integer><key>RunAtLoad</key><true/>"
-    bash "$SITE_DIR/scripts/mac-host/auto-update.sh" install >/dev/null && echo "auto-publish: on"
-    (cd "$SITE_DIR" && node scripts/mac-host/backup.mjs install >/dev/null 2>&1) && echo "nightly backup: on"
+    loaded com.takekash.autoupdate || bash "$SITE_DIR/scripts/mac-host/auto-update.sh" install >/dev/null; echo "auto-publish: on"
+    loaded com.takekash.backup || (cd "$SITE_DIR" && node scripts/mac-host/backup.mjs install >/dev/null 2>&1); echo "nightly backup: on"
     echo "autopilot on: Mac stays awake on power; services, site, publishing and backups checked every 2 minutes (log $LOG)" ;;
   status) for l in awake watchdog autoupdate backup site edge; do printf '%-11s %s\n' "$l" "$(loaded com.takekash.$l && { running com.takekash.$l && echo running || echo 'loaded (idle)'; } || echo 'not installed')"; done; cat "$STATE" 2>/dev/null; tail -5 "$LOG" 2>/dev/null ;;
   *) echo "usage: autopilot.sh install | check | status" ;;

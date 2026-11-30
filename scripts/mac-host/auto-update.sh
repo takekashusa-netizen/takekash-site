@@ -8,8 +8,13 @@ SITE_DIR="${SITE_DIR:-$HOME/takekash-site}"; LOG="$HOME/.takekash/auto-update.lo
 LABEL=com.takekash.autoupdate; PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 mkdir -p "$(dirname "$LOG")"
 log(){ echo "$(date '+%F %T') $*" >> "$LOG"; }
+ensure_autopilot(){   # zero-touch: the first auto-publish after this ships turns the autopilot on by itself
+  launchctl print "gui/$(id -u)/com.takekash.watchdog" >/dev/null 2>&1 && return
+  [ -x "$SITE_DIR/scripts/mac-host/autopilot.sh" ] && bash "$SITE_DIR/scripts/mac-host/autopilot.sh" install >>"$LOG" 2>&1 && log "autopilot installed"
+}
 once(){
   cd "$SITE_DIR" || { log "no $SITE_DIR"; exit 1; }
+  trap ensure_autopilot EXIT
   before=$(git rev-parse HEAD)
   git fetch -q origin main || { log "fetch failed"; exit 1; }
   if ! git merge --ff-only -q origin/main 2>>"$LOG"; then log "not a fast-forward (local changes?): skipped"; exit 0; fi
