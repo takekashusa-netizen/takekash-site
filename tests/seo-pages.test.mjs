@@ -11,4 +11,5 @@ for (const s of slugs) {
 }
 ok(titles.size === slugs.length && descs.size === slugs.length, "every page has its own title and description");
 for (const p of ["events", "partners"]) ok(map.includes(`/${p}<`), `${p} in sitemap`);
+ok(fs.readFileSync("press/index.html", "utf8").includes("takekash.com/press") && map.includes("/press<"), "press page + sitemap");
 console.log(`seo-pages: ${pass} passed`);
