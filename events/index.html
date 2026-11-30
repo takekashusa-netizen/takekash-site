@@ -62,6 +62,7 @@ input:focus{outline:2px solid var(--kash);outline-offset:-1px;border-color:trans
 <p class="meta">Judge the result on your own footage. No call needed.</p>
 <form id="f"><label for="u">Link to the recording</label><input id="u" type="url" placeholder="https://..." required>
 <label for="e" style="margin-top:10px">Work email</label><input id="e" type="email" placeholder="you@company.com" required>
+<label style="display:flex;gap:8px;align-items:center;text-transform:none;font-weight:400;margin-top:10px"><input id="o" type="checkbox" style="width:auto"> Also send me 3 short emails on getting more from event recordings</label>
 <div class="row" style="margin-top:12px"><button class="btn" type="submit">Send my talk</button></div><div class="msg" id="m"></div></form></div>
 <p class="meta">For bureaus, conferences and brands that sponsor speakers. Ongoing work is quoted per event or per roster.</p>
 </div>
@@ -78,7 +79,8 @@ input:focus{outline:2px solid var(--kash);outline-offset:-1px;border-color:trans
   document.getElementById('f').addEventListener('submit',function(ev){
     ev.preventDefault(); var m=document.getElementById('m'); m.className='msg'; m.textContent='Sending…'; post('cta');
     fetch('/api/clip-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:document.getElementById('u').value.trim(),email:document.getElementById('e').value.trim(),src:'abm',acct:acct||undefined})})
-      .then(function(r){return r.json()}).then(function(d){ if(d.error){m.className='msg bad';m.textContent=d.error;} else {m.textContent=d.message||'Check your email to confirm.';} })
+      .then(function(r){return r.json()}).then(function(d){ if(d.error){m.className='msg bad';m.textContent=d.error;} else {m.textContent=d.message||'Check your email to confirm.';
+        if(document.getElementById('o').checked){fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('e').value.trim(),list:'events-speakers',source:'events-page'+(acct?':'+acct:'')})}).catch(function(){});}} })
       .catch(function(){m.className='msg bad';m.textContent="Couldn't send right now. Try again in a minute.";});
   });
 })();
