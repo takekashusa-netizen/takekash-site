@@ -59,6 +59,10 @@ input:focus{outline:2px solid var(--kash);outline-offset:-1px;border-color:trans
 <label for="e" style="margin-top:10px">Email</label><input id="e" type="email" required>
 <div class="row" style="margin-top:12px"><button class="btn" type="submit">Get my link</button></div><div class="msg" id="m"></div></form></div>
 </div>
+<div class="card" id="kit"><b>Share kit</b><p class="meta" style="margin:6px 0 8px">Copy one, add your link where it says YOUR LINK, and post it where your audience already is.</p>
+<p class="meta"><b>For a friend or customer:</b> "I've been getting my stream and talk clips cut for me by TakeKash. If you record content, you should try it. Use my link: YOUR LINK"</p>
+<p class="meta"><b>For a creator or podcaster:</b> "Your best moments are buried in long episodes. TakeKash cuts them into captioned vertical clips, and you approve each one first. My link: YOUR LINK"</p>
+<p class="meta"><b>For an event organizer or speaker bureau:</b> "Keynotes and sessions hold more clip-worthy moments than anyone has time to cut. TakeKash turns recordings into short social clips with a sample offer for your speakers. Start here: YOUR LINK"</p></div>
 <div class="card" id="lb" style="display:none"><h2>Top partners</h2><p class="mute small">First names and order counts. Shows once there are three or more partners.</p><ol id="lbl" style="margin:8px 0 0 18px"></ol></div>
 <script>
 document.getElementById('f').addEventListener('submit',function(ev){ev.preventDefault();var m=document.getElementById('m');m.className='msg';m.textContent='Making your link…';
