@@ -1,0 +1,39 @@
+#!/bin/bash
+# TakeKash auto-publish for the self-hosted site: every 10 minutes, fast-forward ~/takekash-site to GitHub main and,
+# if anything changed, syntax-check every function and restart the site service. Never merges, never overwrites
+# local changes (a non-fast-forward is logged and skipped), never touches data in ~/.takekash/site-data.
+#   bash scripts/mac-host/auto-update.sh install | once | status | uninstall
+set -u
+SITE_DIR="${SITE_DIR:-$HOME/takekash-site}"; LOG="$HOME/.takekash/auto-update.log"
+LABEL=com.takekash.autoupdate; PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
+mkdir -p "$(dirname "$LOG")"
+log(){ echo "$(date '+%F %T') $*" >> "$LOG"; }
+once(){
+  cd "$SITE_DIR" || { log "no $SITE_DIR"; exit 1; }
+  before=$(git rev-parse HEAD)
+  git fetch -q origin main || { log "fetch failed"; exit 1; }
+  if ! git merge --ff-only -q origin/main 2>>"$LOG"; then log "not a fast-forward (local changes?): skipped"; exit 0; fi
+  after=$(git rev-parse HEAD)
+  [ "$before" = "$after" ] && exit 0
+  for f in netlify/functions/*.mjs server/*.mjs; do
+    node --check "$f" 2>>"$LOG" || { log "syntax error in $f: rolling back to $before"; git reset -q --hard "$before"; exit 1; }
+  done
+  if ! git diff --quiet "$before" "$after" -- package.json package-lock.json; then npm ci --omit=dev --no-audit --no-fund -q >>"$LOG" 2>&1 || log "npm ci failed"; fi
+  launchctl kickstart -k "gui/$(id -u)/com.takekash.site" 2>>"$LOG" && log "published ${after:0:7} (was ${before:0:7})"
+}
+case "${1:-once}" in
+  once) once ;;
+  install)
+    mkdir -p "$(dirname "$PLIST")"
+    cat > "$PLIST" <<P
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict><key>Label</key><string>$LABEL</string>
+<key>ProgramArguments</key><array><string>/bin/bash</string><string>$SITE_DIR/scripts/mac-host/auto-update.sh</string><string>once</string></array>
+<key>EnvironmentVariables</key><dict><key>PATH</key><string>/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin</string><key>SITE_DIR</key><string>$SITE_DIR</string></dict>
+<key>StartInterval</key><integer>600</integer><key>RunAtLoad</key><true/></dict></plist>
+P
+    launchctl bootout "gui/$(id -u)" "$PLIST" 2>/dev/null || true
+    launchctl bootstrap "gui/$(id -u)" "$PLIST" && echo "auto-publish on: checks GitHub every 10 min (log $LOG)" ;;
+  status) launchctl print "gui/$(id -u)/$LABEL" >/dev/null 2>&1 && echo "installed" || echo "not installed"; tail -5 "$LOG" 2>/dev/null ;;
+  uninstall) launchctl bootout "gui/$(id -u)" "$PLIST" 2>/dev/null; rm -f "$PLIST"; echo removed ;;
+esac
