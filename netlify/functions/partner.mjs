@@ -13,6 +13,9 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 
 export default async (req, context) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
+  if (req.method === "GET" && new URL(req.url).searchParams.get("board") === "1") {
+    return json(req, 200, await partners.board(getStore("partners")));
+  }
   if (req.method !== "POST") return json(req, 405, { error: "Method not allowed" });
   let b; try { b = await req.json(); } catch { return json(req, 400, { error: "bad request" }); }
   const store = getStore("partners"), ip = RL.ipOf(req, context);

@@ -59,10 +59,12 @@ input:focus{outline:2px solid var(--kash);outline-offset:-1px;border-color:trans
 <label for="e" style="margin-top:10px">Email</label><input id="e" type="email" required>
 <div class="row" style="margin-top:12px"><button class="btn" type="submit">Get my link</button></div><div class="msg" id="m"></div></form></div>
 </div>
+<div class="card" id="lb" style="display:none"><h2>Top partners</h2><p class="mute small">First names and order counts. Shows once there are three or more partners.</p><ol id="lbl" style="margin:8px 0 0 18px"></ol></div>
 <script>
 document.getElementById('f').addEventListener('submit',function(ev){ev.preventDefault();var m=document.getElementById('m');m.className='msg';m.textContent='Making your link…';
 fetch('/api/partner',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:document.getElementById('k').value,name:document.getElementById('n').value.trim(),email:document.getElementById('e').value.trim()})})
 .then(function(r){return r.json()}).then(function(d){if(d.error){m.className='msg bad';m.textContent=d.error;return;}
 m.innerHTML='';var a=document.createElement('a');a.href=d.link;a.textContent=d.link;m.append(d.message+' ',a,document.createElement('br'),d.terms);})
 .catch(function(){m.className='msg bad';m.textContent="Couldn't make the link right now.";});});
+fetch("/api/partner?board=1").then(r=>r.json()).then(d=>{if(!d.shown||!d.partners.length)return;var l=document.getElementById("lbl");d.partners.forEach(function(p){var li=document.createElement("li");li.textContent=p.name+" · "+p.orders+(p.orders===1?" order":" orders");l.appendChild(li)});document.getElementById("lb").style.display="block"}).catch(function(){});
 </script></body></html>
