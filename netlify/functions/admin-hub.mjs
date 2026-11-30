@@ -10,6 +10,7 @@ import lists from "../../lib/lists.cjs";
 import D from "../../lib/seo/delivery.cjs";
 import T from "../../lib/timeline.cjs";
 import crm from "../../lib/crm.cjs";
+import abm from "../../lib/abm.cjs";
 import social from "../../lib/social.cjs";
 import analytics from "../../lib/analytics.cjs";
 const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -74,6 +75,8 @@ async function overview() {
     contacts: (await crm.contacts({ requests: req, mail: m, crm: getStore("crm"), access: getStore("seo-access") })).slice(0, 1000),
     leads: (await crm.listAll(getStore("crm"), "lead:", 2000)).map(({ _key, ...l }) => l)
       .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))),
+    abm: { accounts: await abm.list(getStore("abm")), stages: abm.STAGES,
+           segments: Object.fromEntries(Object.entries(abm.SEGMENTS).map(([k, v]) => [k, { label: v.label, opener: v.opener }])) },
     leadStages: crm.STAGES,
     runs: await engineRuns(),
     stats: await analytics.report(getStore("analytics")),
@@ -143,6 +146,7 @@ async function act(b) {
     case "saveContact": return { ok: true, contact: await crm.saveContact(getStore("crm"), b.email, b) };
     case "statsNow": return { ok: true, result: await analytics.snapshot(getStore("analytics")) };
     case "importLeads": return { ok: true, ...(await crm.importLeads(getStore("crm"), b.leads, b.source || "import")) };
+    case "abmUpsert": return { ok: true, account: await abm.upsert(getStore("abm"), b.account || {}) };
     case "leadStage": return { ok: true, lead: await crm.setLeadStage(getStore("crm"), b.email, b.stage) };
     case "savePost": return { ok: true, ...(await social.upsert(getStore("social"), b.post || {})) };
     case "postStatus": return { ok: true, post: await social.setStatus(getStore("social"), b.id, b.status, b.postedUrls) };

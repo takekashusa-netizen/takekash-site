@@ -150,7 +150,7 @@
     <li><a href="#how" onclick="goHome('how')">How it works</a></li>
     <li><a href="/seo" id="nav-seo">SEO Studio</a></li>
     <li><a href="/kit" id="nav-thumbnail">Upload Kit</a></li>
-    <li><a href="/ebooks">Ebooks</a></li>
+    <li><a href="/events">For events &amp; speakers</a><a href="/ebooks">Ebooks</a></li>
     <li><a href="/store">Done for you</a></li>
     <li><a href="#" onclick="showPage('pricing')" id="nav-pricing">Pricing</a></li>
     <li><a href="#get-clips" onclick="goHome('get-clips')" class="nav-cta">Get my clips</a></li>
@@ -397,7 +397,7 @@ function closeMenu(){document.getElementById('mobile-menu').classList.remove('op
 try{fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'page_home'}),keepalive:true}).catch(function(){});}catch(e){}
 // Where this visitor came from (?ref=yt / utm_source=tiktok ...): first touch kept 30 days, counted once per visit.
 var TK_SRC=(function(){try{var q=new URLSearchParams(location.search),r=(q.get('ref')||q.get('utm_source')||'').toLowerCase().slice(0,40),
-  m={yt:'youtube',youtube:'youtube',shorts:'youtube',tt:'tiktok',tiktok:'tiktok',ig:'instagram',instagram:'instagram',fb:'facebook',facebook:'facebook',x:'x',twitter:'x',email:'email',newsletter:'email',mailerlite:'email',twitch:'twitch'},
+  m={yt:'youtube',youtube:'youtube',shorts:'youtube',tt:'tiktok',tiktok:'tiktok',ig:'instagram',instagram:'instagram',fb:'facebook',facebook:'facebook',x:'x',twitter:'x',email:'email',newsletter:'email',mailerlite:'email',twitch:'twitch',li:'linkedin',linkedin:'linkedin',abm:'abm'},
   s=r?(m[r]||'other'):null,saved=JSON.parse(localStorage.getItem('tk_src')||'null');
   if(s&&!(saved&&saved.t>Date.now()-30*864e5)){saved={s:s,t:Date.now()};localStorage.setItem('tk_src',JSON.stringify(saved));}
   if(s&&!sessionStorage.getItem('tk_src_sent')){sessionStorage.setItem('tk_src_sent','1');fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'src_'+s}),keepalive:true}).catch(function(){});}

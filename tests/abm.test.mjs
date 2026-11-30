@@ -1,0 +1,26 @@
+// node tests/abm.test.mjs — ABM accounts: seed, personalized public view, engagement counting, owner edits
+import { BlobsServer } from "@netlify/blobs/server";
+import { setEnvironmentContext, getStore } from "@netlify/blobs";
+import fs from "fs"; import os from "os"; import path from "path";
+let pass = 0; const ok = (c, m) => { if (!c) { console.error("FAIL:", m); process.exit(1); } pass++; console.log("ok -", m); };
+const srv = new BlobsServer({ directory: fs.mkdtempSync(path.join(os.tmpdir(), "abm-")), token: "t", port: 0 }); const { port } = await srv.start();
+setEnvironmentContext({ siteID: "s", token: "t", edgeURL: `http://localhost:${port}` });
+const abm = (await import("../lib/abm.cjs")).default;
+const store = getStore("abm");
+const all = await abm.list(store);
+ok(all.length === abm.SEED.length && all[0].tier === 1, "seeded target accounts, tier 1 first");
+const fn = (await import("../netlify/functions/abm.mjs")).default;
+let r = await (await fn(new Request("https://takekash.netlify.app/api/abm?acct=bigspeak"))).json();
+ok(r.name === "BigSpeak" && /video|clips/i.test(r.sub) && !("why" in r) && !("notes" in r), "public view personalizes without leaking internal notes");
+r = await (await fn(new Request("https://takekash.netlify.app/api/abm?acct=../etc"))).json();
+ok(r.name === null && r.headline, "unknown or bad slug gets the generic page");
+const post = (b) => fn(new Request("https://takekash.netlify.app/api/abm", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) }), { ip: "9.9.9.9" });
+ok((await post({ acct: "bigspeak", event: "visit" })).status === 200 && (await post({ acct: "bigspeak", event: "cta" })).status === 200, "visit + cta counted");
+ok((await post({ acct: "nope-co", event: "visit" })).status === 404 && (await post({ acct: "bigspeak", event: "hack" })).status === 404, "unknown account / event refused");
+const a = await abm.get(store, "bigspeak");
+ok(a.visits === 1 && a.ctas === 1 && a.stage === "engaged" && a.lastSeen, "engagement moves target -> engaged");
+const n = await abm.upsert(store, { name: "Acme Summit 2027", segment: "organizer", tier: 1, why: "sponsors 40 speakers" });
+ok(n.slug === "acme-summit-2027" && n.tier === 1 && n.stage === "target", "owner adds an account");
+ok((await abm.upsert(store, { slug: "bigspeak", stage: "pilot" })).stage === "pilot" && (await abm.get(store, "bigspeak")).visits === 1, "stage change keeps engagement");
+for (const s of Object.values(abm.SEGMENTS)) ok(!/opus|competitor/i.test(s.opener + s.sub) && /free/i.test(s.opener), "opener agrees + offers the free sample, no competitor names");
+console.log(`abm: ${pass} passed`); await srv.stop(); process.exit(0);
