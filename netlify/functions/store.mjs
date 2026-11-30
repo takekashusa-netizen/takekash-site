@@ -5,6 +5,7 @@
 // POST /api/store/claim      { session_id }               -> { order, token }  creates the order once it's paid
 // POST /api/store/link       { session_id, t, url }       -> queues the clip job on the free engine
 // POST /api/billing-portal   (Bearer portal sign-in token) -> { url }  Stripe customer portal for that email
+import partners from "../../lib/partners.cjs";
 import { getStore } from "@netlify/blobs";
 import RL from "../../lib/ratelimit.cjs";
 import crypto from "crypto";
@@ -36,9 +37,14 @@ async function paidOrder(orders, sid) {
   const s = await stripe(`checkout/sessions/${encodeURIComponent(sid)}`);
   const p = s.metadata && s.metadata.product === "service" && S.PACKAGES[s.metadata.sku];
   if (!p || s.payment_status !== "paid") return null;
-  const o = { sid, sku: p.sku, clips: p.clips, email: access.normEmail((s.customer_details && s.customer_details.email) || ""), amount: s.amount_total, livemode: !!s.livemode, paidAt: new Date().toISOString(), status: "awaiting_link" };
+  const o = { sid, sku: p.sku, clips: p.clips, email: access.normEmail((s.customer_details && s.customer_details.email) || ""), amount: s.amount_total, livemode: !!s.livemode, paidAt: new Date().toISOString(), status: "awaiting_link",
+    ...(s.metadata.partner ? { partner: s.metadata.partner } : {}) };
   const made = await orders.setJSON(`order:${sid}`, o, { onlyIfNew: true });      // two tabs can't create it twice
   if (made && made.modified === false) return orders.get(`order:${sid}`, { type: "json" });
+  if (o.partner) {                                         // paid package -> partner commission owed (amount recorded; payout by the owner)
+    try { await partners.credit(getStore("partners"), o.partner, { id: `order:${sid}`, email: o.email, kind: "paid_order", amount: o.amount, livemode: o.livemode }); }
+    catch (e) { console.error("partner credit", e); }
+  }
   return { ...o, fresh: true };
 }
 
@@ -59,6 +65,7 @@ export default async (req, context) => {
       "line_items[0][price_data][product_data][name]": `TakeKash: ${p.name}`, "line_items[0][price_data][product_data][description]": p.blurb,
       success_url: `${site(req)}/store/thanks?session_id={CHECKOUT_SESSION_ID}`, cancel_url: `${site(req)}/store`,
       "metadata[product]": "service", "metadata[sku]": p.sku, customer_creation: "always", allow_promotion_codes: "true",
+      ...(/^[A-Z0-9]{4,12}$/.test(String(b.ref || "").toUpperCase()) ? { "metadata[partner]": String(b.ref).toUpperCase() } : {}),
     });
     try { const s = await stripe("checkout/sessions", { method: "POST", body: form.toString() }); return json(req, 200, { url: s.url }); }
     catch (e) { console.error("store checkout", e.message); return json(req, 502, { error: "Checkout is unavailable right now. Try again shortly." }); }

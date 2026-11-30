@@ -13,9 +13,11 @@ let threw = false; try { await P.join(store, { email: "nope" }); } catch { threw
 ok((await P.visit(store, a.code.toLowerCase())).visits === 1 && !(await P.visit(store, "../x")), "visits counted; bad codes ignored");
 ok(!(await P.credit(store, a.code, { id: "r1", email: "amy@creator.co" })), "self-referral never credited");
 const c = await P.credit(store, a.code, { id: "r2", email: "fan@x.com" });
-ok(c.orders.length === 1 && /commission: owed/.test(c.orders[0].reward), "order credited with reward owed");
-ok((await P.credit(store, a.code, { id: "r2", email: "fan@x.com" })).orders.length === 1, "same order never credited twice");
-ok(/done/.test((await P.settle(store, a.code, "r2")).orders[0].reward), "owner marks reward done");
+ok(c.orders.length === 1 && /lead/.test(c.orders[0].reward), "free clip request from a creator link is a lead, not a payout");
+const paid = await P.credit(store, a.code, { id: "order:cs_1", email: "fan@x.com", kind: "paid_order", amount: 4900, livemode: true });
+ok(/commission: owed/.test(paid.orders[1].reward) && paid.orders[1].amount === 4900, "paid package -> commission owed with amount");
+ok((await P.credit(store, a.code, { id: "r2", email: "fan@x.com" })).orders.length === 2, "same order never credited twice");
+ok(/done/.test((await P.settle(store, a.code, "order:cs_1")).orders[1].reward), "owner marks reward done");
 const r = await P.join(store, { email: "kim@x.com", name: "Kim", kind: "referral" });
 ok(/3 clips each/.test((await P.credit(store, r.code, { id: "r3", email: "lee@y.com" })).orders[0].reward), "referral reward is clips, not cash");
 const funnel = (await import("../lib/seo/funnel.cjs")).default;
