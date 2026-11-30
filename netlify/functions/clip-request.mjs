@@ -23,7 +23,7 @@ const cors = (req) => { const o = req.headers.get("origin"); return ORIGINS.has(
 const json = (req, status, body) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...cors(req) } });
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // streams + file shares the cloud engine can fetch (Drive/Dropbox = the customer's own file, no Mac needed)
-const VIDEO_HOSTS = /^(www\.|m\.|clips\.)?(twitch\.tv|kick\.com|youtube\.com|youtu\.be|drive\.google\.com|dropbox\.com|dl\.dropboxusercontent\.com)$/i;
+const VIDEO_HOSTS = /^(www\.|m\.|clips\.)?(twitch\.tv|kick\.com|youtube\.com|youtu\.be|drive\.google\.com|dropbox\.com|dl\.dropboxusercontent\.com|vimeo\.com|player\.vimeo\.com)$/i;
 
 const sendEmail = (env, to, subject, html, replyTo) => mail.send(env, { to, subject, html, replyTo });   // one mail layer
 
@@ -42,7 +42,7 @@ export default async (req, context) => {
   } else {
     let host;
     try { const u = new URL(String(url || "").trim()); host = u.hostname; url = u.toString(); } catch { return json(req, 400, { error: "Paste a full stream link (starting with https://)." }); }
-    if (!VIDEO_HOSTS.test(host)) return json(req, 400, { error: "Use a Twitch, Kick, YouTube, Google Drive or Dropbox link, or upload the file." });
+    if (!VIDEO_HOSTS.test(host)) return json(req, 400, { error: "Use a Twitch, Kick, YouTube, Vimeo, Google Drive or Dropbox link, or upload the file." });
   }
 
   const env = process.env;
