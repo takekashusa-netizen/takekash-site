@@ -6,6 +6,7 @@ import T from "../../lib/timeline.cjs";
 import portal from "../../lib/portal.cjs";
 import mail from "../../lib/mail.cjs";
 import crypto from "crypto";
+import partners from "../../lib/partners.cjs";
 import funnel from "../../lib/seo/funnel.cjs";
 
 // HMAC of the request id with the site's existing signing secret: proves the click came from the emailed link.
@@ -30,8 +31,8 @@ export default async (req, context) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
   if (req.method !== "POST") return json(req, 405, { error: "Method not allowed" });
   await access.ensureSigningSecret(getStore("keys"));   // self-made key when no env secret is set
-  let url, email, ut, src, acct;
-  try { ({ url, email, ut, src, acct } = await req.json()); } catch { return json(req, 400, { error: "Invalid request." }); }
+  let url, email, ut, src, acct, ref;
+  try { ({ url, email, ut, src, acct, ref } = await req.json()); } catch { return json(req, 400, { error: "Invalid request." }); }
   email = String(email || "").trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254) return json(req, 400, { error: "Enter a valid email." });
   if (String(url || "").startsWith("upload://")) {           // their own uploaded file (instant service)
@@ -60,7 +61,10 @@ export default async (req, context) => {
   await funnel.track(getStore("funnel"), "clip_request");
   const source = funnel.source(src);
   if (source) await funnel.track(getStore("funnel"), `order_src_${source}`);
-  await store.setJSON(`req:${id}`, T.step({ id, url, email, at: new Date().toISOString(), status: "awaiting_confirm", ...(source ? { source } : {}), ...(/^[a-z0-9-]{2,60}$/.test(String(acct || "")) ? { acct } : {}) }, "requested"));
+  let partner = null;
+  try { partner = ref ? await partners.credit(getStore("partners"), ref, { id, email }) : null; } catch (e) { console.error("partner credit failed", e); }
+  await store.setJSON(`req:${id}`, T.step({ id, url, email, at: new Date().toISOString(), status: "awaiting_confirm", ...(source ? { source } : {}),
+    ...(/^[a-z0-9-]{2,60}$/.test(String(acct || "")) ? { acct } : {}), ...(partner ? { partner: partner.code } : {}) }, "requested"));
   try { await portal.indexJob(store, email, id); } catch (e) { console.error("portal index failed", e); }   // customer portal: jobs per email
   const origin = ORIGINS.has(req.headers.get("origin")) ? req.headers.get("origin") : (process.env.SITE_URL || "https://takekash.netlify.app");
   let link;

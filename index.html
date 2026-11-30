@@ -150,7 +150,7 @@
     <li><a href="#how" onclick="goHome('how')">How it works</a></li>
     <li><a href="/seo" id="nav-seo">SEO Studio</a></li>
     <li><a href="/kit" id="nav-thumbnail">Upload Kit</a></li>
-    <li><a href="/events">For events &amp; speakers</a><a href="/ebooks">Ebooks</a></li>
+    <li><a href="/events">For events &amp; speakers</a><a href="/partners">Partners</a><a href="/ebooks">Ebooks</a></li>
     <li><a href="/store">Done for you</a></li>
     <li><a href="#" onclick="showPage('pricing')" id="nav-pricing">Pricing</a></li>
     <li><a href="#get-clips" onclick="goHome('get-clips')" class="nav-cta">Get my clips</a></li>
@@ -396,9 +396,12 @@ function toggleMenu(){document.getElementById('mobile-menu').classList.toggle('o
 function closeMenu(){document.getElementById('mobile-menu').classList.remove('open');}
 try{fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'page_home'}),keepalive:true}).catch(function(){});}catch(e){}
 // Where this visitor came from (?ref=yt / utm_source=tiktok ...): first touch kept 30 days, counted once per visit.
+var TK_REF=(function(){try{var c=(new URLSearchParams(location.search).get('r')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12),k=JSON.parse(localStorage.getItem('tk_ref')||'null');
+  if(c&&!(k&&k.t>Date.now()-30*864e5)){k={c:c,t:Date.now()};localStorage.setItem('tk_ref',JSON.stringify(k));fetch('/api/partner',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'visit',code:c}),keepalive:true}).catch(function(){});}
+  return k&&k.t>Date.now()-30*864e5?k.c:null;}catch(e){return null;}})();
 var TK_SRC=(function(){try{var q=new URLSearchParams(location.search),r=(q.get('ref')||q.get('utm_source')||'').toLowerCase().slice(0,40),
   m={yt:'youtube',youtube:'youtube',shorts:'youtube',tt:'tiktok',tiktok:'tiktok',ig:'instagram',instagram:'instagram',fb:'facebook',facebook:'facebook',x:'x',twitter:'x',email:'email',newsletter:'email',mailerlite:'email',twitch:'twitch',li:'linkedin',linkedin:'linkedin',abm:'abm'},
-  s=r?(m[r]||'other'):null,saved=JSON.parse(localStorage.getItem('tk_src')||'null');
+  s=r?(m[r]||'other'):(q.get('r')?'partner':(/(^|\.)(google|bing|duckduckgo|yahoo|ecosia)\./.test((function(){try{return new URL(document.referrer).hostname}catch(e){return ''}})())?'search':null)),saved=JSON.parse(localStorage.getItem('tk_src')||'null');
   if(s&&!(saved&&saved.t>Date.now()-30*864e5)){saved={s:s,t:Date.now()};localStorage.setItem('tk_src',JSON.stringify(saved));}
   if(s&&!sessionStorage.getItem('tk_src_sent')){sessionStorage.setItem('tk_src_sent','1');fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'src_'+s}),keepalive:true}).catch(function(){});}
   return saved&&saved.t>Date.now()-30*864e5?saved.s:null;}catch(e){return null;}})();
@@ -437,6 +440,7 @@ async function requestClips(e){
       body={url:url,email:email};btn.textContent='Sending...';
     }
     if(typeof TK_SRC==='string'&&TK_SRC)body.src=TK_SRC;
+    if(typeof TK_REF==='string'&&TK_REF)body.ref=TK_REF;
     const r=await fetch('/api/clip-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const d=await r.json();
     if(!r.ok)throw new Error(d.error||'Something went wrong');
