@@ -4,6 +4,7 @@
 # local changes (a non-fast-forward is logged and skipped), never touches data in ~/.takekash/site-data.
 #   bash scripts/mac-host/auto-update.sh install | once | status | uninstall
 set -u
+shopt -s nullglob   # an empty glob must not be passed to node --check as a literal (would roll back a good update)
 SITE_DIR="${SITE_DIR:-$HOME/takekash-site}"; LOG="$HOME/.takekash/auto-update.log"
 LABEL=com.takekash.autoupdate; PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 mkdir -p "$(dirname "$LOG")"
@@ -17,7 +18,14 @@ once(){
   trap ensure_autopilot EXIT
   before=$(git rev-parse HEAD)
   git fetch -q origin main || { log "fetch failed"; exit 1; }
-  if ! git merge --ff-only -q origin/main 2>>"$LOG"; then log "not a fast-forward (local changes?): skipped"; exit 0; fi
+  if ! git merge --ff-only -q origin/main 2>>"$LOG"; then
+    # Code on this Mac only ever comes from GitHub, so a non-fast-forward means stray local edits that would
+    # block every future update. Save them as a patch (nothing is lost), then match main. Data lives in
+    # ~/.takekash and is never touched.
+    keep="$HOME/.takekash/local-changes-$(date +%Y%m%d-%H%M%S).patch"
+    { git format-patch --stdout origin/main..HEAD; git diff HEAD; } > "$keep" 2>/dev/null   # committed + uncommitted edits
+    git reset -q --hard origin/main && log "SELF-HEALED: local changes saved to $keep, reset to origin/main" || { log "FAILED: could not reset to origin/main"; exit 1; }
+  fi
   after=$(git rev-parse HEAD)
   PUB="$HOME/.takekash/published-sha"; published=$(cat "$PUB" 2>/dev/null || echo none)
   [ "$before" = "$after" ] && [ "$published" = "$after" ] && exit 0      # nothing new, and the running site has it

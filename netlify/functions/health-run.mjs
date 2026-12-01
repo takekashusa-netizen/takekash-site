@@ -5,9 +5,14 @@ import health from "../../lib/health.cjs";
 import notify from "../../lib/notify.cjs";
 import mail from "../../lib/mail.cjs";
 import access from "../../lib/seo/access.cjs";
+import fs from "fs"; import os from "os"; import path from "path";
+function autoUpdateState() {
+  const f = path.join(os.homedir(), ".takekash", "auto-update.log");
+  try { const st = fs.statSync(f); const t = fs.readFileSync(f, "utf8"); return { logText: t.slice(-4000), logMtimeMs: st.mtimeMs }; } catch { return {}; }
+}
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export default async () => {
-  const env = process.env, problems = await health.check({ requests: getStore("clip-requests"), outbox: getStore("mail-outbox") });
+  const env = process.env, problems = [...await health.check({ requests: getStore("clip-requests"), outbox: getStore("mail-outbox") }), ...health.autoUpdateProblems(autoUpdateState())];
   const now = await health.due(getStore("health"), problems);
   if (now.length) {
     try { await mail.send(env, { to: access.ownerEmail(env), subject: `⚠️ TakeKash needs attention (${now.length})`, html: `<ul>${now.map((p) => `<li>${esc(p.text)}</li>`).join("")}</ul><p><a href="${env.SITE_URL || "https://takekash.netlify.app"}/admin/hub">Open the Admin Hub →</a></p>` }); await notify.telegram(env, `TakeKash needs attention:\n${now.map((p) => "- " + p.text).join("\n")}`); }
