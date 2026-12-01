@@ -19,11 +19,16 @@ export function readEnv(file = ENV) {
   try { for (const l of fs.readFileSync(file, "utf8").split("\n")) { const m = l.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/); if (m) out[m[1]] = m[2].replace(/^["']|["']$/g, ""); } } catch {}
   return out;
 }
+// Free by default: with no BACKUP_ENDPOINT, backups are written to a folder on this Mac (BACKUP_DIR, default
+// ~/takekash-backups). Set BACKUP_ENDPOINT + bucket keys to send copies to paid cloud storage instead.
 export function config(env) {
-  const need = ["BACKUP_ENDPOINT", "BACKUP_BUCKET", "BACKUP_KEY_ID", "BACKUP_SECRET", "BACKUP_PASSPHRASE"].filter((k) => !env[k]);
+  const local = !env.BACKUP_ENDPOINT;
+  const need = (local ? ["BACKUP_PASSPHRASE"] : ["BACKUP_ENDPOINT", "BACKUP_BUCKET", "BACKUP_KEY_ID", "BACKUP_SECRET", "BACKUP_PASSPHRASE"]).filter((k) => !env[k]);
   if (need.length) throw new Error(`missing in ${ENV}: ${need.join(", ")}`);
   if (env.BACKUP_PASSPHRASE.length < 16) throw new Error("BACKUP_PASSPHRASE must be at least 16 characters");
-  return { s3: { endpoint: env.BACKUP_ENDPOINT, bucket: env.BACKUP_BUCKET, region: env.BACKUP_REGION || "auto", accessKeyId: env.BACKUP_KEY_ID, secretAccessKey: env.BACKUP_SECRET }, pass: env.BACKUP_PASSPHRASE };
+  const pass = env.BACKUP_PASSPHRASE;
+  if (local) return { local: env.BACKUP_DIR || path.join(HOME, "takekash-backups"), s3: null, pass };
+  return { local: null, s3: { endpoint: env.BACKUP_ENDPOINT, bucket: env.BACKUP_BUCKET, region: env.BACKUP_REGION || "auto", accessKeyId: env.BACKUP_KEY_ID, secretAccessKey: env.BACKUP_SECRET }, pass };
 }
 export function encrypt(buf, pass) {
   const salt = crypto.randomBytes(16), iv = crypto.randomBytes(12), key = crypto.scryptSync(pass, salt, 32);
@@ -38,6 +43,17 @@ export function decrypt(blob, pass) {
 }
 export const slot = (d = new Date()) => String(d.getDate()).padStart(2, "0");
 
+// one place for writes and reads: a folder on the Mac, or the cloud bucket
+async function putObj(cfg, key, body, fetcher) {
+  if (cfg.local) { const f = path.join(cfg.local, key); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, body, { mode: 0o600 }); return; }
+  return put(cfg.s3, key, body, fetcher);
+}
+async function getObj(cfg, key, fetcher) {
+  if (cfg.local) { const f = path.join(cfg.local, key); if (!fs.existsSync(f)) throw new Error(`download ${key} failed: not found in ${cfg.local}`); return fs.readFileSync(f); }
+  const r = await fetcher(S3.presign(cfg.s3, "GET", key, { expires: 900 }));
+  if (!r.ok) throw new Error(`download ${key} failed: HTTP ${r.status}`);
+  return Buffer.from(await r.arrayBuffer());
+}
 async function put(cfg, key, body, fetcher) {
   const r = await fetcher(S3.presign(cfg, "PUT", key, { expires: 900 }), { method: "PUT", body });
   if (!r.ok) throw new Error(`upload ${key} failed: HTTP ${r.status}`);
@@ -48,8 +64,8 @@ export async function run({ env = readEnv(), dataDir = DATA, extra = [ENV], fetc
   const files = [path.basename(dataDir), ...extra.filter((f) => fs.existsSync(f) && path.dirname(f) === path.dirname(dataDir)).map((f) => path.basename(f))];
   const tar = execFileSync("tar", ["-czf", "-", "-C", path.dirname(dataDir), ...files], { maxBuffer: 1 << 30 });
   const blob = encrypt(tar, c.pass), s = slot(now);
-  await put(c.s3, `backups/site-data-${s}.tkb`, blob, fetcher);
-  await put(c.s3, "backups/latest.tkb", blob, fetcher);
+  await putObj(c, `backups/site-data-${s}.tkb`, blob, fetcher);
+  await putObj(c, "backups/latest.tkb", blob, fetcher);
   const line = `${now.toISOString()} backup ok: slot ${s}, ${(blob.length / 1048576).toFixed(2)} MB\n`;
   try { fs.mkdirSync(HOME, { recursive: true }); fs.appendFileSync(path.join(HOME, "backup.log"), line); } catch {}
   return { slot: s, bytes: blob.length };
@@ -58,9 +74,7 @@ export async function restore(which, outDir, { env = readEnv(), fetcher = fetch 
   const c = config(env);
   if (fs.existsSync(outDir) && fs.readdirSync(outDir).length) throw new Error(`${outDir} is not empty: restore into a new folder`);
   const key = which === "latest" ? "backups/latest.tkb" : `backups/site-data-${String(which).padStart(2, "0")}.tkb`;
-  const r = await fetcher(S3.presign(c.s3, "GET", key, { expires: 900 }));
-  if (!r.ok) throw new Error(`download ${key} failed: HTTP ${r.status}`);
-  const tar = decrypt(Buffer.from(await r.arrayBuffer()), c.pass);
+  const tar = decrypt(await getObj(c, key, fetcher), c.pass);
   fs.mkdirSync(outDir, { recursive: true });
   execFileSync("tar", ["-xzf", "-", "-C", outDir], { input: tar });
   return { restoredTo: outDir };
