@@ -1,0 +1,6 @@
+# Production deploys cost 15 credits each on the Free plan (300/month = 20 deploys).
+# Skip the build when a push only touches files that never reach the live site,
+# so test, CI, doc and Mac-host commits stop burning deploy credits.
+# Exit 0 = skip build, exit 1 = build.
+[build]
+  ignore = "bash scripts/netlify-ignore.sh"
