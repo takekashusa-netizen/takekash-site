@@ -42,10 +42,13 @@ input:focus{outline:2px solid var(--kash);outline-offset:-1px;border-color:trans
 <p class="msg" id="m" role="status"></p>
 <p class="meta">After paying you'll paste your Twitch, Kick or YouTube link. Only send streams you own or have the rights to.</p>
 <p class="meta">How delivery works: we review every clip before it is rendered, and nothing is posted without your approval. You get an email when your clips are ready to download.</p>
+<p class="meta" id="ta" hidden></p>
 </div>
 <script>
 const P=[["basic","3 hand-picked clips",25,"Your 3 best moments, captioned and ready to post."],["standard","6 hand-picked clips",50,"6 clips from one stream for TikTok, Reels and Shorts."],["premium","10 hand-picked clips",90,"10 clips plus bonus moments when the stream has more."]];
 const pk=document.getElementById("pk"),m=document.getElementById("m");
+// Measured turnaround: the API stays hidden until five real deliveries are measured, so nothing shows before then.
+fetch("/api/turnaround").then(r=>r.ok?r.json():null).then(v=>{if(!v||!v.shown)return;const h=x=>x<120?`${x} minutes`:`${Math.round(x/60)} hours`;const t=document.getElementById("ta");t.textContent=`Measured turnaround: median ${h(v.medianMin)} across ${v.n} delivered orders (9 in 10 within ${h(v.p90Min)}).`;t.hidden=false}).catch(()=>{});
 for(const [sku,name,price,blurb] of P){const d=document.createElement("div");d.className="card";d.innerHTML=`<b>${name}</b><div class="price">$${price}<small> one time</small></div><div class="meta">${blurb}</div><button class="btn" data-sku="${sku}">Order</button>`;pk.appendChild(d)}
 pk.addEventListener("click",async e=>{const b=e.target.closest("button[data-sku]");if(!b)return;b.disabled=true;m.className="msg";m.textContent="Opening secure checkout…";
 try{const r=await fetch("/api/store/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sku:b.dataset.sku,ref:(function(){try{var k=JSON.parse(localStorage.getItem('tk_ref')||'null');return k&&k.t>Date.now()-30*864e5?k.c:undefined}catch(e){return undefined}})()})});const d=await r.json();if(d.url)location.href=d.url;else throw new Error(d.error)}catch(err){m.className="msg bad";m.textContent=err.message||"Checkout is unavailable right now.";b.disabled=false}});
