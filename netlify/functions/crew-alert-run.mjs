@@ -3,6 +3,7 @@ import { getStore } from "@netlify/blobs";
 import crewAlert from "../../lib/crew-alert.cjs";
 import mail from "../../lib/mail.cjs";
 import access from "../../lib/seo/access.cjs";
+import notify from "../../lib/notify.cjs";
 export default async () => {
   const env = process.env;
   const crew = getStore("crew"), ledger = getStore("crew-alerts");
@@ -17,14 +18,14 @@ export default async () => {
   const { alerts, nextSeen } = crewAlert.plan({ jobs, decisions, seen, alerted });
   for (const a of alerts) {
     const m = crewAlert.emailFor(a, env);
-    try { await mail.send(env, { to: access.ownerEmail(env), subject: m.subject, html: m.html }); alerted[a.job] = new Date().toISOString(); }
+    try { await mail.send(env, { to: access.ownerEmail(env), subject: m.subject, html: m.html }); alerted[a.job] = new Date().toISOString(); await notify.telegram(env, m.subject); }
     catch (e) { console.error("crew alert email failed", a.job, e); }
   }
   // Mac heartbeat: one email per outage, cleared when the Mac checks in again
   const lastSync = await crew.get("lastSync", { type: "json" });
   const hb = crewAlert.staleSync({ lastSync, alerted: !!(await ledger.get("macSilent", { type: "json" })) });
   if (hb.alert) {
-    try { const m = crewAlert.macEmail(hb, env); await mail.send(env, { to: access.ownerEmail(env), subject: m.subject, html: m.html }); await ledger.setJSON("macSilent", { at: new Date().toISOString() }); }
+    try { const m = crewAlert.macEmail(hb, env); await mail.send(env, { to: access.ownerEmail(env), subject: m.subject, html: m.html }); await notify.telegram(env, m.subject); await ledger.setJSON("macSilent", { at: new Date().toISOString() }); }
     catch (e) { console.error("mac silent email failed", e); }
   }
   if (hb.clear) await ledger.delete("macSilent");
