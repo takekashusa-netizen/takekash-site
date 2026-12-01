@@ -16,13 +16,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 100 }
+
+      - name: Compare the served commit with main
+        id: version
+        run: |
+          # The site stamps every response with x-site-version (server/server.mjs). Fine if it is main's head or
+          # any commit from the last 60 min (the Mac auto-publishes every 10 min); anything older = host stuck.
+          served=$(curl -sI -m 20 https://takekash.com/ | tr -d '\r' | awk -F': ' 'tolower($1)=="x-site-version"{print $2}')
+          ok=$( { git log --since='60 minutes ago' --format=%h --abbrev=7; git log -1 --before='60 minutes ago' --format=%h --abbrev=7; } )
+          echo "served=${served:-none}  main=$(git rev-parse --short=7 HEAD)"
+          if [ -z "$served" ] || ! grep -qx "$served" <<<"$ok"; then
+            echo "GAP: takekash.com serves ${served:-a build without x-site-version}, main is $(git rev-parse --short=7 HEAD). Check the Mac: bash scripts/mac-host/auto-update.sh status" | tee -a out.txt
+            echo "gap=1" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Compare repo with live sites
         id: check
         run: |
           set +e
-          node scripts/deploy-check.mjs https://takekash.netlify.app https://takekash.com | tee out.txt
-          echo "rc=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+          node scripts/deploy-check.mjs https://takekash.com | tee -a out.txt
+          rc=${PIPESTATUS[0]}
+          [ "${{ steps.version.outputs.gap }}" = 1 ] && rc=1
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
 
       - name: Open a deploy-needed issue (once)
         if: steps.check.outputs.rc == '1'

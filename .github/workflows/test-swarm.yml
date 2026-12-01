@@ -1,7 +1,7 @@
-# Test swarm: every tests/*.test.mjs file runs as its own parallel job. A file that fails opens one
-# "bug-swarm" issue (or adds a comment to the open one) with the tail of its output. When it passes
-# again the issue closes. The swarm finds and reports bugs. It never changes code: a fix still needs a
-# person or a reviewed pull request.
+# Daily test check, sized to cost almost nothing: ONE job runs every tests/*.test.mjs in parallel inside the
+# runner (scripts/test-all.sh, ~10 s), and only on days with new commits. Was one job per file (41 jobs a day).
+# A failure opens one "bug-swarm" issue listing the failing files (or comments on the open one); the issue
+# closes when everything passes. Reports only; never changes code.
 name: test-swarm
 on:
   schedule:
@@ -14,53 +14,40 @@ concurrency:
   group: test-swarm
   cancel-in-progress: true
 jobs:
-  plan:
-    runs-on: ubuntu-latest
-    outputs:
-      files: ${{ steps.list.outputs.files }}
-    steps:
-      - uses: actions/checkout@v4
-      - id: list
-        run: echo "files=$(ls tests/*.test.mjs | jq -R -s -c 'split("\n") | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
   test:
-    needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 8
-    strategy:
-      fail-fast: false
-      max-parallel: 10
-      matrix:
-        file: ${{ fromJson(needs.plan.outputs.files) }}
+    timeout-minutes: 6
     env:
-      FILE: ${{ matrix.file }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 50 }
+      - name: skip when nothing changed in the last day
+        id: changed
+        run: |
+          if [ "${{ github.event_name }}" = workflow_dispatch ] || [ -n "$(git log --since='25 hours ago' --format=%h | head -1)" ]; then echo "run=1" >> "$GITHUB_OUTPUT"; else echo "No new commits: skipped."; fi
       - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-      - name: run this file
+        if: steps.changed.outputs.run == '1'
+        with: { node-version: "20", cache: npm }
+      - if: steps.changed.outputs.run == '1'
+        run: npm ci --no-audit --no-fund -q
+      - name: run all test files
         id: run
+        if: steps.changed.outputs.run == '1'
         continue-on-error: true
-        run: timeout 240 node "$FILE" > out.log 2>&1
+        run: timeout 240 bash scripts/test-all.sh > out.log 2>&1
       - name: open or update the bug issue
         if: steps.run.outcome == 'failure'
         run: |
-          title="Test failing: $FILE"
-          gh label create bug-swarm --color B60205 --description "Found by the test swarm" >/dev/null 2>&1 || true
-          body=$(printf 'Run: %s/%s/actions/runs/%s\nCommit: %s\n\nLast output:\n\n```\n%s\n```\n' \
-            "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$GITHUB_SHA" "$(tail -40 out.log)")
-          num=$(gh issue list --label bug-swarm --state open --limit 200 --json number,title \
-            | jq -r --arg t "$title" '.[] | select(.title == $t) | .number' | head -1)
-          if [ -n "$num" ]; then
-            gh issue comment "$num" --body "$body"
-          else
-            gh issue create --title "$title" --label bug-swarm --body "$body"
-          fi
-      - name: close the issue once it passes
+          title="Tests failing"
+          gh label create bug-swarm --color B60205 --description "Found by the daily test check" >/dev/null 2>&1 || true
+          body=$(printf 'Run: %s/%s/actions/runs/%s\nCommit: %s\n\nFailing files and output:\n\n```\n%s\n```\n' \
+            "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$GITHUB_SHA" "$(grep -v '^PASS' out.log | tail -60)")
+          num=$(gh issue list --label bug-swarm --state open --limit 50 --json number --jq '.[0].number')
+          if [ -n "$num" ]; then gh issue comment "$num" --body "$body"; else gh issue create --title "$title" --label bug-swarm --body "$body"; fi
+      - name: close open bug issues once everything passes
         if: steps.run.outcome == 'success'
         run: |
-          title="Test failing: $FILE"
-          num=$(gh issue list --label bug-swarm --state open --limit 200 --json number,title \
-            | jq -r --arg t "$title" '.[] | select(.title == $t) | .number' | head -1)
-          if [ -n "$num" ]; then gh issue close "$num" --comment "Passing again in $GITHUB_SHA."; fi
+          for n in $(gh issue list --label bug-swarm --state open --limit 50 --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "All test files pass at $GITHUB_SHA."
+          done
