@@ -3,6 +3,7 @@
 import { getStore } from "@netlify/blobs";
 import access from "../../lib/seo/access.cjs";
 import T from "../../lib/timeline.cjs";
+import turnaround from "../../lib/turnaround.cjs";
 import mail from "../../lib/mail.cjs";
 import funnel from "../../lib/seo/funnel.cjs";
 import D from "../../lib/seo/delivery.cjs";
@@ -37,6 +38,7 @@ export default async (req) => {
   Object.assign(r, { status: p.status === "done" && p.download ? "delivered" : "failed", delivered, finishedAt: new Date().toISOString() });
   if (r.status === "delivered") Object.assign(r, { download: p.download, downloadExp: Date.now() + 7 * 864e5 - 36e5 });   // shown in the customer portal
   T.step(r, r.status, `${delivered} clip(s)`);
+  if (r.status === "delivered") await turnaround.record(getStore("turnaround"), r).catch((e) => console.error("turnaround", e));
   await store.setJSON(`req:${p.jid}`, r);
   await funnel.track(getStore("funnel"), r.status === "delivered" ? "clip_delivered" : "clip_failed");
 

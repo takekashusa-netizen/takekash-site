@@ -15,3 +15,9 @@ ok(b.partners[0].name === "Maria" && b.partners[0].orders === 2, "first name onl
 ok(b.partners[1].name === "Partner" && b.partners[1].orders === 1, "blank name shows as Partner");
 ok(!JSON.stringify(b).includes("lopez") && !JSON.stringify(b).includes("@"), "no surnames or emails leak");
 console.log(`\n${pass} checks passed`);
+// owed-rewards CSV for the monthly settlement
+const csvPartners = [{ code: "A1", name: 'Maria "M" Lopez', email: "m@x.test", kind: "affiliate", orders: [{ id: "o1", reward: "commission: owed", amount: 4999, at: "2026-11-02T00:00:00Z" }, { id: "o2", reward: "commission: done", amount: 1000, at: "2026-11-03T00:00:00Z" }] }];
+const csv = partners.owedCsv(csvPartners).trim().split("\n");
+ok(csv.length === 2 && csv[1].includes('"o1"') && !csv[1].includes("o2"), "CSV lists only rewards still owed");
+ok(csv[1].includes('"49.99"') && csv[1].includes('"Maria ""M"" Lopez"'), "amount in dollars, quotes escaped");
+console.log(`\n${pass} checks passed (with CSV)`);

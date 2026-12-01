@@ -18,4 +18,13 @@ const done = crewAlert.plan({ jobs: [{ ...job, status: "rendered" }], seen: { st
 ok(done.alerts.length === 0 && !done.nextSeen.stream1, "a job no longer awaiting approval is forgotten");
 const m = crewAlert.emailFor({ job: "stream1", source: "a.mp4", queued: 2, waitedMin: 130 }, { SITE_URL: "https://x.test" });
 ok(/2 clips to review/.test(m.subject) && m.html.includes("https://x.test/admin/hub") && /Nothing is rendered or posted until you approve/.test(m.html), "email names the job and links the hub; approval reminder kept");
+const MIN = 60000, t1 = Date.parse("2026-12-01T12:00:00Z");
+ok(crewAlert.staleSync({ lastSync: undefined, now: t1 }).alert === false, "never synced: no heartbeat alert yet");
+ok(crewAlert.staleSync({ lastSync: { at: new Date(t1 - 10 * MIN).toISOString() }, now: t1 }).alert === false, "synced 10 min ago: fine");
+const quiet = crewAlert.staleSync({ lastSync: { at: new Date(t1 - 50 * MIN).toISOString() }, now: t1 });
+ok(quiet.alert === true && quiet.minutesSilent === 50, "silent 50 min: alert");
+ok(crewAlert.staleSync({ lastSync: { at: new Date(t1 - 50 * MIN).toISOString() }, alerted: true, now: t1 }).alert === false, "one email per outage");
+const back = crewAlert.staleSync({ lastSync: { at: new Date(t1 - 2 * MIN).toISOString() }, alerted: true, now: t1 });
+ok(back.clear === true && back.alert === false, "Mac back: clears the outage flag");
+ok(/Mac worker silent for 50 min/.test(crewAlert.macEmail(quiet).subject), "heartbeat email names the silent time");
 console.log(`\n${pass} checks passed`);

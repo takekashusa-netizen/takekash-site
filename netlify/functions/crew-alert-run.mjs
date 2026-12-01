@@ -1,4 +1,4 @@
-// Hourly: email the owner when a Clip Crew job has waited for approval for two hours. Each job alerts once.
+// Every 15 min: email the owner when a Clip Crew job has waited for approval for two hours. Each job alerts once.
 import { getStore } from "@netlify/blobs";
 import crewAlert from "../../lib/crew-alert.cjs";
 import mail from "../../lib/mail.cjs";
@@ -20,8 +20,16 @@ export default async () => {
     try { await mail.send(env, { to: access.ownerEmail(env), subject: m.subject, html: m.html }); alerted[a.job] = new Date().toISOString(); }
     catch (e) { console.error("crew alert email failed", a.job, e); }
   }
+  // Mac heartbeat: one email per outage, cleared when the Mac checks in again
+  const lastSync = await crew.get("lastSync", { type: "json" });
+  const hb = crewAlert.staleSync({ lastSync, alerted: !!(await ledger.get("macSilent", { type: "json" })) });
+  if (hb.alert) {
+    try { const m = crewAlert.macEmail(hb, env); await mail.send(env, { to: access.ownerEmail(env), subject: m.subject, html: m.html }); await ledger.setJSON("macSilent", { at: new Date().toISOString() }); }
+    catch (e) { console.error("mac silent email failed", e); }
+  }
+  if (hb.clear) await ledger.delete("macSilent");
   await ledger.setJSON("seen", nextSeen);
   await ledger.setJSON("alerted", alerted);
   console.log("[crew-alert]", alerts.length, "sent");
 };
-export const config = { schedule: "0 * * * *" };
+export const config = { schedule: "*/15 * * * *" };

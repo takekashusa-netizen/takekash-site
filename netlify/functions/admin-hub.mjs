@@ -148,6 +148,7 @@ async function act(b) {
     case "saveContact": return { ok: true, contact: await crm.saveContact(getStore("crm"), b.email, b) };
     case "statsNow": return { ok: true, result: await analytics.snapshot(getStore("analytics")) };
     case "importLeads": return { ok: true, ...(await crm.importLeads(getStore("crm"), b.leads, b.source || "import")) };
+    case "partnerCsv": return { ok: true, csv: partners.owedCsv(await partners.list(getStore("partners"))) };
     case "partnerSettle": return { ok: true, partner: await partners.settle(getStore("partners"), b.code, b.id) };
     case "abmUpsert": return { ok: true, account: await abm.upsert(getStore("abm"), b.account || {}) };
     case "leadStage": return { ok: true, lead: await crm.setLeadStage(getStore("crm"), b.email, b.stage) };
