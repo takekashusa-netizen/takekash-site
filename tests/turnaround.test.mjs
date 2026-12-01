@@ -12,3 +12,11 @@ const mem = new Map(); const store = { setJSON: async (k, v) => mem.set(k, v), l
 const m = await turnaround.record(store, job("2026-12-01T10:00:00Z", "2026-12-01T10:15:00Z"));
 ok(m === 15 && (await turnaround.load(store)).length === 1, "delivered job recorded once in the store");
 console.log(`\n${pass} checks passed`);
+// public view: hidden until five measured deliveries, never a guess
+const few = [1, 2, 3, 4].map((m) => ({ min: m * 10, at: String(m) }));
+ok(turnaround.publicView(few).shown === false && turnaround.publicView(few).needed === 1, "public view hidden with four measured deliveries");
+const enough = [...few, { min: 90, at: "5" }];
+const pv = turnaround.publicView(enough);
+ok(pv.shown === true && pv.n === 5 && pv.medianMin === 30, "public view shows the median from five deliveries");
+ok(turnaround.publicView([]).shown === false, "public view hidden with none");
+console.log(`\n${pass} checks passed (with public view)`);
