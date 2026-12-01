@@ -8,6 +8,14 @@ import turnaround from "../../lib/turnaround.cjs";
 
 const MAX = 4000; // Telegram's message limit is 4096 characters
 
+// Newest commit on GitHub main (public API, 5 s cap). null when unreachable: /status then shows the live version only.
+async function mainSha() {
+  try {
+    const r = await fetch("https://api.github.com/repos/takekashusa-netizen/takekash-site/commits/main", { headers: { Accept: "application/vnd.github.sha", "User-Agent": "takekash-agent" }, signal: AbortSignal.timeout(5000) });
+    return r.ok ? (await r.text()).trim().slice(0, 7) : null;
+  } catch { return null; }
+}
+
 async function snapshot() {
   const crew = getStore("crew");
   const jobs = [], decisions = {};
@@ -22,6 +30,8 @@ async function snapshot() {
     lastSync: await crew.get("lastSync", { type: "json" }),
     partners: (await partners.list(getStore("partners"))).length,
     turnaround: await turnaround.load(getStore("turnaround")),
+    version: process.env.SITE_VERSION || null,
+    mainVersion: await mainSha(),
     now: Date.now(),
   };
 }

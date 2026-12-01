@@ -49,4 +49,8 @@ ok(agentBot.reply("/help", {}).includes("/status"), "help lists the commands");
 ok(agentBot.reply("/nope", {}).includes("/help"), "unknown command points to help");
 ok(agentBot.reply("/status", {}).includes("Mac last checked in: not yet"), "status before the Mac has ever checked in");
 
+ok(agentBot.versionLine({ version: "abc1234", mainVersion: "abc1234" }) === "up to date (abc1234)", "status: live matches main");
+ok(/^BEHIND: serving abc1234, main is def5678$/.test(agentBot.versionLine({ version: "abc1234", mainVersion: "def5678" })), "status: host behind main is flagged");
+ok(agentBot.versionLine({ version: "abc1234" }) === "serving abc1234" && agentBot.versionLine({}) === "version unknown", "status: GitHub unreachable or no version");
+ok(/Site: BEHIND/.test(agentBot.reply("/status", { version: "a", mainVersion: "b" })), "/status includes the site version line");
 console.log(`\n${pass} checks passed`);

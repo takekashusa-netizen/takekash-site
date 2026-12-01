@@ -18,7 +18,8 @@ function headSha() {
     catch { const line = fs.readFileSync(path.join(ROOT, ".git/packed-refs"), "utf8").split("\n").find((l) => l.endsWith(" " + ref)); return line ? line.slice(0, 7) : "unknown"; }
   } catch { return process.env.RAILWAY_GIT_COMMIT_SHA ? process.env.RAILWAY_GIT_COMMIT_SHA.slice(0, 7) : "unknown"; }
 }
-const VERSION = headSha();   // 1 MB: nothing legitimate sends more
+const VERSION = headSha();
+process.env.SITE_VERSION = VERSION;   // read by /api/agent-bot /status   // 1 MB: nothing legitimate sends more
 
 // ---- functions ----
 const routes = new Map();
