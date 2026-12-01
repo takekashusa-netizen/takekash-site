@@ -12,6 +12,8 @@ export const EXPECT = [
   { page: "/store/", file: "store/index.html", marker: "How delivery works" },
   { page: "/partners/", file: "partners/index.html", marker: "Share kit" },
   { page: "/partners/", file: "partners/index.html", marker: 'id="lb"' },
+  { page: "/webinar-clips/", file: "webinar-clips/index.html", marker: "takekash.com/webinar-clips\"" },
+  { page: "/course-clips/", file: "course-clips/index.html", marker: "takekash.com/course-clips\"" },
 ];
 // Pure comparison: repoText(file) -> string|null, live(page) -> html|null
 export function compare(expect, repoText, live) {

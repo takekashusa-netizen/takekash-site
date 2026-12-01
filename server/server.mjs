@@ -6,7 +6,19 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
 const PORT = +process.env.PORT || 8080;
 const HOST = process.env.HOST || "0.0.0.0";   // Mac host sets 127.0.0.1: reachable only through the Cloudflare Tunnel
-const MAX_BODY = 1024 * 1024;   // 1 MB: nothing legitimate sends more
+const MAX_BODY = 1024 * 1024;
+// Which commit this process is serving: sent as x-site-version on every response, so the repo-vs-live gap is
+// visible from anywhere (deploy-watch, scripts/deploy-check.mjs) without logging in to the host.
+function headSha() {
+  try {
+    const head = fs.readFileSync(path.join(ROOT, ".git/HEAD"), "utf8").trim();
+    if (!head.startsWith("ref: ")) return head.slice(0, 7);
+    const ref = head.slice(5);
+    try { return fs.readFileSync(path.join(ROOT, ".git", ref), "utf8").trim().slice(0, 7); }
+    catch { const line = fs.readFileSync(path.join(ROOT, ".git/packed-refs"), "utf8").split("\n").find((l) => l.endsWith(" " + ref)); return line ? line.slice(0, 7) : "unknown"; }
+  } catch { return process.env.RAILWAY_GIT_COMMIT_SHA ? process.env.RAILWAY_GIT_COMMIT_SHA.slice(0, 7) : "unknown"; }
+}
+const VERSION = headSha();   // 1 MB: nothing legitimate sends more
 
 // ---- functions ----
 const routes = new Map();
@@ -51,7 +63,7 @@ function staticFile(p) {
   }
   return null;
 }
-const SECURITY = { "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin", "x-frame-options": "SAMEORIGIN",
+const SECURITY = { "x-site-version": VERSION, "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin", "x-frame-options": "SAMEORIGIN",
   "strict-transport-security": "max-age=31536000; includeSubDomains", "permissions-policy": "camera=(), microphone=(), geolocation=()" };
 
 http.createServer(async (req, res) => {
