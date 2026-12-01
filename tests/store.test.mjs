@@ -16,7 +16,7 @@ let lastCheckout, portalFor;
 const real = globalThis.fetch;
 globalThis.fetch = async (u, o = {}) => {
   u = String(u);
-  if (u.startsWith("https://api.stripe.com/v1/checkout/sessions/")) { const id = decodeURIComponent(u.split("/").pop()); return sessions[id] ? new Response(JSON.stringify(sessions[id])) : new Response('{"error":{"message":"no such"}}', { status: 404 }); }
+  if (u.startsWith("https://api.stripe.com/v1/checkout/sessions/")) { const id = decodeURIComponent(u.split("?")[0].split("/").pop()); return sessions[id] ? new Response(JSON.stringify(sessions[id])) : new Response('{"error":{"message":"no such"}}', { status: 404 }); }
   if (u === "https://api.stripe.com/v1/checkout/sessions") { lastCheckout = new URLSearchParams(o.body); return new Response(JSON.stringify({ url: "https://checkout.stripe.com/c/pay/x" })); }
   if (u.startsWith("https://api.stripe.com/v1/customers?email=")) { const e = decodeURIComponent(u.split("email=")[1].split("&")[0]); return new Response(JSON.stringify({ data: e === "buyer@x.com" ? [{ id: "cus_1" }] : [] })); }
   if (u === "https://api.stripe.com/v1/billing_portal/sessions") { portalFor = new URLSearchParams(o.body).get("customer"); return new Response(JSON.stringify({ url: "https://billing.stripe.com/p/session/x" })); }

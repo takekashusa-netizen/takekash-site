@@ -34,15 +34,27 @@ async function stripe(path, opts = {}) {
 async function paidOrder(orders, sid) {
   const have = await orders.get(`order:${sid}`, { type: "json" });
   if (have) return have;
-  const s = await stripe(`checkout/sessions/${encodeURIComponent(sid)}`);
+  const s = await stripe(`checkout/sessions/${encodeURIComponent(sid)}?expand[]=payment_intent.latest_charge`);
   const p = s.metadata && s.metadata.product === "service" && S.PACKAGES[s.metadata.sku];
   if (!p || s.payment_status !== "paid") return null;
   const o = { sid, sku: p.sku, clips: p.clips, email: access.normEmail((s.customer_details && s.customer_details.email) || ""), amount: s.amount_total, livemode: !!s.livemode, paidAt: new Date().toISOString(), status: "awaiting_link",
     ...(s.metadata.partner ? { partner: s.metadata.partner } : {}) };
+  const pi = s.payment_intent && typeof s.payment_intent === "object" ? s.payment_intent : null;
+  const fp = pi && pi.latest_charge && pi.latest_charge.payment_method_details && pi.latest_charge.payment_method_details.card && pi.latest_charge.payment_method_details.card.fingerprint;
+  if (pi) o.pi = pi.id; else if (typeof s.payment_intent === "string") o.pi = s.payment_intent;
+  if (fp) o.fp = fp;
   const made = await orders.setJSON(`order:${sid}`, o, { onlyIfNew: true });      // two tabs can't create it twice
   if (made && made.modified === false) return orders.get(`order:${sid}`, { type: "json" });
+  if (o.pi) { try { await orders.setJSON(`pi:${o.pi}`, { sid }); } catch (e) { console.error("pi index", e); } }   // refund webhook -> order
+  let cardEmails = [];
+  if (fp) {                                                // which emails have paid with this card (self-referral check)
+    try { const seen = (await orders.get(`fp:${fp}`, { type: "json" })) || { emails: [] };
+      cardEmails = seen.emails; if (!seen.emails.includes(o.email)) await orders.setJSON(`fp:${fp}`, { emails: [...seen.emails, o.email].slice(-20) }); }
+    catch (e) { console.error("fp index", e); }
+    try { await partners.selfCardCheck(getStore("partners"), o.email, fp); } catch (e) { console.error("self card check", e); }
+  }
   if (o.partner) {                                         // paid package -> partner commission owed (amount recorded; payout by the owner)
-    try { await partners.credit(getStore("partners"), o.partner, { id: `order:${sid}`, email: o.email, kind: "paid_order", amount: o.amount, livemode: o.livemode }); }
+    try { await partners.credit(getStore("partners"), o.partner, { id: `order:${sid}`, email: o.email, kind: "paid_order", amount: o.amount, livemode: o.livemode, fp, cardEmails }); }
     catch (e) { console.error("partner credit", e); }
   }
   return { ...o, fresh: true };

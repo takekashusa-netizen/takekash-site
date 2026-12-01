@@ -19,7 +19,16 @@ const { connectLambda, getStore } = require("@netlify/blobs");
 const seoAccess = require("../../lib/seo/access.cjs");
 const funnel = require("../../lib/seo/funnel.cjs");
 
+const refunds = require("../../lib/refunds.cjs");
 const TOLERANCE_SECONDS = 300;
+
+// Older orders have no pi: index; ask Stripe which checkout session the payment intent belongs to.
+async function stripeSessionForPI(pi) {
+  const key = process.env.STRIPE_SECRET_KEY; if (!key) return null;
+  const r = await fetch(`https://api.stripe.com/v1/checkout/sessions?payment_intent=${encodeURIComponent(pi)}&limit=1`, { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw new Error(`stripe ${r.status}`);
+  const d = await r.json(); return (d.data && d.data[0] && d.data[0].id) || null;
+}
 
 function verifyStripeSignature(rawBody, header, secret) {
   if (!header || !secret) return false;
@@ -86,6 +95,16 @@ exports.handler = async (event) => {
     try { await seoAccess.setSubStatus(seoStore, sub.id, active); }
     catch (err) { console.error("SEO access update failed:", err); return { statusCode: 500, body: "access update failed" }; }
     return { statusCode: 200, body: "ok" };
+  }
+
+  // Refund: take back the partner credit for that order (owed -> reversed; already paid -> clawback owed).
+  // Only full refunds reverse; a partial refund is left for the owner. 500 on failure so Stripe retries.
+  if (evt.type === "charge.refunded") {
+    const ch = evt.data.object;
+    if (!ch.refunded) return { statusCode: 200, body: "partial refund: no change" };
+    try { const r = await refunds.handle({ orders: getStore("orders"), partnerStore: getStore("partners"), charge: ch, lookupSession: (pi) => stripeSessionForPI(pi) });
+      return { statusCode: 200, body: r.reversed ? "partner credit reversed" : "ok" }; }
+    catch (err) { console.error("refund handling failed:", err); return { statusCode: 500, body: "refund handling failed" }; }
   }
 
   if (evt.type !== "checkout.session.completed") return { statusCode: 200, body: "ignored" };
