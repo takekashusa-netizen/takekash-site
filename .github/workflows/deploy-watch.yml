@@ -1,0 +1,46 @@
+name: Deploy watch
+
+# Daily: compares what the repo says is live with what the sites serve. One open issue while a gap remains;
+# the issue closes itself when everything is live. Exit 2 (a page could not be fetched) is not treated as a gap.
+on:
+  schedule:
+    - cron: "20 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare repo with live sites
+        id: check
+        run: |
+          set +e
+          node scripts/deploy-check.mjs https://takekash.netlify.app https://takekash.com | tee out.txt
+          echo "rc=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: Open a deploy-needed issue (once)
+        if: steps.check.outputs.rc == '1'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh label create deploy-needed --color D93F0B --description "Repo changes are not live" 2>/dev/null || true
+          if [ -n "$(gh issue list --label deploy-needed --state open --json number --jq '.[0].number')" ]; then
+            echo "An open deploy-needed issue already exists."
+          else
+            gh issue create --title "Deploy needed: repo changes are not live" --label deploy-needed --body-file out.txt
+          fi
+
+      - name: Close the issue once everything is live
+        if: steps.check.outputs.rc == '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for n in $(gh issue list --label deploy-needed --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "All expected changes are live."
+          done
