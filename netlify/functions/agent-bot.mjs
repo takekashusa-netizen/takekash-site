@@ -5,6 +5,12 @@ import { getStore } from "@netlify/blobs";
 import agentBot from "../../lib/agent-bot.cjs";
 import partners from "../../lib/partners.cjs";
 import turnaround from "../../lib/turnaround.cjs";
+import fs from "fs"; import os from "os"; import path from "path";
+
+// Mac host only: the backup log. Undefined elsewhere, which /status shows as "none yet".
+function backupLog() {
+  try { return fs.readFileSync(path.join(os.homedir(), ".takekash", "backup.log"), "utf8").slice(-4000); } catch { return undefined; }
+}
 
 const MAX = 4000; // Telegram's message limit is 4096 characters
 
@@ -32,6 +38,7 @@ async function snapshot() {
     turnaround: await turnaround.load(getStore("turnaround")),
     version: process.env.SITE_VERSION || null,
     mainVersion: await mainSha(),
+    backupLog: backupLog(),
     now: Date.now(),
   };
 }
