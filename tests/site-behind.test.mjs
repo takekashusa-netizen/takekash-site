@@ -1,0 +1,22 @@
+// node tests/site-behind.test.mjs: alert when takekash.com serves an older commit than main for too long.
+import { BlobsServer } from "@netlify/blobs/server";
+import { setEnvironmentContext, getStore } from "@netlify/blobs";
+import fs from "fs"; import os from "os"; import path from "path";
+let pass = 0; const ok = (c, m) => { if (!c) { console.error("FAIL:", m); process.exit(1); } pass++; console.log("ok -", m); };
+const srv = new BlobsServer({ directory: fs.mkdtempSync(path.join(os.tmpdir(), "sb-")), token: "t", port: 0 }); const { port } = await srv.start();
+setEnvironmentContext({ siteID: "s", token: "t", edgeURL: `http://localhost:${port}` });
+const B = (await import("../lib/site-behind.cjs")).default;
+const st = getStore("health"), T0 = Date.parse("2026-12-02T01:00:00Z"), min = (m) => T0 + m * 60e3;
+ok((await B.check(st, { served: "aaa", main: null }, T0)).length === 0, "GitHub unreachable: no verdict");
+ok((await B.check(st, { served: "unknown", main: "bbb" }, T0)).length === 0, "unknown served version: no verdict");
+ok((await B.check(st, { served: "aaa", main: "bbb" }, T0)).length === 0, "fresh gap: no alert yet");
+ok((await B.check(st, { served: "aaa", main: "bbb" }, min(30))).length === 0, "30 min gap: still within grace");
+const p = await B.check(st, { served: "aaa", main: "bbb" }, min(50));
+ok(p.length === 1 && p[0].text.includes("behind for 50 min"), "50 min gap alerts with the age");
+ok((await B.check(st, { served: "aaa", main: "ccc" }, min(55))).length === 1, "a newer push does not reset the clock while the host is still stuck");
+ok((await B.check(st, { served: "bbb", main: "ccc" }, min(56))).length === 0, "host moved forward: clock restarts");
+ok((await B.check(st, { served: "ccc", main: "ccc" }, min(60))).length === 0 && !(await st.get("behind:since")), "caught up: no alert, state cleared");
+const fake = (status, body) => async () => ({ ok: status === 200, text: async () => body });
+ok(await B.mainSha(fake(200, "42db62bab6085c\n")) === "42db62b", "main sha is shortened to 7");
+ok(await B.mainSha(fake(403, "")) === null && await B.mainSha(async () => { throw new Error("x"); }) === null, "API errors give no verdict");
+await srv.stop(); console.log(`site-behind: ${pass} checks passed`); process.exit(0);
