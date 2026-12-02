@@ -79,6 +79,48 @@ export async function restore(which, outDir, { env = readEnv(), fetcher = fetch 
   execFileSync("tar", ["-xzf", "-", "-C", outDir], { input: tar });
   return { restoredTo: outDir };
 }
+// One command for first-time setup: makes a passphrase if none is set (shown once: save it in a password manager,
+// without it the backups cannot be decrypted), runs a backup, restores it into a temporary folder, checks every file
+// matches the live data, removes the temporary copy, and turns on the nightly backup.
+function treeHash(dir) {
+  const h = crypto.createHash("sha256"), walk = (d, rel = "") => {
+    for (const n of fs.readdirSync(d).sort()) {
+      const f = path.join(d, n), r = path.join(rel, n), st = fs.statSync(f);
+      if (st.isDirectory()) walk(f, r); else { h.update(r + "\0"); h.update(fs.readFileSync(f)); }
+    }
+  };
+  walk(dir); return h.digest("hex");
+}
+export function setEnvLine(text, key, value) {
+  const lines = String(text || "").split("\n"); let hit = false;
+  const out = lines.map((l) => (new RegExp(`^\\s*${key}\\s*=`).test(l) ? ((hit = true), `${key}=${value}`) : l));
+  while (out.length && out[out.length - 1] === "") out.pop();
+  if (!hit) out.push(`${key}=${value}`);
+  return out.join("\n") + "\n";
+}
+export async function setup({ envFile = ENV, dataDir = DATA, extra = [ENV], now = new Date(), log = console.log, schedule = true } = {}) {
+  let text = fs.existsSync(envFile) ? fs.readFileSync(envFile, "utf8") : "";
+  let env = readEnv(envFile), made = null;
+  if (!env.BACKUP_PASSPHRASE || env.BACKUP_PASSPHRASE.length < 16) {
+    made = crypto.randomBytes(24).toString("base64url");
+    fs.mkdirSync(path.dirname(envFile), { recursive: true });
+    fs.writeFileSync(envFile, setEnvLine(text, "BACKUP_PASSPHRASE", made), { mode: 0o600 }); fs.chmodSync(envFile, 0o600);
+    env = readEnv(envFile);
+    log(`New backup passphrase (shown once, save it in your password manager now):\n\n    ${made}\n`);
+  }
+  const r = await run({ env, dataDir, extra: extra.filter((f) => f !== envFile || fs.existsSync(f)), now });
+  log(`backup ok: slot ${r.slot}, ${(r.bytes / 1048576).toFixed(2)} MB`);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "takekash-restore-check-"));
+  try {
+    const out = path.join(tmp, "r");
+    await restore("latest", out, { env });
+    const same = treeHash(path.join(out, path.basename(dataDir))) === treeHash(dataDir);
+    if (!same) throw new Error("restore check failed: restored files differ from the live data");
+    log("restore test ok: every file matches");
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }      // plaintext copy never left behind
+  if (schedule) install();
+  return { madePassphrase: !!made, slot: r.slot };
+}
 function install() {
   const label = "com.takekash.backup", plist = path.join(os.homedir(), "Library/LaunchAgents", `${label}.plist`);
   const xml = `<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -98,7 +140,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (cmd === "run") console.log(await run());
     else if (cmd === "restore") console.log(await restore(a || "latest", b || path.join(os.homedir(), `takekash-restore-${Date.now()}`)));
     else if (cmd === "install") install();
+    else if (cmd === "setup") await setup();
     else if (cmd === "uninstall") { const p = path.join(os.homedir(), "Library/LaunchAgents/com.takekash.backup.plist"); try { execFileSync("launchctl", ["bootout", `gui/${process.getuid()}`, p]); } catch {} fs.rmSync(p, { force: true }); console.log("removed"); }
-    else console.log("usage: backup.mjs run | restore <slot|latest> [dir] | install | uninstall");
+    else console.log("usage: backup.mjs setup | run | restore <slot|latest> [dir] | install | uninstall");
   } catch (e) { console.error("backup error:", e.message); process.exit(1); }
 }
