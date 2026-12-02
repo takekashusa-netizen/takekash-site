@@ -102,7 +102,7 @@ exports.handler = async (event) => {
   if (evt.type === "charge.refunded") {
     const ch = evt.data.object;
     if (!ch.refunded) return { statusCode: 200, body: "partial refund: no change" };
-    try { const r = await refunds.handle({ orders: getStore("orders"), partnerStore: getStore("partners"), charge: ch, lookupSession: (pi) => stripeSessionForPI(pi) });
+    try { const r = await refunds.handle({ orders: getStore("orders"), partnerStore: getStore("partners"), quota: getStore("clip-quota"), charge: ch, lookupSession: (pi) => stripeSessionForPI(pi) });
       return { statusCode: 200, body: r.reversed ? "partner credit reversed" : "ok" }; }
     catch (err) { console.error("refund handling failed:", err); return { statusCode: 500, body: "refund handling failed" }; }
   }

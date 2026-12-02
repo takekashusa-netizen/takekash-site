@@ -6,6 +6,7 @@
 // POST /api/store/link       { session_id, t, url }       -> queues the clip job on the free engine
 // POST /api/billing-portal   (Bearer portal sign-in token) -> { url }  Stripe customer portal for that email
 import partners from "../../lib/partners.cjs";
+import grants from "../../lib/partner-grants.cjs";
 import { getStore } from "@netlify/blobs";
 import RL from "../../lib/ratelimit.cjs";
 import crypto from "crypto";
@@ -51,10 +52,18 @@ async function paidOrder(orders, sid) {
     try { const seen = (await orders.get(`fp:${fp}`, { type: "json" })) || { emails: [] };
       cardEmails = seen.emails; if (!seen.emails.includes(o.email)) await orders.setJSON(`fp:${fp}`, { emails: [...seen.emails, o.email].slice(-20) }); }
     catch (e) { console.error("fp index", e); }
-    try { await partners.selfCardCheck(getStore("partners"), o.email, fp); } catch (e) { console.error("self card check", e); }
+    try {                                                  // self-referral found later: reverse it and take back any auto-granted clips
+      const ps = getStore("partners"), link = await ps.get(`e:${o.email}`, { type: "json" });
+      const before = link ? await partners.get(ps, link.code) : null;
+      for (const id of await partners.selfCardCheck(ps, o.email, fp)) await grants.revokeFor({ quota: getStore("clip-quota"), partner: before, orderId: id });
+    } catch (e) { console.error("self card check", e); }
   }
   if (o.partner) {                                         // paid package -> partner commission owed (amount recorded; payout by the owner)
-    try { await partners.credit(getStore("partners"), o.partner, { id: `order:${sid}`, email: o.email, kind: "paid_order", amount: o.amount, livemode: o.livemode, fp, cardEmails }); }
+    try {
+      const ps = getStore("partners");
+      const p = await partners.credit(ps, o.partner, { id: `order:${sid}`, email: o.email, kind: "paid_order", amount: o.amount, livemode: o.livemode, fp, cardEmails });
+      if (p) await grants.autoGrant({ partnerStore: ps, quota: getStore("clip-quota"), partner: p, order: { id: `order:${sid}`, email: o.email, amount: o.amount, livemode: o.livemode }, env: process.env });
+    }
     catch (e) { console.error("partner credit", e); }
   }
   return { ...o, fresh: true };
