@@ -1,0 +1,25 @@
+// node tests/disk.test.mjs: Mac free disk space in /status, the weekly report and the low-disk alert. Never deletes.
+import D from "../lib/disk.cjs";
+import agentBot from "../lib/agent-bot.cjs";
+import fs from "fs"; import os from "os"; import path from "path";
+let pass = 0;
+const ok = (c, m) => { if (!c) { console.error("FAIL:", m); process.exit(1); } pass++; console.log("ok -", m); };
+const NOW = Date.parse("2026-12-02T12:00:00Z");
+ok(D.freeFromAutopilot('{"at":"2026-12-02T11:00:00Z","freeKB":10485760}', NOW).freeGB === 10, "autopilot freeKB -> GB");
+ok(D.freeFromAutopilot('{"at":"2026-11-30T11:00:00Z","freeKB":10485760}', NOW) === null, "state older than a day is ignored");
+ok(D.freeFromAutopilot("not json", NOW) === null && D.freeFromAutopilot('{"freeKB":0}', NOW) === null, "bad or empty state ignored");
+ok(D.problems(null).length === 0, "unknown disk: no alert");
+ok(D.problems({ freeGB: 12 }).length === 0, "12 GB free: no alert");
+const p = D.problems({ freeGB: 3.42 });
+ok(p.length === 1 && p[0].id === "disk-low" && p[0].text.includes("3.4 GB") && p[0].text.includes("Nothing was deleted"), "3.4 GB: one alert, says nothing deleted");
+ok(D.line({ freeGB: 812.4, totalGB: 931.5 }) === "Disk: 812 GB free of 932 GB", "line with total");
+ok(D.line({ freeGB: 4.04, totalGB: null }) === "Disk: 4 GB free - LOW", "low line without total");
+ok(D.line(null).startsWith("Disk: unknown"), "line when not the Mac");
+const home = fs.mkdtempSync(path.join(os.tmpdir(), "disk-"));
+ok(D.read({ home, now: NOW }) === null, "not the Mac host (no ~/.takekash): no reading, so Railway never alerts");
+fs.mkdirSync(path.join(home, ".takekash")); fs.writeFileSync(path.join(home, ".takekash", "autopilot.json"), JSON.stringify({ at: new Date(NOW).toISOString(), freeKB: 2097152 }));
+const r = D.read({ home, now: NOW });
+ok(typeof fs.statfsSync === "function" ? r.source === "statfs" && r.freeGB > 0 : r.freeGB === 2, "Mac host: statfs when Node has it, else the autopilot file");
+ok(agentBot.reply("/status", { now: NOW, disk: { freeGB: 50, totalGB: 100 } }).includes("Disk: 50 GB free of 100 GB"), "/status shows disk when known");
+ok(!agentBot.reply("/status", { now: NOW }).includes("Disk:"), "/status omits disk when not read");
+console.log(`disk: ${pass} checks passed`);

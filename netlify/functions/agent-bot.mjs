@@ -6,6 +6,7 @@ import agentBot from "../../lib/agent-bot.cjs";
 import partners from "../../lib/partners.cjs";
 import turnaround from "../../lib/turnaround.cjs";
 import economics from "../../lib/unit-economics.cjs";
+import disk from "../../lib/disk.cjs";
 import fs from "fs"; import os from "os"; import path from "path";
 
 // Mac host only: the backup log. Undefined elsewhere, which /status shows as "none yet".
@@ -48,6 +49,7 @@ async function snapshot() {
     mainVersion: await mainSha(),
     backupLog: backupLog(),
     orders: await loadOrders(),
+    disk: disk.read(),
     env: { STRIPE_FEE_PCT: process.env.STRIPE_FEE_PCT, STRIPE_FEE_FIXED_CENTS: process.env.STRIPE_FEE_FIXED_CENTS, PARTNER_COMMISSION_PCT: process.env.PARTNER_COMMISSION_PCT, ENGINE_COST_PER_CLIP_CENTS: process.env.ENGINE_COST_PER_CLIP_CENTS },
     now: Date.now(),
   };
