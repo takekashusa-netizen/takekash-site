@@ -20,4 +20,22 @@ const log = globalThis.__mailLog;
 ok(log.some((m) => m.to === "b@x.com" && /download/i.test(m.subject)), "buyer gets download email through the mail layer");
 ok(log.some((m) => m.to === "takekashusa@gmail.com" && /Ebook sale/.test(m.subject)), "owner alert goes to the owner email by default");
 ok(!log.some((m) => /railway\.app/.test(m.html)), "no links to the old Railway site");
+
+// No signing secret on the host: the body is never trusted; the event is re-read from Stripe by id.
+delete process.env.STRIPE_WEBHOOK_SECRET; process.env.STRIPE_SECRET_KEY = "sk_test_x";
+const realFetch = globalThis.fetch; const asked = [];
+globalThis.fetch = async (u, o) => { if (String(u).startsWith("https://api.stripe.com/v1/events/")) { asked.push(String(u));
+  const id = String(u).split("/").pop();
+  if (id === "evt_genuine12345") return new Response(JSON.stringify({ id, type: "checkout.session.completed", data: { object: { id: "cs_test_2", payment_status: "paid", amount_total: 2700, metadata: { product: "ebook", sku: "legal" }, customer_details: { email: "real@x.com" } } } }));
+  return new Response('{"error":{}}', { status: 404 }); } return realFetch(u, o); };
+const post = (obj) => wh.handler({ httpMethod: "POST", body: JSON.stringify(obj), headers: { "x-nf-site-id": "s", "x-nf-deploy-id": "d" }, blobs: Buffer.from(JSON.stringify({ url: `http://localhost:${port}`, token: "t" })).toString("base64") });
+globalThis.__mailLog = [];
+const forged = await post({ id: "evt_forged123456", type: "checkout.session.completed", data: { object: { metadata: { product: "ebook", sku: "legal" }, payment_status: "paid", customer_details: { email: "attacker@x.com" } } } });
+ok(forged.statusCode === 400 && !globalThis.__mailLog.length, "no secret: forged event id is rejected, nothing sent");
+ok((await post({ type: "x" })).statusCode === 400, "no secret: body without an event id is rejected");
+const real = await post({ id: "evt_genuine12345", type: "anything", data: { object: { customer_details: { email: "attacker@x.com" } } } });
+ok(real.statusCode === 200 && globalThis.__mailLog.some((m) => m.to === "real@x.com") && !globalThis.__mailLog.some((m) => m.to === "attacker@x.com"), "no secret: genuine event uses Stripe's copy, not the posted body");
+globalThis.fetch = async (u, o) => String(u).startsWith("https://api.stripe.com/") ? new Response("{}", { status: 503 }) : realFetch(u, o);
+ok((await post({ id: "evt_genuine12345" })).statusCode === 500, "no secret: Stripe unreachable -> 500 so Stripe retries");
+globalThis.fetch = realFetch;
 console.log(`stripe-webhook: ${pass} passed`); await srv.stop(); process.exit(0);

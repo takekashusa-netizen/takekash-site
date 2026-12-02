@@ -20,6 +20,17 @@ const seoAccess = require("../../lib/seo/access.cjs");
 const funnel = require("../../lib/seo/funnel.cjs");
 
 const refunds = require("../../lib/refunds.cjs");
+
+// Verification without a signing secret: re-read the event from Stripe by id (evt_...). Returns null when
+// Stripe does not know the id (forged), throws on network or auth problems (500 so Stripe retries).
+async function fetchEventFromStripe(id) {
+  if (!/^evt_[A-Za-z0-9]{8,64}$/.test(String(id || ""))) return null;
+  const key = process.env.STRIPE_SECRET_KEY; if (!key) throw new Error("no STRIPE_SECRET_KEY");
+  const r = await fetch(`https://api.stripe.com/v1/events/${id}`, { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(15000) });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(`stripe ${r.status}`);
+  return r.json();
+}
 const TOLERANCE_SECONDS = 300;
 
 // Older orders have no pi: index; ask Stripe which checkout session the payment intent belongs to.
@@ -73,19 +84,26 @@ exports.handler = async (event) => {
   const rawBody = event.isBase64Encoded ? Buffer.from(event.body, "base64").toString("utf8") : event.body;
   const sig = event.headers["stripe-signature"] || event.headers["Stripe-Signature"];
 
-  if (!verifyStripeSignature(rawBody, sig, process.env.STRIPE_WEBHOOK_SECRET)) {
-    return { statusCode: 400, body: "Invalid signature" };
-  }
-
   let evt;
-  try {
-    evt = JSON.parse(rawBody);
-  } catch {
-    return { statusCode: 400, body: "Bad JSON" };
+  if (process.env.STRIPE_WEBHOOK_SECRET) {
+    if (!verifyStripeSignature(rawBody, sig, process.env.STRIPE_WEBHOOK_SECRET)) {
+      return { statusCode: 400, body: "Invalid signature" };
+    }
+    try { evt = JSON.parse(rawBody); } catch { return { statusCode: 400, body: "Bad JSON" }; }
+  } else {
+    // No signing secret on this host: never trust the request body. Take only the event id and fetch the
+    // event from Stripe with our own secret key; a forged id simply is not found.
+    let claimed; try { claimed = JSON.parse(rawBody); } catch { return { statusCode: 400, body: "Bad JSON" }; }
+    try { evt = await fetchEventFromStripe(claimed && claimed.id); }
+    catch (err) { console.error("stripe event fetch failed:", err.message); return { statusCode: 500, body: "verify failed" }; }
+    if (!evt) return { statusCode: 400, body: "Unknown event" };
   }
 
   // SEO Studio entitlements live in Netlify Blobs ("seo-access").
   connectLambda(event);
+  // Same signing key as the ebook pages (self-generated in the "keys" store when no env secret is set),
+  // so download links emailed from here verify on /api/ebook-download.
+  await seoAccess.ensureSigningSecret(getStore("keys"));
   const seoStore = getStore("seo-access"); // connectLambda gives no uncached URL, so default consistency here (writes are unaffected)
 
   // Subscription ended or changed: turn SEO Studio access off/on to match. 500 on failure so Stripe retries.
