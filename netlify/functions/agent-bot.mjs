@@ -5,6 +5,7 @@ import { getStore } from "@netlify/blobs";
 import agentBot from "../../lib/agent-bot.cjs";
 import partners from "../../lib/partners.cjs";
 import turnaround from "../../lib/turnaround.cjs";
+import economics from "../../lib/unit-economics.cjs";
 import fs from "fs"; import os from "os"; import path from "path";
 
 // Mac host only: the backup log. Undefined elsewhere, which /status shows as "none yet".
@@ -20,6 +21,13 @@ async function mainSha() {
     const r = await fetch("https://api.github.com/repos/takekashusa-netizen/takekash-site/commits/main", { headers: { Accept: "application/vnd.github.sha", "User-Agent": "takekash-agent" }, signal: AbortSignal.timeout(5000) });
     return r.ok ? (await r.text()).trim().slice(0, 7) : null;
   } catch { return null; }
+}
+
+// Paid store orders (newest 200), for /economics.
+async function loadOrders() {
+  const orders = getStore("orders"), out = [];
+  for (const { key } of (await orders.list({ prefix: "order:" })).blobs.slice(-200)) { const o = await orders.get(key, { type: "json" }); if (o) out.push(o); }
+  return out;
 }
 
 async function snapshot() {
@@ -39,6 +47,8 @@ async function snapshot() {
     version: process.env.SITE_VERSION || null,
     mainVersion: await mainSha(),
     backupLog: backupLog(),
+    orders: await loadOrders(),
+    env: { STRIPE_FEE_PCT: process.env.STRIPE_FEE_PCT, STRIPE_FEE_FIXED_CENTS: process.env.STRIPE_FEE_FIXED_CENTS, PARTNER_COMMISSION_PCT: process.env.PARTNER_COMMISSION_PCT, ENGINE_COST_PER_CLIP_CENTS: process.env.ENGINE_COST_PER_CLIP_CENTS },
     now: Date.now(),
   };
 }
