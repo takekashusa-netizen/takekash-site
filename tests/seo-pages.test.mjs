@@ -16,4 +16,6 @@ console.log(`seo-pages: ${pass} passed`);
 { const src = fs.readFileSync("netlify/functions/clip-request.mjs", "utf8"); const re = new RegExp(src.match(/const VIDEO_HOSTS = \/(.+)\/i;/)[1], "i");
   let n = 0; const ok2 = (c, m) => { if (!c) { console.error("FAIL:", m); process.exit(1); } n++; };
   ok2(re.test("vimeo.com") && re.test("player.vimeo.com") && re.test("www.youtube.com") && !re.test("evil-vimeo.com.example"), "Vimeo accepted, look-alikes refused");
+  for (const h of ["www.facebook.com", "fb.watch", "www.linkedin.com", "www.loom.com", "us02web.zoom.us", "www.tiktok.com", "rumble.com", "drive.google.com", "www.dropbox.com", "dl.dropboxusercontent.com"]) ok2(re.test(h), `any-content host accepted: ${h}`);
+  for (const h of ["facebook.com.evil.io", "zoom.us.example", "notyoutube.com", "169.254.169.254"]) ok2(!re.test(h), `look-alike refused: ${h}`);
   console.log(`link hosts: ${n} passed`); }
