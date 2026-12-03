@@ -45,11 +45,11 @@ input:focus{outline:2px solid var(--kash);outline-offset:-1px;border-color:trans
 <p class="meta" id="ta" hidden></p>
 </div>
 <script>
-const P=[["basic","3 hand-picked clips",25,"Your 3 best moments, captioned and ready to post."],["standard","6 hand-picked clips",50,"6 clips from one stream for TikTok, Reels and Shorts."],["premium","10 hand-picked clips",90,"10 clips plus bonus moments when the stream has more."]];
+const P=[["basic","Basic: 5 clips",25,"5 captioned clips from up to 30 min. $5.00 a clip."],["standard","Standard: 12 clips",50,"12 hook-first clips from up to 75 min, with thumbnails and titles. $4.17 a clip."],["premium","Premium: 25 clips",90,"Up to 25 clips (only 90+ scored) from up to 2.5 hours, plus a 14-day report. $3.60 a clip."]];
 const pk=document.getElementById("pk"),m=document.getElementById("m");
 // Measured turnaround: the API stays hidden until five real deliveries are measured, so nothing shows before then.
 fetch("/api/turnaround").then(r=>r.ok?r.json():null).then(v=>{if(!v||!v.shown)return;const h=x=>x<120?`${x} minutes`:`${Math.round(x/60)} hours`;const t=document.getElementById("ta");t.textContent=`Measured turnaround: median ${h(v.medianMin)} across ${v.n} delivered orders (9 in 10 within ${h(v.p90Min)}).`;t.hidden=false}).catch(()=>{});
 for(const [sku,name,price,blurb] of P){const d=document.createElement("div");d.className="card";d.innerHTML=`<b>${name}</b><div class="price">$${price}<small> one time</small></div><div class="meta">${blurb}</div><button class="btn" data-sku="${sku}">Order</button>`;pk.appendChild(d)}
 pk.addEventListener("click",async e=>{const b=e.target.closest("button[data-sku]");if(!b)return;b.disabled=true;m.className="msg";m.textContent="Opening secure checkout…";
 try{const r=await fetch("/api/store/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sku:b.dataset.sku,ref:(function(){try{var k=JSON.parse(localStorage.getItem('tk_ref')||'null');return k&&k.t>Date.now()-30*864e5?k.c:undefined}catch(e){return undefined}})()})});const d=await r.json();if(d.url)location.href=d.url;else throw new Error(d.error)}catch(err){m.className="msg bad";m.textContent=err.message||"Checkout is unavailable right now.";b.disabled=false}});
-</script></body></html>
+</script><p class="meta" style="text-align:center;margin-top:18px">Want clips every week, posted for you? <a href="/clip-studio">See monthly plans</a> (from $179/mo).</p></body></html>

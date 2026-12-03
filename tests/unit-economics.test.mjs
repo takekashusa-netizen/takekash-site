@@ -33,7 +33,7 @@ ok(w.orders === 2 && w.clips === 13, "window: live, unrefunded, recent orders on
 ok(w.amount === 11500 && w.fee === 103 + 291 && w.net === 11500 - 394, "window totals");
 ok(E.fromOrders(orders, {}).orders === 3, "no window: all live unrefunded orders");
 const t = E.text({}, orders, NOW);
-ok(t.includes("3 hand-picked clips: cost $0.34, keep $7.99") && t.includes("Partner commission not set"), "text per package and unset-rate note");
+ok(t.includes("Basic: 5 clips: cost $0.21, keep $4.79") && t.includes("Partner commission not set"), "text per package and unset-rate note");
 ok(t.includes("Last 30 days: 2 paid order(s), 13 clips"), "text 30-day line");
 ok(E.text({}, [], NOW).includes("no paid live orders yet"), "text with no orders");
 ok(agentBot.reply("/economics", { now: NOW, orders, env: {} }).includes("Per clip (direct sale)"), "/economics command answers");

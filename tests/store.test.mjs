@@ -36,7 +36,7 @@ ok((await call("/api/store/claim", { session_id: "cs_test_UNPAIDxxxxxxxxx" })).s
 ok((await call("/api/store/claim", { session_id: "cs_test_PAIDebook123456" })).s === 402, "an ebook payment can't claim clips");
 ok((await call("/api/store/claim", { session_id: "../../etc" })).s === 400, "bad session id refused");
 x = await call("/api/store/claim", { session_id: "cs_test_PAIDstandard123" });
-ok(x.s === 200 && x.d.order.clips === 6 && x.d.order.status === "awaiting_link" && x.d.token, "paid session creates the order");
+ok(x.s === 200 && x.d.order.clips === 12 && x.d.order.status === "awaiting_link" && x.d.token, "paid session creates the order");
 const tok = x.d.token;
 const sent = (globalThis.__mailLog || []).length;
 await call("/api/store/claim", { session_id: "cs_test_PAIDstandard123" });
@@ -48,7 +48,7 @@ x = await call("/api/store/link", { session_id: "cs_test_PAIDstandard123", t: to
 ok(x.s === 200 && x.d.order.status === "processing" && x.d.order.jobId, "stream link queues the job");
 const reqs = getStore("clip-requests");
 const q = await reqs.get(`queue:${x.d.order.jobId}`, { type: "json" });
-ok(q && q.clips === 6 && q.url === "https://www.twitch.tv/videos/123" && q.cbk, "engine queue gets the paid clip count");
+ok(q && q.clips === 12 && q.url === "https://www.twitch.tv/videos/123" && q.cbk, "engine queue gets the paid clip count");
 const r = await reqs.get(`req:${x.d.order.jobId}`, { type: "json" });
 ok(r.email === "buyer@x.com" && r.plan === "paid" && r.slots.length === 0, "job is tied to the buyer and uses no free allowance");
 x = await call("/api/store/link", { session_id: "cs_test_PAIDstandard123", t: tok, url: "https://www.twitch.tv/videos/999" });
