@@ -1,0 +1,33 @@
+name: IndexNow ping
+# Free search visibility: after the Mac publishes a new build, tell Bing, Yandex, Seznam and Naver
+# (all IndexNow members) that every URL in the sitemap changed. Costs nothing; public repo minutes are free.
+on:
+  push:
+    branches: [main]
+    paths: ["**.html", "sitemap.xml"]
+  workflow_dispatch:
+concurrency: { group: indexnow, cancel-in-progress: true }
+permissions: { contents: read }
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait until takekash.com serves this commit (the Mac publishes every 10 minutes)
+        run: |
+          want=$(git rev-parse --short=7 HEAD)
+          for i in $(seq 1 40); do
+            served=$(curl -sI -m 15 https://takekash.com/ | tr -d '\r' | awk -F': ' 'tolower($1)=="x-site-version"{print $2}')
+            [ "$served" = "$want" ] && { echo "live: $served"; exit 0; }
+            sleep 30
+          done
+          echo "Site not on $want after 20 min; pinging anyway so the next crawl picks it up."
+      - name: Ping IndexNow with every sitemap URL
+        run: |
+          key=$(ls | grep -E '^[0-9a-f]{32}\.txt$' | head -1 | sed 's/\.txt$//')
+          urls=$(grep -o '<loc>[^<]*</loc>' sitemap.xml | sed 's/<\/\?loc>//g' | python3 -c 'import sys,json;print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))')
+          body=$(python3 -c "import json,sys;print(json.dumps({'host':'takekash.com','key':'$key','keyLocation':'https://takekash.com/$key.txt','urlList':json.loads(sys.argv[1])}))" "$urls")
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' -d "$body")
+          echo "IndexNow answered HTTP $code for $(echo "$urls" | python3 -c 'import sys,json;print(len(json.load(sys.stdin)))') URLs"
+          case "$code" in 200|202) ;; *) exit 1 ;; esac

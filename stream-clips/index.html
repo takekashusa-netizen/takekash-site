@@ -66,4 +66,5 @@ var ref=null;try{var k=JSON.parse(localStorage.getItem('tk_ref')||'null');ref=k&
 document.getElementById('f').addEventListener('submit',function(ev){ev.preventDefault();var m=document.getElementById('m');m.className='msg';m.textContent='Sending…';
 var b={url:document.getElementById('u').value.trim(),email:document.getElementById('e').value.trim()};if(s)b.src=s;if(ref)b.ref=ref;
 fetch('/api/clip-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(d){if(d.error){m.className='msg bad';m.textContent=d.error;}else{m.textContent=d.message||'Check your email to confirm.';}}).catch(function(){m.className='msg bad';m.textContent="Couldn't send right now.";});});})();
-</script></body></html>
+</script><script src="/eco.js" defer></script>
+</body></html>
