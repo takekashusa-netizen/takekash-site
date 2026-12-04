@@ -40,6 +40,8 @@ input:focus{outline:2px solid var(--kash);outline-offset:-1px;border-color:trans
 <style>.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:640px){.three{grid-template-columns:1fr}}
 .proof{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.proof iframe{width:100%;aspect-ratio:9/16;border:0;border-radius:12px}
 @media(max-width:640px){.proof{grid-template-columns:1fr 1fr}}.for{color:var(--kash);font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase}</style>
+<meta property="og:type" content="website"><meta property="og:url" content="https://takekash.com/webinar-clips"><meta property="og:title" content="Webinar clips | TakeKash"><meta property="og:description" content="Webinars hold the one answer your audience searched for, buried under an hour of talk. Short clips make that answer easy to find, share and follow up on."><meta property="og:image" content="https://takekash.com/og/clip-studio.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://takekash.com/og/clip-studio.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Service", "name": "Webinar clips", "description": "Webinars hold the one answer your audience searched for, buried under an hour of talk. Short clips make that answer easy to find, share and follow up on.", "url": "https://takekash.com/webinar-clips", "provider": {"@type": "Organization", "name": "TakeKash", "url": "https://takekash.com"}, "areaServed": "US"}</script>
 </head><body><div class="wrap">
 <header class="top"><a class="logo" href="/">Take<b>Kash</b></a><a class="pill" href="#send">Get 3 free clips</a></header>
 <h1>Turn every webinar into clips people actually watch.</h1>
@@ -70,4 +72,5 @@ var ref=null;try{var k=JSON.parse(localStorage.getItem('tk_ref')||'null');ref=k&
 document.getElementById('f').addEventListener('submit',function(ev){ev.preventDefault();var m=document.getElementById('m');m.className='msg';m.textContent='Sending…';
 var b={url:document.getElementById('u').value.trim(),email:document.getElementById('e').value.trim()};if(s)b.src=s;if(ref)b.ref=ref;
 fetch('/api/clip-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(d){if(d.error){m.className='msg bad';m.textContent=d.error;}else{m.textContent=d.message||'Check your email to confirm.';}}).catch(function(){m.className='msg bad';m.textContent="Couldn't send right now.";});});})();
-</script></body></html>
+</script><script src="/eco.js" defer></script>
+</body></html>
