@@ -28,8 +28,12 @@ jobs:
           served=$(curl -sI -m 20 https://takekash.com/ | tr -d '\r' | awk -F': ' 'tolower($1)=="x-site-version"{print $2}')
           ok=$( { git log --since='60 minutes ago' --format=%h --abbrev=7; git log -1 --before='60 minutes ago' --format=%h --abbrev=7; } )
           echo "served=${served:-none}  main=$(git rev-parse --short=7 HEAD)"
-          if [ -z "$served" ] || ! grep -qx "$served" <<<"$ok"; then
-            echo "GAP: takekash.com serves ${served:-a build without x-site-version}, main is $(git rev-parse --short=7 HEAD). Check the Mac: bash scripts/mac-host/auto-update.sh status" | tee -a out.txt
+          code=$(curl -s -o /dev/null -w '%{http_code}' -m 20 https://takekash.com/)
+          if [ "$code" != "200" ]; then
+            echo "DOWN: takekash.com answers HTTP $code. The host is not serving the site at all. It runs on Railway: open https://railway.com/project/21752529-23a0-4732-960e-16dc11a45eb0 and check billing (trial/plan), then the site service's latest deployment." | tee -a out.txt
+            echo "down=1" >> "$GITHUB_OUTPUT"; echo "gap=1" >> "$GITHUB_OUTPUT"
+          elif [ -z "$served" ] || ! grep -qx "$served" <<<"$ok"; then
+            echo "GAP: takekash.com serves ${served:-a build without x-site-version}, main is $(git rev-parse --short=7 HEAD). Check the host (Railway deploys main; the Mac fallback: bash scripts/mac-host/auto-update.sh status)" | tee -a out.txt
             echo "gap=1" >> "$GITHUB_OUTPUT"
           fi
 
@@ -48,6 +52,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh label create deploy-needed --color D93F0B --description "Repo changes are not live" 2>/dev/null || true
+          if [ "${{ steps.version.outputs.down }}" = 1 ] && [ -z "$(gh issue list --label site-down --state open --json number --jq '.[0].number')" ]; then
+            gh label create site-down --color B60205 --description "takekash.com is not answering" 2>/dev/null || true
+            { echo "@${{ github.repository_owner }} 🚨 takekash.com is DOWN (not answering 200). Buyers can't reach checkout."; echo; cat out.txt; } > down.txt
+            gh issue create --title "🚨 takekash.com is DOWN" --label site-down --assignee "${{ github.repository_owner }}" --body-file down.txt
+          fi
           if [ -n "$(gh issue list --label deploy-needed --state open --json number --jq '.[0].number')" ]; then
             echo "An open deploy-needed issue already exists."
           else
@@ -60,6 +69,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          for n in $(gh issue list --label deploy-needed --state open --json number --jq '.[].number'); do
+          for n in $(gh issue list --label deploy-needed --state open --json number --jq '.[].number') $(gh issue list --label site-down --state open --json number --jq '.[].number'); do
             gh issue close "$n" --comment "All expected changes are live."
           done
