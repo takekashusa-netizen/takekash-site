@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Your ad report | TakeKash</title><link rel="icon" href="/favicon.ico"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/ads/ads.css"></head>
+<body><div class="w">
+<div class="k">CAMPAIGN REPORT · TAKEKASH.COM</div><h1 id="h">Your campaign</h1><p class="mut" id="sub">Loading...</p>
+<div id="app" hidden>
+<div class="card"><span class="pill" id="st"></span> <span class="mut" id="when" style="font-size:14px;margin-left:8px"></span>
+<div class="stats"><div class="stat"><b id="v">0</b><span>views</span></div><div class="stat"><b id="c">0</b><span>clicks to your site</span></div><div class="stat"><b id="r">0%</b><span>click-through rate</span></div></div>
+<div class="bar"><i id="bar" style="width:0"></i></div><p class="mut" style="font-size:13px;margin:6px 0 0" id="prog"></p></div>
+<div class="card" style="margin-top:16px"><div class="k" style="margin-bottom:10px">YOUR AD</div><div id="pv"></div><p class="mut" style="font-size:13px;margin:10px 0 0" id="where"></p>
+<p style="margin:10px 0 0"><a id="edit" href="#">Edit my ad →</a></p></div>
+<div class="card" style="margin-top:16px" id="next"><b>Keep the momentum</b><p class="mut" style="font-size:14px;margin:6px 0 10px">Another 5,000 views is $50, or put your product in a sponsored video or stream segment.</p>
+<a class="btn" href="https://buy.stripe.com/7sY14n0lQgie2xt4cJdMI0z">Run 5,000 more views</a> <a href="/brands" style="margin-left:10px">Sponsor a video →</a></div>
+<p class="mut" style="font-size:12px;margin-top:16px">Views are counted once per visitor per hour. This page refreshes every minute.</p>
+</div></div>
+<script>
+var T=new URLSearchParams(location.search).get("t")||"";function $(i){return document.getElementById(i)}
+function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var LABEL={setup:"NOT BUILT YET",pending:"IN REVIEW",live:"LIVE",done:"FINISHED",rejected:"ON HOLD"};
+function load(){fetch("/api/site-ads/me?t="+encodeURIComponent(T)).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error);return j})}).then(function(a){
+ $("h").textContent=(a.business||"Your")+(a.business?"'s":"")+" campaign";$("sub").textContent="Private report for "+(a.business||"you")+". Only people with this link can see it.";
+ $("st").className="pill "+a.status;$("st").textContent=LABEL[a.status]||a.status;
+ $("when").textContent=a.status==="done"&&a.endedAt?"Finished "+new Date(a.endedAt).toLocaleDateString():a.startedAt?"Live since "+new Date(a.startedAt).toLocaleString():a.status==="pending"?"Goes live within 2 hours of saving":"";
+ $("v").textContent=a.views.toLocaleString();$("c").textContent=a.clicks.toLocaleString();$("r").textContent=a.ctr+"%";
+ var p=Math.min(100,Math.round(a.views/a.purchasedViews*100));$("bar").style.width=p+"%";$("prog").textContent=a.views.toLocaleString()+" of "+a.purchasedViews.toLocaleString()+" views ("+p+"%)";
+ var c=a.creative;$("pv").innerHTML=c?'<a class="tka" href="'+esc(c.url)+'" target="_blank" rel="noopener"><small>SPONSORED</small><b>'+esc(c.title)+'</b><span>'+esc(c.text)+'</span>'+(c.image?'<img alt="" src="'+esc(c.image)+'">':"")+'</a>':'<p class="mut">You haven\'t built your ad yet.</p>';
+ $("where").textContent=a.slotName?"Runs on: "+a.slotName:"";$("edit").href="/ads/setup?t="+encodeURIComponent(T);$("edit").textContent=c?"Edit my ad →":"Build my ad →";
+ $("app").hidden=false}).catch(function(e){$("sub").textContent=e.message||"This link didn't work."})}
+load();setInterval(load,60000);
+</script></body></html>

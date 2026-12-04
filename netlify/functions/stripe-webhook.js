@@ -21,6 +21,8 @@ const funnel = require("../../lib/seo/funnel.cjs");
 
 const refunds = require("../../lib/refunds.cjs");
 const LINKS = require("../../lib/store-links.cjs");
+const SITE_ADS = require("../../lib/site-ads.cjs");
+const SITE_AD_MAIL = require("../../lib/site-ad-mail.cjs");
 
 // Verification without a signing secret: re-read the event from Stripe by id (evt_...). Returns null when
 // Stripe does not know the id (forged), throws on network or auth problems (500 so Stripe retries).
@@ -180,14 +182,20 @@ exports.handler = async (event) => {
     const fields = (s.custom_fields || []).map((f) => `${esc((f.label && f.label.custom) || f.key)}: ${esc((f.text && f.text.value) || (f.dropdown && f.dropdown.value) || (f.numeric && f.numeric.value) || "")}`).join("<br>");
     try {
       await sendEmail({ to: seoAccess.ownerEmail(process.env), subject: `SALE: ${link.name} ${amt} (${email || "no email"})`,
-        html: `<p><b>${esc(link.name)}</b> ${esc(amt)}</p><p>Email: ${esc(email)}${biz ? `<br>Business: ${esc(biz)}` : ""}<br>Session: ${esc(s.id)}</p>${fields ? `<p>${fields}</p>` : ""}${link.kind === "site_ad" ? "<p>Next: add the ad to sponsors.json (slot, title, text, url, start, end). It runs until 5,000 counted views.</p>" : ""}` });
+        html: `<p><b>${esc(link.name)}</b> ${esc(amt)}</p><p>Email: ${esc(email)}${biz ? `<br>Business: ${esc(biz)}` : ""}<br>Session: ${esc(s.id)}</p>${fields ? `<p>${fields}</p>` : ""}${link.kind === "site_ad" ? "<p>They got a personal setup link. You\'ll get a review email when they submit the ad; it goes live automatically 2 hours later unless you reject it.</p>" : ""}` });
     } catch (err) { console.error("Owner sale alert failed:", err); return { statusCode: 500, body: "owner alert failed" }; }
     try { await funnel.track(getStore("funnel"), "purchase"); } catch (e) {}
-    if (link.kind === "site_ad" && email) {
+    if (link.kind === "site_ad") {
+      // Create the brand's own ad record and send their personal setup + report links. 500 -> Stripe retries.
       try {
-        await sendEmail({ to: email, replyTo: process.env.REPLY_TO || seoAccess.ownerEmail(process.env), subject: "Your takekash.com ad is booked",
-          html: `<p>Thanks${biz ? `, ${esc(biz)}` : ""}! Your ad pack (5,000 views) is booked.</p><p>Reply to this email with a headline (up to 60 characters), one line of text (up to 120 characters) and, if you like, an image (1200x400). We'll confirm the start date, and you'll get a view and click report when it finishes.</p><p>Sponsored spots are always labeled "Sponsored".</p>` });
-      } catch (err) { console.error("site ad buyer email failed", err); }
+        const store = getStore("site-ads"), ad = SITE_ADS.fromSession(s);
+        const existing = await store.get(`ad:${ad.id}`, { type: "json" });
+        if (!existing) {
+          await store.setJSON(`ad:${ad.id}`, ad);
+          if (ad.email) { const m = SITE_AD_MAIL.welcome(ad, SITE_ADS.links(process.env, ad));
+            await sendEmail({ to: ad.email, replyTo: process.env.REPLY_TO || seoAccess.ownerEmail(process.env), subject: m.subject, html: m.html }); }
+        }
+      } catch (err) { console.error("site ad setup failed", err); return { statusCode: 500, body: "site ad setup failed" }; }
     }
     return { statusCode: 200, body: `store sale: ${link.kind}` };
   }
