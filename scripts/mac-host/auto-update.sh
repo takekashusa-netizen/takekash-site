@@ -9,6 +9,7 @@ SITE_DIR="${SITE_DIR:-$HOME/takekash-site}"; LOG="$HOME/.takekash/auto-update.lo
 LABEL=com.takekash.autoupdate; PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 mkdir -p "$(dirname "$LOG")"
 log(){ echo "$(date '+%F %T') $*" >> "$LOG"; }
+. "$(dirname "$0")/node-path.sh" 2>/dev/null || . "$SITE_DIR/scripts/mac-host/node-path.sh" 2>/dev/null || true
 ensure_autopilot(){   # zero-touch: the first auto-publish after this ships turns the autopilot on by itself
   launchctl print "gui/$(id -u)/com.takekash.watchdog" >/dev/null 2>&1 && return
   [ -x "$SITE_DIR/scripts/mac-host/autopilot.sh" ] && bash "$SITE_DIR/scripts/mac-host/autopilot.sh" install >>"$LOG" 2>&1 && log "autopilot installed"
@@ -30,6 +31,10 @@ once(){
   PUB="$HOME/.takekash/published-sha"; published=$(cat "$PUB" 2>/dev/null || echo none)
   [ "$before" = "$after" ] && [ "$published" = "$after" ] && exit 0      # nothing new, and the running site has it
   [ "$published" != none ] && [ "$published" != "$after" ] && before="$published"
+  # No node is not a bad update: say so and keep the new code checked out, so the next run (or "once" from a
+  # Terminal, which records where node lives) can publish it. Rolling back here froze the site for days.
+  if type takekash_find_node >/dev/null 2>&1; then takekash_find_node; fi
+  if ! command -v node >/dev/null 2>&1; then log "node not found: update ${after:0:7} waiting, NOT rolled back (run auto-update.sh once in Terminal)"; exit 1; fi
   for f in netlify/functions/*.mjs server/*.mjs; do
     node --check "$f" 2>>"$LOG" || { log "syntax error in $f: rolling back to $before"; git cat-file -e "$before" 2>/dev/null && git reset -q --hard "$before"; exit 1; }
   done
