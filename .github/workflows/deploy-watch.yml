@@ -1,10 +1,12 @@
 name: Deploy watch
 
-# Daily: compares what the repo says is live with what the sites serve. One open issue while a gap remains;
-# the issue closes itself when everything is live. Exit 2 (a page could not be fetched) is not treated as a gap.
+# Every 30 minutes: compares what the repo says is live with what the sites serve. One open issue while a gap
+# remains, assigned to the owner so GitHub notifies them (email + GitHub app); it closes itself when everything is live.
+# The Dec 2026 freeze (site 11 commits behind for days) was caught here on day one, but a daily check and an
+# unassigned issue meant nobody saw it. Exit 2 (a page could not be fetched) is not treated as a gap.
 on:
   schedule:
-    - cron: "20 13 * * *"
+    - cron: "7,37 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -49,7 +51,8 @@ jobs:
           if [ -n "$(gh issue list --label deploy-needed --state open --json number --jq '.[0].number')" ]; then
             echo "An open deploy-needed issue already exists."
           else
-            gh issue create --title "Deploy needed: repo changes are not live" --label deploy-needed --body-file out.txt
+            { echo "@${{ github.repository_owner }} takekash.com is not serving the latest code."; echo; echo "Quick fix on the Mac that hosts the site:"; echo "\`bash ~/takekash-site/scripts/mac-host/auto-update.sh once; tail -6 ~/.takekash/auto-update.log\`"; echo; cat out.txt; } > body.txt
+            gh issue create --title "Deploy needed: takekash.com is behind main" --label deploy-needed --assignee "${{ github.repository_owner }}" --body-file body.txt
           fi
 
       - name: Close the issue once everything is live
