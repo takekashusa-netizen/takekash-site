@@ -27,7 +27,8 @@ input,select,textarea{font:16px Poppins,sans-serif;padding:11px 12px;border-radi
 textarea{min-height:110px;resize:vertical}.hp{position:absolute;left:-9999px}
 #msg{font-size:14px;margin:0}#msg.ok{color:#2fe07c}#msg.err{color:var(--red)}
 footer{margin-top:50px;color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-top:18px}
-</style></head>
+</style><script src="/tk-config.js"></script>
+</head>
 <body><div class="w">
 <header><a class="brand" href="/">Take<b>Kash</b></a><a class="btn" href="#kit">Request media kit</a></header>
 
@@ -51,6 +52,16 @@ footer{margin-top:50px;color:var(--mut);font-size:14px;border-top:1px solid var(
 </div>
 <p class="note" style="margin-top:10px">Paid partnerships only: we don't take product-only deals. Every sponsored post carries a clear #ad disclosure.</p>
 
+<h2 id="site-ads">Website ad slots</h2>
+<p class="note">A labeled "Sponsored" spot on takekash.com, seen by gamers and streamers shopping for gear and watching the stream. Same simple math as our videos: $10 per 1,000 views, counted by our own site.</p>
+<div class="g">
+<div class="c"><div class="gate">GEAR DEALS</div><h3>Top of /deals</h3><p>Shoppers already comparing headsets, mics and chairs. Best fit for gear, energy drinks and gaming brands.</p></div>
+<div class="c"><div class="gate">WATCH</div><h3>Top of /watch</h3><p>Viewers watching GtaxZombies live and catching up on clips.</p></div>
+<div class="c"><div class="gate">GUIDES</div><h3>Creator guides</h3><p>New streamers reading setup and clipping guides. Best fit for creator tools and software.</p></div>
+<div class="c"><div class="gate">EVERY PAGE</div><h3>"Keep going" strip</h3><p>The bottom of every content page on the site.</p></div>
+</div>
+<p class="note" style="margin-top:10px">Packs start at 5,000 views ($50). Your ad runs until it reaches the views you paid for, and you get a view and click report at the end. <a href="#kit" id="book-ad">Book a slot →</a></p>
+
 <h2 id="kit">Request the media kit</h2>
 <p class="note">We reply within 24 hours with current audience numbers, average views and open dates.</p>
 <form id="f" novalidate>
@@ -58,7 +69,7 @@ footer{margin-top:50px;color:var(--mut);font-size:14px;border-top:1px solid var(
 <label>Work email<input name="email" type="email" autocomplete="email" required></label>
 <label>Brand / company<input name="company" required></label>
 <label>Product to promote<input name="product"></label>
-<label>What you're after<select name="type"><option>Not sure yet</option><option>Live stream mention</option><option>Short-form video</option><option>YouTube segment</option><option>3-video bundle</option><option>Ongoing partnership</option></select></label>
+<label>What you're after<select name="type"><option>Not sure yet</option><option>Live stream mention</option><option>Short-form video</option><option>YouTube segment</option><option>3-video bundle</option><option>Website ad slot</option><option>Ongoing partnership</option></select></label>
 <label>Budget range<select name="budget"><option>Not sure yet</option><option>Under $250</option><option>$250 – $750</option><option>$750 – $2,000</option><option>$2,000+</option></select></label>
 <label class="full">Anything else (dates, goals, links)<textarea name="notes"></textarea></label>
 <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -68,16 +79,18 @@ footer{margin-top:50px;color:var(--mut);font-size:14px;border-top:1px solid var(
 <footer>GtaxZombies is part of TakeKash. <a href="/clip-studio">Clip Studio</a> · <a href="/deals">Steals &amp; Deals</a> · <a href="/agents">AI agents for business</a> · <a href="/">All of TakeKash</a></footer>
 </div>
 <script>
+function pickAd(){var s=document.querySelector("select[name=type]");if(s)s.value="Website ad slot"}
+document.getElementById("book-ad").addEventListener("click",pickAd);if(location.hash==="#site-ads")pickAd();
 document.getElementById("f").addEventListener("submit",async function(e){
   e.preventDefault();var f=e.target,m=document.getElementById("msg"),b=f.querySelector("button"),d=Object.fromEntries(new FormData(f));
   if(!d.name||!d.company||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email||"")){m.className="err";m.textContent="Add your name, brand and a valid email.";return}
-  var text="BRAND DEAL / MEDIA KIT REQUEST\nBrand: "+d.company+"\nProduct: "+(d.product||"-")+"\nWants: "+d.type+"\nBudget: "+d.budget+"\nNotes: "+(d.notes||"-");
+  var text=(d.type==="Website ad slot"?"WEBSITE AD SLOT REQUEST":"BRAND DEAL / MEDIA KIT REQUEST")+"\nBrand: "+d.company+"\nProduct: "+(d.product||"-")+"\nWants: "+d.type+"\nBudget: "+d.budget+"\nNotes: "+(d.notes||"-");
   b.disabled=true;m.className="";m.textContent="Sending...";
   try{var r=await fetch("/api/chat/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:d.name,email:d.email,message:text,website:d.website||""})});
     var j=await r.json().catch(function(){return{}});
     if(!r.ok)throw new Error(j.error||"Something went wrong");
     m.className="ok";m.textContent="Got it. We'll email the media kit within 24 hours.";f.reset();
-    try{fetch("/api/track",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({event:"brand_kit_request"}),keepalive:true})}catch(_){}
+    try{fetch("/api/track",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({event:d.type==="Website ad slot"?"site_ad_request":"brand_kit_request"}),keepalive:true})}catch(_){}
   }catch(err){m.className="err";m.textContent=err.message+". You can also use the chat on /contact."}
   b.disabled=false;
 });

@@ -23,7 +23,8 @@ h2{font-size:clamp(22px,3vw,30px);margin:44px 0 6px;text-transform:uppercase;let
 .btn{display:inline-block;align-self:flex-start;margin-top:8px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#141006;text-decoration:none;border-radius:10px;padding:11px 16px;font:800 14px Poppins,sans-serif}
 .cta{border:2px solid var(--gold);border-radius:16px;padding:22px;margin-top:44px;text-align:center}
 footer{margin-top:50px;color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-top:18px}
-</style></head>
+</style><script src="/tk-config.js"></script>
+</head>
 <body><div class="w">
 <header><a class="logo" href="/deals">STEALS &amp; DEALS</a><a href="/">by TakeKash</a></header>
 <p class="disc"><b>Heads up:</b> some links on this page are affiliate links. If you buy through them, we may earn a small commission at no extra cost to you. Prices change often, so check the price at checkout.</p>
@@ -31,8 +32,9 @@ footer{margin-top:50px;color:var(--mut);font-size:14px;border-top:1px solid var(
 <h1>Great finds.<br><span>Better deals.</span></h1>
 <p class="lede">Gaming and streaming gear picked by a working streamer. Every category below opens today's best-sellers. New drops get posted on TikTok first.</p>
 
+<div data-ad-slot="deals_top"></div>
 <h2>Shop by category</h2>
-<p class="note">Tap a category to see current prices and deals.</p>
+<p class="note">Tap a category to see current prices and deals. Not sure what to buy? Read the <a href="/guides/streaming-setup-on-a-budget">budget setup guide</a> or the <a href="/guides/gaming-headset-buying-guide">headset guide</a> first.</p>
 <div class="g" id="cats"></div>
 
 <div class="cta">
@@ -45,7 +47,7 @@ footer{margin-top:50px;color:var(--mut);font-size:14px;border-top:1px solid var(
 </div>
 <script>
 // Affiliate IDs. Fill these in once each program approves. Empty = plain link (still works, just no commission).
-var AMAZON_TAG = "";
+var AMAZON_TAG = (window.TK_CONFIG || {}).amazonTag || "";
 var CATS = [
   ["UNDER $50","Gaming headsets under $50","Clear chat and solid sound without overspending.","gaming headset",5000],
   ["STREAM SETUP","USB streaming mics","Plug-in mics that make your voice sound like a real stream.","usb streaming microphone",null],
