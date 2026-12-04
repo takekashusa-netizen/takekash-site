@@ -25,7 +25,7 @@ const G = (c, d) => sh(`cd ${d} && git -c user.email=a@b -c user.name=t ${c}`);
 sh(`git init -q --bare -b main ${T}/o.git && mkdir -p ${T}/seed/netlify/functions ${T}/seed/server ${T}/seed/scripts/mac-host`);
 fs.writeFileSync(`${T}/seed/netlify/functions/a.mjs`, "export default 1;"); fs.writeFileSync(`${T}/seed/server/s.mjs`, "export const x = 1;");
 fs.copyFileSync(`${S}/scripts/mac-host/auto-update.sh`, `${T}/seed/scripts/mac-host/auto-update.sh`);
-fs.copyFileSync(`${S}/scripts/mac-host/autopilot.sh`, `${T}/seed/scripts/mac-host/autopilot.sh`); fs.chmodSync(`${T}/seed/scripts/mac-host/autopilot.sh`, 0o755);
+fs.copyFileSync(`${S}/scripts/mac-host/autopilot.sh`, `${T}/seed/scripts/mac-host/autopilot.sh`); fs.copyFileSync(`${S}/scripts/mac-host/node-path.sh`, `${T}/seed/scripts/mac-host/node-path.sh`); fs.chmodSync(`${T}/seed/scripts/mac-host/autopilot.sh`, 0o755);
 fs.rmSync(`${T}/Library/LaunchAgents/com.takekash.watchdog.plist`, { force: true }); fs.rmSync(`${T}/loaded/com.takekash.watchdog`, { force: true });
 G(`init -q -b main`, `${T}/seed`); G(`add -A`, `${T}/seed`); G(`commit -qm one`, `${T}/seed`); G(`-c push.negotiate=false push -q ${T}/o.git main`, `${T}/seed`);
 sh(`git clone -q -b main ${T}/o.git ${T}/site`); fs.writeFileSync(`${T}/calls`, "");

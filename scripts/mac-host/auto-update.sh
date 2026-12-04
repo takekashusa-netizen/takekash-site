@@ -33,7 +33,8 @@ once(){
   [ "$published" != none ] && [ "$published" != "$after" ] && before="$published"
   # No node is not a bad update: say so and keep the new code checked out, so the next run (or "once" from a
   # Terminal, which records where node lives) can publish it. Rolling back here froze the site for days.
-  if ! type takekash_find_node >/dev/null 2>&1 || ! takekash_find_node; then log "node not found: update ${after:0:7} waiting, NOT rolled back (run auto-update.sh once in Terminal)"; exit 1; fi
+  if type takekash_find_node >/dev/null 2>&1; then takekash_find_node; fi
+  if ! command -v node >/dev/null 2>&1; then log "node not found: update ${after:0:7} waiting, NOT rolled back (run auto-update.sh once in Terminal)"; exit 1; fi
   for f in netlify/functions/*.mjs server/*.mjs; do
     node --check "$f" 2>>"$LOG" || { log "syntax error in $f: rolling back to $before"; git cat-file -e "$before" 2>/dev/null && git reset -q --hard "$before"; exit 1; }
   done
