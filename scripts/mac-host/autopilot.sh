@@ -15,6 +15,7 @@ set -u
 SITE_DIR="${SITE_DIR:-$HOME/takekash-site}"; H="$HOME/.takekash"; LOG="$H/autopilot.log"; STATE="$H/autopilot.json"
 mkdir -p "$H"; U=$(id -u); LA="$HOME/Library/LaunchAgents"
 log(){ echo "$(date '+%F %T') $*" >> "$LOG"; }
+. "$SITE_DIR/scripts/mac-host/node-path.sh" 2>/dev/null && takekash_find_node || true   # nightly backup needs node; launchd PATH is bare
 port(){ p=$(grep -E '^PORT=' "$H/site.env" 2>/dev/null | tail -1 | cut -d= -f2); echo "${p:-8080}"; }
 loaded(){ launchctl print "gui/$U/$1" >/dev/null 2>&1; }
 running(){ launchctl print "gui/$U/$1" 2>/dev/null | grep -q "state = running"; }
