@@ -34,7 +34,7 @@ const ad = await send({ type: "checkout.session.completed", data: { object: { id
   customer_details: { email: "brand@x.com", business_name: "Acme Energy" }, custom_fields: [{ key: "link", label: { type: "custom", custom: "Link your ad should open" }, text: { value: "https://acme.example" } }] } } });
 ok(ad.statusCode === 200 && ad.body === "store sale: site_ad", "website ad sale routed to the ad handler");
 ok(globalThis.__mailLog.some((m) => m.to === "takekashusa@gmail.com" && /SALE: Website ad/.test(m.subject) && /acme\.example/.test(m.html)), "owner gets the ad sale with the link to promote");
-ok(globalThis.__mailLog.some((m) => m.to === "brand@x.com" && /ad is booked/.test(m.subject)), "ad buyer gets booking next steps");
+ok(globalThis.__mailLog.some((m) => m.to === "brand@x.com" && /build your ad/.test(m.subject)), "ad buyer gets booking next steps");
 ok(!globalThis.__mailLog.some((m) => /EditFlow/.test(m.subject)), "ad buyer never gets the EditFlow email");
 globalThis.__mailLog = [];
 const club = await send({ type: "checkout.session.completed", data: { object: { id: "cs_test_club", payment_status: "paid", amount_total: 500, payment_link: "plink_1UicvYETAghtnxCvsdyJJc1D", customer_details: { email: "kid@x.com" } } } });

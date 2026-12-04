@@ -64,7 +64,7 @@ footer{margin-top:50px;color:var(--mut);font-size:14px;border-top:1px solid var(
 <p><a class="btn" href="https://buy.stripe.com/7sY14n0lQgie2xt4cJdMI0z">Buy 5,000 views for $50</a></p>
 
 <h2 id="kit">Request the media kit</h2>
-<p class="note">We reply within 24 hours with current audience numbers, average views and open dates.</p>
+<p class="note">Get a custom plan for your brand in your inbox in seconds. GtaxZombies then follows up personally within 24 hours with current audience numbers, average views and open dates.</p>
 <form id="f" novalidate>
 <label>Your name<input name="name" autocomplete="name" required></label>
 <label>Work email<input name="email" type="email" autocomplete="email" required></label>
@@ -74,7 +74,7 @@ footer{margin-top:50px;color:var(--mut);font-size:14px;border-top:1px solid var(
 <label>Budget range<select name="budget"><option>Not sure yet</option><option>Under $250</option><option>$250 – $750</option><option>$750 – $2,000</option><option>$2,000+</option></select></label>
 <label class="full">Anything else (dates, goals, links)<textarea name="notes"></textarea></label>
 <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-<div class="full" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button class="btn" type="submit">Send request</button><p id="msg" role="status"></p></div>
+<div class="full" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button class="btn" type="submit">Get my custom plan</button><p id="msg" role="status"></p></div>
 </form>
 
 <footer>GtaxZombies is part of TakeKash. <a href="/clip-studio">Clip Studio</a> · <a href="/deals">Steals &amp; Deals</a> · <a href="/agents">AI agents for business</a> · <a href="/">All of TakeKash</a></footer>
@@ -87,10 +87,11 @@ document.getElementById("f").addEventListener("submit",async function(e){
   if(!d.name||!d.company||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email||"")){m.className="err";m.textContent="Add your name, brand and a valid email.";return}
   var text=(d.type==="Website ad slot"?"WEBSITE AD SLOT REQUEST":"BRAND DEAL / MEDIA KIT REQUEST")+"\nBrand: "+d.company+"\nProduct: "+(d.product||"-")+"\nWants: "+d.type+"\nBudget: "+d.budget+"\nNotes: "+(d.notes||"-");
   b.disabled=true;m.className="";m.textContent="Sending...";
-  try{var r=await fetch("/api/chat/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:d.name,email:d.email,message:text,website:d.website||""})});
+  try{var r=await fetch("/api/brand-request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)});
     var j=await r.json().catch(function(){return{}});
     if(!r.ok)throw new Error(j.error||"Something went wrong");
-    m.className="ok";m.textContent="Got it. We'll email the media kit within 24 hours.";f.reset();
+    m.className="ok";m.textContent="Done. Your custom plan"+(j.headline?" ("+j.headline+")":"")+" is in your inbox now. GtaxZombies follows up personally within 24 hours.";f.reset();
+    try{fetch("/api/chat/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:d.name,email:d.email,message:text,website:""}),keepalive:true})}catch(_){}
     try{fetch("/api/track",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({event:d.type==="Website ad slot"?"site_ad_request":"brand_kit_request"}),keepalive:true})}catch(_){}
   }catch(err){m.className="err";m.textContent=err.message+". You can also use the chat on /contact."}
   b.disabled=false;

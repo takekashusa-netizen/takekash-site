@@ -34,8 +34,8 @@
     if (sponsor) {
       var url = safeUrl(sponsor.url); if (!url) return renderSlot(el, slot, null);
       var img = safeUrl(sponsor.image || "");
-      el.innerHTML = '<a class="tka" href="' + esc(url) + '" rel="sponsored noopener" target="_blank" data-ad="' + slot + '"><small>SPONSORED</small><b>' + esc(sponsor.title) + "</b><span>" + esc(sponsor.text) + "</span>" + (img ? '<img alt="" loading="lazy" src="' + esc(img) + '">' : "") + "</a>";
-      view("ad_view_" + slot); return;
+      el.innerHTML = '<a class="tka" href="' + esc(url) + '" rel="sponsored noopener" target="_blank" data-ad="' + slot + '"' + (sponsor.id ? ' data-ad-id="' + esc(sponsor.id) + '"' : "") + '><small>SPONSORED</small><b>' + esc(sponsor.title) + "</b><span>" + esc(sponsor.text) + "</span>" + (img ? '<img alt="" loading="lazy" src="' + esc(img) + '">' : "") + "</a>";
+      view("ad_view_" + slot); if (sponsor.id) adEvent(sponsor.id, "view"); return;
     }
     if (adsenseOk()) {
       el.innerHTML = '<ins class="adsbygoogle" style="display:block;margin:18px 0" data-ad-client="' + esc(CFG.adsenseClient) + '" data-ad-slot="' + esc(CFG.adsenseSlot) + '" data-ad-format="auto" data-full-width-responsive="true"></ins>';
@@ -45,13 +45,17 @@
     }
     el.innerHTML = '<a class="tka house" href="/brands#site-ads" data-ad="' + slot + '"><small>AD SPACE</small><b>Your brand here</b><span>Put your product in front of gamers and streamers on this page. $10 per 1,000 views.</span></a>';
   }
+  function adEvent(id, type) { try { fetch("/api/site-ads/event", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: id, type: type }), keepalive: true }); } catch (e) {} }
   function view(ev) { if (seen[ev]) return; seen[ev] = 1; track(ev); }
   function slots(boxSlot) {
     var els = [].slice.call(document.querySelectorAll("[data-ad-slot]"));
     if (!els.length) return;
-    fetch("/sponsors.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : { active: [] }; }).catch(function () { return { active: [] }; }).then(function (d) {
-      var live = (d.active || []).filter(function (a) { return a && a.slot && a.start <= today && today <= a.end; });
-      els.forEach(function (el) { var s = el.getAttribute("data-ad-slot"); renderSlot(el, s, live.filter(function (a) { return a.slot === s; })[0] || null); });
+    function get(u) { return fetch(u, { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : { active: [] }; }).catch(function () { return { active: [] }; }); }
+    Promise.all([get("/api/site-ads/active"), get("/sponsors.json")]).then(function (res) {
+      var paid = (res[0].active || []).filter(function (a) { return a && a.slot && a.id; });
+      var manual = (res[1].active || []).filter(function (a) { return a && a.slot && a.start <= today && today <= a.end; });
+      var live = paid.concat(manual);
+      els.forEach(function (el) { var s = el.getAttribute("data-ad-slot"); var m = live.filter(function (a) { return a.slot === s; }); renderSlot(el, s, m.length ? m[Math.floor(Math.random() * m.length)] : null); });
     });
   }
   function go() {
@@ -65,7 +69,7 @@
     var foot = document.querySelector("footer"); (foot && foot.parentNode ? foot.parentNode.insertBefore(box, foot) : document.body.appendChild(box));
     document.addEventListener("click", function (e) {
       if (!e.target.closest) return;
-      var ad = e.target.closest("[data-ad]"); if (ad) { track(ad.classList.contains("house") ? "site_ad_request" : "ad_click_" + ad.getAttribute("data-ad")); return; }
+      var ad = e.target.closest("[data-ad]"); if (ad && ad.getAttribute("data-ad-id")) adEvent(ad.getAttribute("data-ad-id"), "click"); if (ad) { track(ad.classList.contains("house") ? "site_ad_request" : "ad_click_" + ad.getAttribute("data-ad")); return; }
       var aff = e.target.closest('a[rel~="sponsored"]'); if (aff && /amazon\./.test(aff.href)) { track(here === "guides" ? "aff_click_guides" : "aff_click_deals"); return; }
       var a = e.target.closest("[data-door],.tkx a"); if (a) track("eco_" + here + "_to_" + (a.getAttribute("data-door") || a.textContent.trim().toLowerCase().replace(/\s+/g, "_")));
     });

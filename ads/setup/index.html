@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Build your ad | TakeKash</title><link rel="icon" href="/favicon.ico"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/ads/ads.css"></head>
+<body><div class="w">
+<div class="k">YOUR AD ON TAKEKASH.COM</div><h1 id="h">Let's build your ad</h1>
+<p class="mut" id="sub">Loading your campaign...</p>
+<div class="grid" id="app" hidden>
+<form class="card" id="f">
+<label>Headline <span class="cnt" id="c1"></span><input name="title" maxlength="60" required></label>
+<label>One line about your product <span class="cnt" id="c2"></span><textarea name="text" maxlength="120" required></textarea></label>
+<label>Link it opens (https://)<input name="url" type="url" inputmode="url" required></label>
+<label>Image link (optional, https://, wide works best)<input name="image" type="url" inputmode="url"></label>
+<label>Where it runs<select name="slot" id="slot"></select></label>
+<button class="btn" type="submit" id="save">Save my ad</button><p id="msg" role="status"></p>
+</form>
+<div>
+<div class="card"><div class="k" style="margin-bottom:10px">LIVE PREVIEW · EXACTLY HOW VIEWERS SEE IT</div><a class="tka" id="pv" target="_blank" rel="noopener"><small>SPONSORED</small><b id="pt"></b><span id="px"></span><img id="pi" alt="" hidden></a>
+<p class="mut" style="font-size:13px;margin:12px 0 0" id="where"></p></div>
+<div class="card" style="margin-top:16px"><b>How it works</b><ol class="mut" style="font-size:14px;padding-left:18px;margin:8px 0 0">
+<li>Save your ad. You'll get an email with the preview.</li><li>It goes live within 2 hours (usually sooner).</li><li>It runs until it reaches <b id="pv2">5,000</b> views. Your private report updates live.</li></ol>
+<p style="margin:12px 0 0"><a id="rep" href="#">Open my live report →</a></p></div>
+</div></div>
+</div>
+<script>
+var T=new URLSearchParams(location.search).get("t")||"",f=document.getElementById("f"),M=document.getElementById("msg"),slots={};
+function $(i){return document.getElementById(i)}
+function paint(){var d=Object.fromEntries(new FormData(f));$("pt").textContent=d.title||"Your headline";$("px").textContent=d.text||"Your one line about the product goes here.";$("pv").href=d.url||"#";
+ if(/^https:\/\//.test(d.image||"")){$("pi").src=d.image;$("pi").hidden=false}else $("pi").hidden=true;$("c1").textContent=(d.title||"").length+"/60";$("c2").textContent=(d.text||"").length+"/120";$("where").textContent="Runs on: "+(slots[d.slot]||"")}
+fetch("/api/site-ads/me?t="+encodeURIComponent(T)).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error);return j})}).then(function(a){
+ var name=a.business||"your brand";$("h").textContent="Let's build "+(a.business?a.business+"'s":"your")+" ad";
+ $("sub").textContent="This page is just for "+name+". Write it, see it live on the right, save when it looks right. You can come back and edit it any time before your campaign ends.";
+ slots=a.slots;$("slot").innerHTML=Object.keys(a.slots).map(function(k){return '<option value="'+k+'">'+a.slots[k]+'</option>'}).join("");
+ var c=a.creative||a.draft||{};["title","text","url","image","slot"].forEach(function(k){if(c[k])f.elements[k].value=c[k]});
+ $("pv2").textContent=a.purchasedViews.toLocaleString();$("rep").href="/ads/report?t="+encodeURIComponent(T);
+ if(a.status==="done"||a.status==="rejected"){f.querySelectorAll("input,textarea,select,button").forEach(function(e){e.disabled=true});M.textContent="This campaign is closed. See your report for the results."}
+ else if(a.creative){$("save").textContent="Save changes"}
+ $("app").hidden=false;paint()}).catch(function(e){$("sub").textContent=e.message||"This link didn't work. Reply to your booking email and we'll send a fresh one."});
+f.addEventListener("input",paint);
+f.addEventListener("submit",function(e){e.preventDefault();var b=$("save");b.disabled=true;M.className="";M.textContent="Saving...";
+ fetch("/api/site-ads/setup?t="+encodeURIComponent(T),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(f)))})
+ .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error);return j})})
+ .then(function(a){M.className="ok";M.textContent=a.status==="live"?"Saved. Your changes are live.":"Saved! Check your email for the preview. It goes live within 2 hours.";b.textContent="Save changes"})
+ .catch(function(err){M.className="err";M.textContent=err.message}).finally(function(){b.disabled=false})});
+</script></body></html>
