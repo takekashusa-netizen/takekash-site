@@ -32,7 +32,7 @@ export default async (req) => {
     await store.delete(key);
     const rec = await store.get(`req:${id}`, { type: "json" });
     if (rec) await store.setJSON(`req:${id}`, T.step(rec, "claimed", "owner's Mac worker"));
-    tickets.push(D.makeTicket(privateKey, { jid: job.jid, url: job.url, clips: job.clips, cbk: job.cbk }));
+    tickets.push(D.makeTicket(privateKey, { jid: job.jid, url: job.url, clips: job.clips, cbk: job.cbk, ct: job.ct }));
   }
   return json(200, { tickets });
 };
