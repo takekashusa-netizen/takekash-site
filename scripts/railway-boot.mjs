@@ -1,0 +1,41 @@
+// TakeKash on Railway, no Mac: restore the Mac's data once from the bucket, load its settings, run the site.
+import fs from "node:fs"; import path from "node:path"; import { execFileSync, spawn } from "node:child_process"; import { createRequire } from "node:module";
+const require = createRequire(import.meta.url); const APP = process.env.APP_DIR || "/app"; const S3 = require(APP + "/lib/s3.cjs");
+const ROOT = process.env.DATA_ROOT || "/data", DATA = path.join(ROOT, "site-data"), ENVF = path.join(ROOT, "site.env"), KEY = "migrate/site-move.tgz";
+const b = { endpoint: process.env.MOVE_ENDPOINT, bucket: process.env.MOVE_BUCKET, region: process.env.MOVE_REGION || "auto", accessKeyId: process.env.MOVE_KEY_ID, secretAccessKey: process.env.MOVE_SECRET };
+async function restoreOnce() {
+  if (fs.existsSync(path.join(DATA, ".moved-from-mac"))) return console.log("boot: data already restored");
+  if (!b.endpoint || !b.accessKeyId) return console.log("boot: no bucket settings, skipping restore");
+  const r = await fetch(S3.presign(b, "GET", KEY, { expires: 600 }));
+  if (r.status === 404 || r.status === 403) return console.log(`boot: no move file in the bucket yet (HTTP ${r.status})`);
+  if (!r.ok) throw new Error(`boot: download failed HTTP ${r.status}`);
+  const tgz = Buffer.from(await r.arrayBuffer()), tmp = path.join(ROOT, ".restore-tmp");
+  fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
+  execFileSync("tar", ["-xzf", "-", "-C", tmp], { input: tgz });
+  if (!fs.existsSync(path.join(tmp, "site-data"))) throw new Error("boot: move file has no site-data folder");
+  if (fs.existsSync(DATA)) fs.renameSync(DATA, path.join(ROOT, `site-data.before-move-${Date.now()}`));
+  fs.renameSync(path.join(tmp, "site-data"), DATA);
+  if (fs.existsSync(path.join(tmp, "site.env"))) fs.renameSync(path.join(tmp, "site.env"), ENVF);
+  fs.rmSync(tmp, { recursive: true, force: true });
+  fs.writeFileSync(path.join(DATA, ".moved-from-mac"), new Date().toISOString());
+  await fetch(S3.presign(b, "DELETE", KEY, { expires: 600 }), { method: "DELETE" }).catch(() => {});   // don't leave secrets in the bucket
+  console.log(`boot: restored ${(tgz.length / 1048576).toFixed(2)} MB from the Mac and removed the move file`);
+}
+function readEnv(f) {
+  const out = {}; if (!fs.existsSync(f)) return out;
+  for (const line of fs.readFileSync(f, "utf8").split("\n")) {
+    const m = line.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/); if (!m) continue;
+    let v = m[2]; if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) v = v.slice(1, -1);
+    out[m[1]] = v;
+  }
+  return out;
+}
+try { await restoreOnce(); } catch (e) { console.error(String(e)); }
+const macEnv = readEnv(ENVF);
+for (const k of ["PORT", "HOST", "DATA_DIR"]) delete macEnv[k];
+const env = { ...macEnv, ...process.env, DATA_DIR: DATA, HOST: "0.0.0.0", PORT: process.env.PORT || "8080", SCHEDULER: process.env.SCHEDULER || "on" };
+fs.mkdirSync(DATA, { recursive: true });
+console.log(`boot: starting site from Railway (${Object.keys(macEnv).length} settings from the Mac)`);
+const p = spawn(process.execPath, ["server/server.mjs"], { cwd: APP, env, stdio: "inherit" });
+p.on("exit", (c) => process.exit(c ?? 1));
+for (const s of ["SIGTERM", "SIGINT"]) process.on(s, () => p.kill(s));
