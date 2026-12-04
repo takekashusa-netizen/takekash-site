@@ -10,7 +10,8 @@ import mail from "../../lib/mail.cjs";
 import D from "../../lib/seo/delivery.cjs";
 
 const json = (s, b) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
-const BATCH = 3, STALE_MS = 3 * 3600e3;
+// One job per engine run: each run gets the full 170-minute budget, and parallel runs (autoclip-pipeline customer-job) share the queue.
+const BATCH = 1, STALE_MS = 3 * 3600e3;
 
 export default async (req) => {
   if (req.method !== "POST") return json(405, { error: "Method not allowed" });
@@ -56,7 +57,7 @@ export default async (req) => {
     await store.delete(key);
     const rec = await store.get(`req:${id}`, { type: "json" });
     if (rec) await store.setJSON(`req:${id}`, T.step(rec, "claimed", `engine run ${claims.run_id}`));
-    tickets.push(D.makeTicket(privateKey, { jid: job.jid, url: job.url, clips: job.clips, cbk: job.cbk }));
+    tickets.push(D.makeTicket(privateKey, { jid: job.jid, url: job.url, clips: job.clips, cbk: job.cbk, ct: job.ct }));
   }
   return json(200, { tickets });
 };
