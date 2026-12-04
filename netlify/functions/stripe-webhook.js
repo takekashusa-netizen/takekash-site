@@ -20,6 +20,7 @@ const seoAccess = require("../../lib/seo/access.cjs");
 const funnel = require("../../lib/seo/funnel.cjs");
 
 const refunds = require("../../lib/refunds.cjs");
+const LINKS = require("../../lib/store-links.cjs");
 
 // Verification without a signing secret: re-read the event from Stripe by id (evt_...). Returns null when
 // Stripe does not know the id (forged), throws on network or auth problems (500 so Stripe retries).
@@ -167,6 +168,28 @@ exports.handler = async (event) => {
       return { statusCode: 500, body: "owner alert failed" };
     }
     return { statusCode: 200, body: "ok" };
+  }
+
+  // Store payment links (Clip Club, agents, clip packs, bundles, overlays, website ads). These are NOT EditFlow:
+  // without this, an unpinned EditFlow handler would email every one of these buyers EditFlow access by mistake.
+  const link = s.payment_link && LINKS.STORE_LINKS[s.payment_link];
+  if (link) {
+    const email = (s.customer_details && s.customer_details.email) || "";
+    const biz = (s.customer_details && s.customer_details.business_name) || "";
+    const amt = typeof s.amount_total === "number" ? `$${(s.amount_total / 100).toFixed(2)}` : "";
+    const fields = (s.custom_fields || []).map((f) => `${esc((f.label && f.label.custom) || f.key)}: ${esc((f.text && f.text.value) || (f.dropdown && f.dropdown.value) || (f.numeric && f.numeric.value) || "")}`).join("<br>");
+    try {
+      await sendEmail({ to: seoAccess.ownerEmail(process.env), subject: `SALE: ${link.name} ${amt} (${email || "no email"})`,
+        html: `<p><b>${esc(link.name)}</b> ${esc(amt)}</p><p>Email: ${esc(email)}${biz ? `<br>Business: ${esc(biz)}` : ""}<br>Session: ${esc(s.id)}</p>${fields ? `<p>${fields}</p>` : ""}${link.kind === "site_ad" ? "<p>Next: add the ad to sponsors.json (slot, title, text, url, start, end). It runs until 5,000 counted views.</p>" : ""}` });
+    } catch (err) { console.error("Owner sale alert failed:", err); return { statusCode: 500, body: "owner alert failed" }; }
+    try { await funnel.track(getStore("funnel"), "purchase"); } catch (e) {}
+    if (link.kind === "site_ad" && email) {
+      try {
+        await sendEmail({ to: email, replyTo: process.env.REPLY_TO || seoAccess.ownerEmail(process.env), subject: "Your takekash.com ad is booked",
+          html: `<p>Thanks${biz ? `, ${esc(biz)}` : ""}! Your ad pack (5,000 views) is booked.</p><p>Reply to this email with a headline (up to 60 characters), one line of text (up to 120 characters) and, if you like, an image (1200x400). We'll confirm the start date, and you'll get a view and click report when it finishes.</p><p>Sponsored spots are always labeled "Sponsored".</p>` });
+      } catch (err) { console.error("site ad buyer email failed", err); }
+    }
+    return { statusCode: 200, body: `store sale: ${link.kind}` };
   }
 
   const pinned = process.env.EDITFLOW_PAYMENT_LINK_ID;

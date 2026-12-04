@@ -28,6 +28,18 @@ const achPaid = await send({ type: "checkout.session.async_payment_succeeded", d
 ok(achPaid.statusCode === 200 && globalThis.__mailLog.some((m) => m.to === "ach@x.com" && /download/i.test(m.subject)), "ACH payment cleared: buyer gets the download");
 ok((await send({ type: "checkout.session.async_payment_failed", data: { object: { id: "cs_test_ach2", payment_status: "unpaid", metadata: { product: "ebook", sku: "legal" } } } })).body === "ignored", "failed bank payment delivers nothing");
 
+// Store payment links (Clip Club, website ads, packs) must never get the EditFlow email.
+globalThis.__mailLog = [];
+const ad = await send({ type: "checkout.session.completed", data: { object: { id: "cs_test_ad", payment_status: "paid", amount_total: 5000, payment_link: "plink_1Uj1sNETAghtnxCvsdaa1qPg",
+  customer_details: { email: "brand@x.com", business_name: "Acme Energy" }, custom_fields: [{ key: "link", label: { type: "custom", custom: "Link your ad should open" }, text: { value: "https://acme.example" } }] } } });
+ok(ad.statusCode === 200 && ad.body === "store sale: site_ad", "website ad sale routed to the ad handler");
+ok(globalThis.__mailLog.some((m) => m.to === "takekashusa@gmail.com" && /SALE: Website ad/.test(m.subject) && /acme\.example/.test(m.html)), "owner gets the ad sale with the link to promote");
+ok(globalThis.__mailLog.some((m) => m.to === "brand@x.com" && /ad is booked/.test(m.subject)), "ad buyer gets booking next steps");
+ok(!globalThis.__mailLog.some((m) => /EditFlow/.test(m.subject)), "ad buyer never gets the EditFlow email");
+globalThis.__mailLog = [];
+const club = await send({ type: "checkout.session.completed", data: { object: { id: "cs_test_club", payment_status: "paid", amount_total: 500, payment_link: "plink_1UicvYETAghtnxCvsdyJJc1D", customer_details: { email: "kid@x.com" } } } });
+ok(club.body === "store sale: clip_club" && !globalThis.__mailLog.some((m) => m.to === "kid@x.com"), "Clip Club sale alerts the owner only, no EditFlow email to the buyer");
+
 // No signing secret on the host: the body is never trusted; the event is re-read from Stripe by id.
 delete process.env.STRIPE_WEBHOOK_SECRET; process.env.STRIPE_SECRET_KEY = "sk_test_x";
 const realFetch = globalThis.fetch; const asked = [];
