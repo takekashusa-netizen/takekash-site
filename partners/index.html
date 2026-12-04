@@ -37,6 +37,7 @@ input:focus{outline:2px solid var(--kash);outline-offset:-1px;border-color:trans
 .pk{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.pk .card{display:flex;flex-direction:column;gap:8px}.price{font:700 32px "Space Grotesk",sans-serif}.price small{font-size:14px;color:var(--mute)}@media(max-width:700px){.pk{grid-template-columns:1fr}}
 </style>
 <style>.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:640px){.three{grid-template-columns:1fr}}select{width:100%;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;font-size:16px}</style>
+<meta property="og:type" content="website"><meta property="og:url" content="https://takekash.com/partners"><meta property="og:title" content="TakeKash Partners: refer, share, earn"><meta property="og:description" content="Share TakeKash with creators and teams. Referrals get extra clips; affiliates and creators earn on paid packages."><meta property="og:image" content="https://takekash.com/og/home.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://takekash.com/og/home.png">
 </head><body><div class="wrap">
 <header class="top"><a class="logo" href="/">Take<b>Kash</b></a><a class="pill" href="/">Get clips</a></header>
 <h1>Know a creator who <em>needs clips?</em></h1>
@@ -71,4 +72,5 @@ fetch('/api/partner',{method:'POST',headers:{'Content-Type':'application/json'},
 m.innerHTML='';var a=document.createElement('a');a.href=d.link;a.textContent=d.link;m.append(d.message+' ',a,document.createElement('br'),d.terms);})
 .catch(function(){m.className='msg bad';m.textContent="Couldn't make the link right now.";});});
 fetch("/api/partner?board=1").then(r=>r.json()).then(d=>{if(!d.shown||!d.partners.length)return;var l=document.getElementById("lbl");d.partners.forEach(function(p){var li=document.createElement("li");li.textContent=p.name+" · "+p.orders+(p.orders===1?" order":" orders");l.appendChild(li)});document.getElementById("lb").style.display="block"}).catch(function(){});
-</script></body></html>
+</script><script src="/eco.js" defer></script>
+</body></html>
