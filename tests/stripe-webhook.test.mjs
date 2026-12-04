@@ -38,7 +38,7 @@ ok(globalThis.__mailLog.some((m) => m.to === "brand@x.com" && /build your ad/.te
 ok(!globalThis.__mailLog.some((m) => /EditFlow/.test(m.subject)), "ad buyer never gets the EditFlow email");
 globalThis.__mailLog = [];
 const club = await send({ type: "checkout.session.completed", data: { object: { id: "cs_test_club", payment_status: "paid", amount_total: 500, payment_link: "plink_1UicvYETAghtnxCvsdyJJc1D", customer_details: { email: "kid@x.com" } } } });
-ok(club.body === "store sale: clip_club" && !globalThis.__mailLog.some((m) => m.to === "kid@x.com"), "Clip Club sale alerts the owner only, no EditFlow email to the buyer");
+ok(club.body === "store sale: clip_club" && globalThis.__mailLog.some((m) => m.to === "kid@x.com" && /Clip Club page/.test(m.subject)) && !globalThis.__mailLog.some((m) => m.to === "kid@x.com" && /EditFlow/.test(m.subject)), "Clip Club buyer gets their own page, never the EditFlow email");
 
 // No signing secret on the host: the body is never trusted; the event is re-read from Stripe by id.
 delete process.env.STRIPE_WEBHOOK_SECRET; process.env.STRIPE_SECRET_KEY = "sk_test_x";

@@ -21,6 +21,9 @@ const funnel = require("../../lib/seo/funnel.cjs");
 
 const refunds = require("../../lib/refunds.cjs");
 const LINKS = require("../../lib/store-links.cjs");
+const CLIENTS = require("../../lib/clients.cjs");
+const CLIENT_MAIL = require("../../lib/client-mail.cjs");
+const GRANTS = require("../../lib/partner-grants.cjs");
 const SITE_ADS = require("../../lib/site-ads.cjs");
 const SITE_AD_MAIL = require("../../lib/site-ad-mail.cjs");
 
@@ -111,6 +114,14 @@ exports.handler = async (event) => {
 
   // Subscription ended or changed: turn SEO Studio access off/on to match. 500 on failure so Stripe retries.
   if (evt.type === "customer.subscription.deleted" || evt.type === "customer.subscription.updated") {
+    // Clip Club: monthly clips stop when the subscription ends, and resume if it comes back.
+    try {
+      const sub0 = evt.data.object, cs = getStore("clients"), ref = sub0 && sub0.id ? await cs.get(`sub:${sub0.id}`, { type: "json" }) : null;
+      if (ref) { const c = await cs.get(`client:${ref.id}`, { type: "json" });
+        const on = evt.type === "customer.subscription.updated" && ["active", "trialing", "past_due"].includes(sub0.status);
+        if (c && c.active !== on) { c.active = on; await cs.setJSON(`client:${c.id}`, c); } }
+    } catch (err) { console.error("client subscription sync failed", err); return { statusCode: 500, body: "client sync failed" }; }
+
     const sub = evt.data.object;
     const active = evt.type === "customer.subscription.updated" && ["active", "trialing", "past_due"].includes(sub.status);
     try { await seoAccess.setSubStatus(seoStore, sub.id, active); }
@@ -182,7 +193,7 @@ exports.handler = async (event) => {
     const fields = (s.custom_fields || []).map((f) => `${esc((f.label && f.label.custom) || f.key)}: ${esc((f.text && f.text.value) || (f.dropdown && f.dropdown.value) || (f.numeric && f.numeric.value) || "")}`).join("<br>");
     try {
       await sendEmail({ to: seoAccess.ownerEmail(process.env), subject: `SALE: ${link.name} ${amt} (${email || "no email"})`,
-        html: `<p><b>${esc(link.name)}</b> ${esc(amt)}</p><p>Email: ${esc(email)}${biz ? `<br>Business: ${esc(biz)}` : ""}<br>Session: ${esc(s.id)}</p>${fields ? `<p>${fields}</p>` : ""}${link.kind === "site_ad" ? "<p>They got a personal setup link. You\'ll get a review email when they submit the ad; it goes live automatically 2 hours later unless you reject it.</p>" : ""}` });
+        html: `<p><b>${esc(link.name)}</b> ${esc(amt)}</p><p>Email: ${esc(email)}${biz ? `<br>Business: ${esc(biz)}` : ""}<br>Session: ${esc(s.id)}</p>${fields ? `<p>${fields}</p>` : ""}${link.kind === "site_ad" ? "<p>They got a personal setup link. You\'ll get a review email when they submit the ad; it goes live automatically 2 hours later unless you reject it.</p>" : "<p>They got a welcome by name and their own page with a brief built for this product. You'll get a CLIENT BRIEF email when they fill it in.</p>"}` });
     } catch (err) { console.error("Owner sale alert failed:", err); return { statusCode: 500, body: "owner alert failed" }; }
     try { await funnel.track(getStore("funnel"), "purchase"); } catch (e) {}
     if (link.kind === "site_ad") {
@@ -196,6 +207,22 @@ exports.handler = async (event) => {
             await sendEmail({ to: ad.email, replyTo: process.env.REPLY_TO || seoAccess.ownerEmail(process.env), subject: m.subject, html: m.html }); }
         }
       } catch (err) { console.error("site ad setup failed", err); return { statusCode: 500, body: "site ad setup failed" }; }
+    }
+    if (link.kind !== "site_ad") {
+      // Every other buyer gets their own custom job: a private page, a brief built for what they bought,
+      // and (Clip Club) this month's clips on their account right away. 500 -> Stripe retries; all steps are idempotent.
+      try {
+        const store = getStore("clients"), c = CLIENTS.fromSession(s, link);
+        const existing = await store.get(`client:${c.id}`, { type: "json" });
+        if (!existing) {
+          const due = CLIENTS.dueGrant(c);
+          if (due && c.email) { await GRANTS.grant(getStore("clip-quota"), c.email, due.id, due.clips); c.grants.push(due.id); }
+          await store.setJSON(`client:${c.id}`, c);
+          if (c.subscription) await store.setJSON(`sub:${c.subscription}`, { id: c.id });
+          if (c.email) { const m = CLIENT_MAIL.welcome({ ...c, ...CLIENTS.forClient(c) }, CLIENTS.pageLink(process.env, c));
+            await sendEmail({ to: c.email, replyTo: process.env.REPLY_TO || seoAccess.ownerEmail(process.env), subject: m.subject, html: m.html }); }
+        }
+      } catch (err) { console.error("client setup failed", err); return { statusCode: 500, body: "client setup failed" }; }
     }
     return { statusCode: 200, body: `store sale: ${link.kind}` };
   }
