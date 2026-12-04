@@ -61,4 +61,5 @@ function amazon(q,max){var u="https://www.amazon.com/s?k="+encodeURIComponent(q)
 if(AMAZON_TAG)document.getElementById("aa").textContent=" As an Amazon Associate we earn from qualifying purchases.";
 document.getElementById("cats").innerHTML=CATS.map(function(c){return '<div class="c"><div class="tag">'+c[0]+'</div><h3>'+c[1]+'</h3><p>'+c[2]+'</p><a class="btn" rel="sponsored noopener" target="_blank" href="'+amazon(c[3],c[4])+'">See deals →</a></div>'}).join("");
 </script>
+<script src="/eco.js" defer></script>
 </body></html>
