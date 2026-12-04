@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your TakeKash page</title><meta name="robots" content="noindex,nofollow"><link rel="icon" href="/favicon.ico">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/ads/ads.css">
+<style>
+.plan{background:linear-gradient(180deg,#3a1b18,#171C20);border:2px solid #E8452F;border-radius:16px;padding:18px 20px;margin-top:18px}
+.plan b{font-size:19px}.plan ul{margin:10px 0 0;padding-left:20px}.plan li{margin:4px 0;color:#e7eaea}
+form{background:#171C20;border:1px solid #2A3137;border-radius:16px;padding:18px 20px;margin-top:22px;display:grid;gap:14px}
+label{font-weight:600;font-size:14px;display:grid;gap:6px}input[type=text],input[type=url]{font:16px Poppins,sans-serif;padding:11px 12px;border-radius:10px;border:1px solid #2A3137;background:#0E1114;color:#F4F5F2;min-height:44px;width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips label{display:inline-flex;align-items:center;gap:6px;font-weight:400;background:#0E1114;border:1px solid #2A3137;border-radius:999px;padding:8px 12px;cursor:pointer;min-height:40px}
+.chips input{accent-color:#E8452F}.btn{display:inline-block;background:#E8452F;color:#fff;text-decoration:none;border:0;border-radius:10px;padding:12px 18px;font:700 15px Poppins,sans-serif;cursor:pointer}
+.ghost{background:transparent;border:1px solid #2A3137;color:#F4F5F2}#msg{margin:0;font-size:14px}#msg.ok{color:#2fe07c}#msg.err{color:#E8452F}
+.next{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;margin-top:22px}
+.next a{display:block;text-decoration:none;background:#171C20;border:1px solid #2A3137;border-radius:14px;padding:16px;color:#F4F5F2}.next a:hover{border-color:#E8452F}
+.next b{display:block}.next span{color:#9AA3A9;font-size:14px}
+</style></head>
+<body><div class="w">
+<div class="k">YOUR TAKEKASH PAGE</div>
+<h1 id="h">Loading your page…</h1>
+<p class="mut" id="sub"></p>
+<div class="plan" id="plan" hidden><b id="ptitle"></b><ul id="plines"></ul></div>
+<form id="f" hidden novalidate><div><b id="ftitle">Your brief</b><p class="mut" style="margin:4px 0 0;font-size:14px" id="fsub">About 2 minutes. Every answer changes the work.</p></div><div id="qs"></div>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn" type="submit" id="save">Save my brief</button><p id="msg" role="status"></p></div></form>
+<div class="next" id="next" hidden></div>
+<p class="mut" style="margin-top:30px;font-size:14px">Questions? Reply to any of our emails and it comes straight to GtaxZombies. This page is private to you; don't share the link.</p>
+</div>
+<script>
+(function(){
+var t=new URLSearchParams(location.search).get("t")||"",$=function(id){return document.getElementById(id)},data=null;
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function render(d){data=d;
+  $("h").textContent="Hey "+d.firstName+", this is your "+d.product+".";
+  $("sub").textContent=d.briefAt?"Here's your plan. Change anything below and it updates instantly.":"Tell us about your channel and we'll build your plan around it.";
+  $("ptitle").textContent=d.briefAt?"Your plan":"What you get";$("plines").innerHTML=d.plan.map(function(l){return"<li>"+esc(l)+"</li>"}).join("");$("plan").hidden=false;
+  var b=d.brief||{};$("qs").innerHTML=d.questions.map(function(q){var v=b[q.key];
+    if(q.type==="multi"||q.type==="one"){var ty=q.type==="one"?"radio":"checkbox";return'<div><label style="margin-bottom:6px">'+esc(q.label)+'</label><div class="chips">'+q.options.map(function(o){var on=q.type==="one"?v===o:(v||[]).indexOf(o)>=0;return'<label><input type="'+ty+'" name="'+q.key+'" value="'+esc(o)+'"'+(on?" checked":"")+'>'+esc(o)+'</label>'}).join("")+"</div></div>"}
+    return'<label>'+esc(q.label)+'<input type="'+(q.type==="url"?"url":"text")+'" name="'+q.key+'" placeholder="'+esc(q.ph||"")+'" value="'+esc(v||"")+'" maxlength="300"></label>'}).join("");
+  $("save").textContent=d.briefAt?"Update my brief":"Save my brief";$("f").hidden=false;
+  var n=[];if(d.family==="club"||d.family==="clips"){n.push(['/stream-clips','Send a stream','Paste a Twitch, Kick or YouTube link and get your clips back in about an hour.']);n.push(['/portal','My clips and balance','See every clip, download them, and check how many you have left.'])}
+  if(d.family==="club")n.push(['/guides/turn-streams-into-clips','Get more from every clip','Our guide to hooks, captions and posting schedules.']);
+  if(d.family==="overlay")n.push(['/deals','Gear for your setup','Mics, lights and webcams at today\'s best price.']);
+  if(d.family==="agent")n.push(['/agents','What your agent can do','Every job the TakeKash agents handle.']);
+  $("next").innerHTML=n.map(function(x){return'<a href="'+x[0]+'"><b>'+esc(x[1])+' →</b><span>'+esc(x[2])+'</span></a>'}).join("");$("next").hidden=!n.length;
+}
+fetch("/api/clients/me?t="+encodeURIComponent(t)).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"Couldn't load your page.");return j})}).then(render).catch(function(e){$("h").textContent="We couldn't open this page.";$("sub").textContent=e.message});
+$("f").addEventListener("submit",function(e){e.preventDefault();var brief={};data.questions.forEach(function(q){var els=[].slice.call(document.querySelectorAll('[name="'+q.key+'"]'));
+  if(q.type==="multi")brief[q.key]=els.filter(function(x){return x.checked}).map(function(x){return x.value});else if(q.type==="one"){var c=els.filter(function(x){return x.checked})[0];brief[q.key]=c?c.value:""}else brief[q.key]=els[0].value});
+  var m=$("msg"),b=$("save");b.disabled=true;m.className="";m.textContent="Saving…";
+  fetch("/api/clients/brief",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:t,brief:brief})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"Couldn't save.");return j})})
+  .then(function(d){render(d);m.className="ok";m.textContent="Saved. Your plan is above, and a copy is in your inbox.";window.scrollTo({top:0,behavior:"smooth"})}).catch(function(err){m.className="err";m.textContent=err.message}).then(function(){b.disabled=false})});
+})();
+</script>
+</body></html>
