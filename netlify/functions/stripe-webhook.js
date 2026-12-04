@@ -125,9 +125,12 @@ exports.handler = async (event) => {
     catch (err) { console.error("refund handling failed:", err); return { statusCode: 500, body: "refund handling failed" }; }
   }
 
-  if (evt.type !== "checkout.session.completed") return { statusCode: 200, body: "ignored" };
+  // Bank debits (ACH) finish checkout as "unpaid" and settle days later with
+  // checkout.session.async_payment_succeeded. Act exactly once, when the money is actually in.
+  if (evt.type !== "checkout.session.completed" && evt.type !== "checkout.session.async_payment_succeeded") return { statusCode: 200, body: "ignored" };
 
   const s = evt.data.object;
+  if (s.payment_status === "unpaid") return { statusCode: 200, body: "awaiting bank payment" };
 
   // Ebook sale: email the buyer their signed download links (the thanks page also shows them).
   if (s.metadata && s.metadata.product === "ebook") {
