@@ -30,13 +30,14 @@ export default async (req) => {
       if (url.searchParams.get("error")) return back("?error=denied");
       const tokens = await T.exchangeCode(fetch, env(), url.searchParams.get("code"));
       if (!String(tokens.scope || "").includes("video.publish")) return back("?error=scope");
-      T.put(id, { tokens }); return back("");
+      const creator = await T.creatorInfo(fetch, tokens.access_token);
+      T.put(id, { ...s, tokens, owner: T.isOwner(creator.creator_username) }); return back("");
     }
     if (p === "/api/tiktok/logout") { if (id) T.sessions.delete(id); return json({ ok: true }, 200, { "set-cookie": T.cookie("x".repeat(24), 0) }); }
     if (!s || !s.tokens) return json({ connected: false, configured: configured() }, p === "/api/tiktok/me" ? 200 : 401);
     const token = await liveToken(s);
 
-    if (p === "/api/tiktok/me") {   // fresh creator info every time the posting page renders (guideline)
+    if (p === "/api/tiktok/me") {  // (owner flag set at login)   // fresh creator info every time the posting page renders (guideline)
       const c = await T.creatorInfo(fetch, token); s.creator = c;
       return json({ connected: true, creator: c, owner: T.isOwner(c.creator_username), clips: T.isOwner(c.creator_username) ? clips() : [] });
     }
@@ -46,6 +47,7 @@ export default async (req) => {
       return json({ name, url: `https://takekash.com/clips/${name}`, seconds: T.mp4Duration(file) });
     }
     if (p === "/api/tiktok/post" && req.method === "POST") {
+      if (!s.owner) return json({ errors: ["Only the TakeKash owner account can post clips"] }, 403);
       const body = await req.json().catch(() => ({})), name = T.clipName(body.clip), file = name && path.join(T.clipDir(), name);
       if (!file || !fs.existsSync(file)) return json({ errors: ["Pick a clip to post"] }, 400);
       const creator = await T.creatorInfo(fetch, token), errors = T.validatePost(body, creator, T.mp4Duration(file));
