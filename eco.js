@@ -96,6 +96,8 @@
     if (path === "/brands") track("page_brands");
     slots();
     kitBox();
+    // the TakeKash assistant on every page that runs the engine
+    if (!window.__tkChat && !document.querySelector('script[src="/chat-widget.js"]')) { var cw = document.createElement("script"); cw.src = "/chat-widget.js"; cw.defer = true; document.body.appendChild(cw); }
   }
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", go) : go();
 })();
