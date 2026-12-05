@@ -1,5 +1,5 @@
 // takekash site on Railway: static pages + the same API functions the site ran on Netlify.
-import http from "http"; import fs from "fs"; import path from "path"; import { fileURLToPath, pathToFileURL } from "url";
+import http from "http"; import fs from "fs"; import zlib from "zlib"; import path from "path"; import { fileURLToPath, pathToFileURL } from "url";
 import { createRequire } from "module";
 import { startScheduler } from "./scheduler.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -64,12 +64,32 @@ function staticFile(p) {
   }
   return null;
 }
+// Text responses are compressed (Brotli, else gzip) and cached in memory per file version.
+const COMPRESSIBLE = new Set([".html", ".css", ".js", ".mjs", ".json", ".xml", ".txt", ".svg"]);
+const zcache = new Map();
+function compressed(file, enc) {
+  const st = fs.statSync(file), key = `${enc}:${file}:${st.mtimeMs}:${st.size}`;
+  let buf = zcache.get(key);
+  if (!buf) {
+    const raw = fs.readFileSync(file);
+    buf = enc === "br" ? zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }) : zlib.gzipSync(raw, { level: 9 });
+    if (zcache.size > 800) zcache.clear();
+    zcache.set(key, buf);
+  }
+  return buf;
+}
+function pickEncoding(header) {
+  const h = String(header || "");
+  return /\bbr\b/.test(h) ? "br" : /\bgzip\b/.test(h) ? "gzip" : null;
+}
 const SECURITY = { "x-site-version": VERSION, "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin", "x-frame-options": "SAMEORIGIN",
   "strict-transport-security": "max-age=31536000; includeSubDomains", "permissions-policy": "camera=(), microphone=(), geolocation=()" };
 
 http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+    // one canonical host: www.takekash.com -> takekash.com
+    if (/^www\./i.test(req.headers.host || "")) { res.writeHead(301, { location: `https://${req.headers.host.replace(/^www\./i, "")}${url.pathname}${url.search}`, ...SECURITY }); return res.end(); }
     if (REDIRECTS[url.pathname]) { res.writeHead(301, { location: REDIRECTS[url.pathname], ...SECURITY }); return res.end(); }
     const fn = routes.get(url.pathname);
     if (fn) {
@@ -85,7 +105,14 @@ http.createServer(async (req, res) => {
     if (!["GET", "HEAD"].includes(req.method)) { res.writeHead(405, SECURITY); return res.end(); }
     const file = staticFile(url.pathname);
     if (!file) { const nf = staticFile("/404") || null; res.writeHead(404, { "content-type": "text/html; charset=utf-8", ...SECURITY }); return res.end(nf ? fs.readFileSync(nf) : "Not found"); }
-    res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream", "cache-control": file.endsWith(".html") ? "no-cache" : "public, max-age=3600", ...SECURITY });
+    const head = { "content-type": TYPES[path.extname(file)] || "application/octet-stream", "cache-control": file.endsWith(".html") ? "no-cache" : "public, max-age=3600", ...SECURITY };
+    const enc = COMPRESSIBLE.has(path.extname(file)) ? pickEncoding(req.headers["accept-encoding"]) : null;
+    if (enc) {
+      const body = compressed(file, enc);
+      res.writeHead(200, { ...head, "content-encoding": enc, "content-length": body.length, vary: "Accept-Encoding" });
+      return res.end(req.method === "HEAD" ? undefined : body);
+    }
+    res.writeHead(200, head);
     if (req.method === "HEAD") return res.end();
     fs.createReadStream(file).pipe(res);
   } catch (e) {

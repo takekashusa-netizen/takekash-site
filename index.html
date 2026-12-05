@@ -4,6 +4,7 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <title>TakeKash — Long Videos Into Short, High-Impact Clips</title>
+  <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="description" content="Send a stream, podcast or YouTube link. TakeKash cuts it into vertical clips with captions, titles and hashtags for TikTok, Reels and Shorts. First 3 clips free."/>
   <link rel="canonical" href="https://takekash.com/"/>
   <meta property="og:type" content="website"/><meta property="og:url" content="https://takekash.com/"/>
@@ -180,7 +181,7 @@
     <div class="hero-content">
       <div class="hero-badge">FOR STREAMERS, PODCASTS &amp; YOUTUBERS</div>
       <h1>Your long videos, <em>cut into short, high-impact clips.</em></h1>
-      <p>Upload your video or send a link. We find the moments worth watching, the plays, reactions and quotable lines, cut the dead time, and send back vertical clips with captions, titles and hashtags for TikTok, Reels and Shorts.</p>
+      <p>Upload your long video or send a link. We find the moments worth watching, the plays, reactions and quotable lines, cut the dead time, and send back short, high-impact vertical clips with captions, titles and hashtags for TikTok, Reels and Shorts.</p>
       <form class="url-form stack" id="clip-form" onsubmit="return requestClips(event)">
         <div class="src-tabs" role="tablist" id="src-tabs" hidden><button type="button" class="src-tab on" data-src="file">Upload a file <small>fastest</small></button><button type="button" class="src-tab" data-src="link">Paste a link</button></div>
         <label class="file-drop" id="file-drop" hidden><input type="file" id="hero-file" accept="video/mp4,video/quicktime,video/x-matroska,video/webm,video/x-m4v"/><span id="file-label">Tap to choose your video (MP4, MOV, up to 5 GB)</span></label>
@@ -307,11 +308,11 @@
 <!-- PRICING PAGE -->
 <div id="page-pricing" class="page">
   <div class="pricing-section" style="padding-top:100px">
-    <div class="section-label">PRICING</div><h2 class="section-title">Try it free. Upgrade when you're posting a lot.</h2>
+    <div class="section-label">PRICING</div><h2 class="section-title">Plans and pricing: start free, upgrade anytime.</h2>
     <div class="pricing-grid">
-      <div class="plan"><h3>Free</h3><div class="plan-price">$0<span>/mo</span></div><div class="plan-desc">Try with no commitment.</div><ul class="plan-features"><li>3 clips/month</li><li>720p export</li><li>Karaoke captions</li><li>SEO Studio free trial</li></ul><button class="btn-plan" onclick="goHome('get-clips')">Send a stream</button></div>
-      <div class="plan featured"><div class="plan-badge">MOST POPULAR</div><h3>Creator</h3><div class="plan-price">$19<span>/mo</span></div><div class="plan-desc">For streamers posting consistently.</div><ul class="plan-features"><li>50 clips/month</li><li>1080p export</li><li>SEO Studio included</li><li>TikTok auto-queue</li><li>Instagram ready</li><li>No ads</li></ul><button class="btn-plan" onclick="startCheckout('price_1TusrSEzp7cPN80JFqijvMhd')">Start Creator</button></div>
-      <div class="plan"><h3>Pro</h3><div class="plan-price">$49<span>/mo</span></div><div class="plan-desc">High-volume creators and agencies.</div><ul class="plan-features"><li>Unlimited clips</li><li>1080p + 4K</li><li>Priority processing</li><li>SEO Studio included</li><li>API access</li><li>White-label exports</li></ul><button class="btn-plan" onclick="startCheckout('price_1TusqeEzp7cPN80JyfdJhJSJ')">Start Pro</button></div>
+      <div class="plan"><h3>Free plan</h3><div class="plan-price">$0<span>/mo</span></div><div class="plan-desc">Try with no commitment.</div><ul class="plan-features"><li>3 clips/month</li><li>720p export</li><li>Karaoke captions</li><li>SEO Studio free trial</li></ul><button class="btn-plan" onclick="goHome('get-clips')">Send a stream</button></div>
+      <div class="plan featured"><div class="plan-badge">MOST POPULAR</div><h3>Creator plan</h3><div class="plan-price">$19<span>/mo</span></div><div class="plan-desc">For streamers posting consistently.</div><ul class="plan-features"><li>50 clips/month</li><li>1080p export</li><li>SEO Studio included</li><li>TikTok auto-queue</li><li>Instagram ready</li><li>No ads</li></ul><button class="btn-plan" onclick="startCheckout('price_1TusrSEzp7cPN80JFqijvMhd')">Start Creator</button></div>
+      <div class="plan"><h3>Pro plan</h3><div class="plan-price">$49<span>/mo</span></div><div class="plan-desc">High-volume creators and agencies.</div><ul class="plan-features"><li>Unlimited clips</li><li>1080p + 4K</li><li>Priority processing</li><li>SEO Studio included</li><li>API access</li><li>White-label exports</li></ul><button class="btn-plan" onclick="startCheckout('price_1TusqeEzp7cPN80JyfdJhJSJ')">Start Pro</button></div>
     </div>
   </div>
   <footer><div class="footer-links"><a href="#" onclick="showPage('home')">Home</a><a href="#get-clips" onclick="goHome('get-clips')">Get my clips</a><a href="/seo">SEO Studio</a><a href="#" onclick="showPage('pricing')">Pricing</a></div><p>© 2026 TakeKash.</p></footer>
