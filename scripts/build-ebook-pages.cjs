@@ -99,7 +99,7 @@ function tile(p) {
 function bundlePage() {
   const p = E.BUNDLE, url = `${SITE}/ebooks/bundle/`;
   const ld = { "@context": "https://schema.org", "@type": "Product", name: p.title, description: p.tagline, brand: { "@type": "Brand", name: "TakeKash" }, offers: { "@type": "Offer", price: "97.00", priceCurrency: "USD", availability: "https://schema.org/InStock", url } };
-  return head(`${p.title} | TakeKash`, "All 10 AI prompt pack ebooks (100 prompts) for real estate, insurance, legal, events, fitness, recruiting, finance, property management, e-commerce and medical admin. $97.", url, `<script type="application/ld+json">${JSON.stringify(ld)}</script>`) + `
+  return head(`${p.title} | TakeKash`, "All 10 AI prompt packs in one ebook: 100 done-for-you prompts for real estate, insurance, legal, events, fitness, finance and more. $97.", url, `<script type="application/ld+json">${JSON.stringify(ld)}</script>`) + `
 <nav class="crumbs"><a href="/ebooks">Ebooks</a> › Complete library</nav>
 <section class="prod">${book(p, 230)}<div><h1 style="font-size:clamp(26px,5vw,38px);margin:0 0 8px">${esc(p.title)}</h1>
 <p class="lede">Every pack, bundled. For agencies, VAs and consultants who serve clients across industries and want one library in the same ready-to-adapt format.</p>
