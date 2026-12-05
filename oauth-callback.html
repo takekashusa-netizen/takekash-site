@@ -119,6 +119,8 @@
 
 <script>
   const params = new URLSearchParams(window.location.search);
+  // Logins started from takekash.com/tiktok finish on the server; the Mac pipeline's logins keep the copy-code view.
+  if ((params.get('state') || '').startsWith('tkweb.')) { document.body.style.display = 'none'; location.replace('/api/tiktok/callback' + location.search); }
   const code = params.get('code');
   const error = params.get('error');
   const errorDesc = params.get('error_description');
