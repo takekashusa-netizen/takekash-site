@@ -4,6 +4,8 @@ Final decisions only, newest first. One line each: date, decision, why.
 
 ## 2026-12-05
 
+- **Growth plan section 4 built.** 30-day playbook delivered as a PDF: posting matrix (about 6 posts a day in week 1, about 13 with niche accounts), 60-second rewards-lane spec, Instagram send-clip checklist, Twitch 9:16 library rule. Keep a format only if it reaches 2x its Week 1 baseline over 10 posts.
+- **5 new tool pages (PR #74).** ARC Raiders, Delta Force, College Football 27, Battlefield 6, Predecessor. 'Built by a {game} streamer' changed to 'Built for {game} streamers' on all 25 pages (the old line was untrue for most games). All tool descriptions now 148 characters or less.
 - **Backlink outreach sent.** Pitches emailed to GamingDebugged (ian@gamingdebugged.com) and Two Average Gamers (2avggamers@gmail.com); contact forms submitted on streamscheme.com and streamer.guide. Why: Seobility external-factors score depends on real links to takekash.com. Rule: only sites that publish a contact and take unpaid pitches; no paid links, no competitors.
 - **Pitch email links cleaned.** Gmail had saved takekash.com links as google.com redirect URLs; replaced with plain https://takekash.com before sending.
 - **Homepage SEO (PR #72, merged).** Meta description cut from 161 to 146 characters; all 27 inline `style` attributes moved into one stylesheet block. Why: both are Seobility on-page deductions.
@@ -17,4 +19,5 @@ Final decisions only, newest first. One line each: date, decision, why.
 - TikTok @takekashgaming website still points to the GtaxZombies YouTube channel. TikTok only lets you edit the website link in the mobile app.
 - Instagram @gtaxzombies bio ("Mr.Motivate / Rise In Silence") reads differently from the gaming/clip brand. Owner's call.
 - LinkedIn profile photo must be uploaded by hand.
-- Seobility re-run due 2026-12-06 when free checks reset.
+- Seobility re-run due 2026-12-06 when free checks reset (scheduled).
+- Growth plan: connect TikTok analytics and Instagram insights, name the Cam Capone News podcast host, create niche accounts, reply 'go' before any posting.
