@@ -52,3 +52,13 @@ test("announce queues one post per run, oldest first, never twice, skips drafts 
 test("slot rolls to tomorrow after 17:00 UTC", () => {
   assert.equal(announce.slotFor(new Date("2026-12-05T18:00:00Z")).toISOString(), "2026-12-06T17:00:00.000Z");
 });
+test("every post in content/blog is built and listed (no unpublished JSON)", () => {
+  const { posts } = blog.build({ write: false });
+  const idx = fs.readFileSync("blog/index.html", "utf8"), feed = fs.readFileSync("blog/feed.xml", "utf8"), sm = fs.readFileSync("sitemap.xml", "utf8");
+  for (const p of posts) {
+    assert.ok(fs.existsSync(`blog/${p.slug}/index.html`), `blog/${p.slug} not built: run node scripts/build-blog.cjs`);
+    assert.ok(idx.includes(`/blog/${p.slug}"`), `${p.slug} missing from /blog`);
+    assert.ok(feed.includes(`/blog/${p.slug}<`), `${p.slug} missing from feed`);
+    assert.ok(sm.includes(`/blog/${p.slug}<`), `${p.slug} missing from sitemap`);
+  }
+});
