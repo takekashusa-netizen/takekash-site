@@ -6,5 +6,5 @@ window.TK_CONFIG = {
   adsenseClient: "ca-pub-5406625131252406",   // your existing AdSense publisher ID (ads stay off until adsenseSlot is set)
   adsenseSlot: "",          // the ad unit ID from AdSense (Ads → By ad unit → Display)
   // AdSense only ever shows on content pages, never where people buy.
-  adsensePages: ["/watch", "/deals", "/guides"]
+  adsensePages: ["/watch", "/deals", "/guides", "/blog"]
 };
