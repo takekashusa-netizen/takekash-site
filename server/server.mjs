@@ -137,6 +137,10 @@ async function handleClip(req, res, url) {
     }
     res.writeHead(201, { "content-type": "application/json", ...SECURITY }); return res.end(JSON.stringify({ url: `${host}/clips/${name}`, size }));
   }
+  if (req.method === "DELETE") {
+    if (!clipAuth(req)) { res.writeHead(401, SECURITY); return res.end(); }
+    fs.rmSync(file, { force: true }); res.writeHead(204, SECURITY); return res.end();
+  }
   if (!["GET", "HEAD"].includes(req.method)) { res.writeHead(405, SECURITY); return res.end(); }
   let st; try { st = fs.statSync(file); } catch { res.writeHead(404, SECURITY); return res.end(); }
   const head = { "content-type": "video/mp4", "accept-ranges": "bytes", "cache-control": "public, max-age=86400", ...SECURITY };
