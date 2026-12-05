@@ -7,7 +7,7 @@ const configured = () => !!process.env.TIKTOK_CLIENT_SECRET;
 
 async function liveToken(s) {
   if (s.tokens.expires_at > Date.now()) return s.tokens.access_token;
-  s.tokens = await T.refresh(fetch, env(), s.tokens.refresh_token); return s.tokens.access_token;
+  s.tokens = await T.refresh(fetch, env(), s.tokens.refresh_token); T.save(); return s.tokens.access_token;
 }
 function clips() {
   try { return fs.readdirSync(T.clipDir()).filter((n) => n.endsWith(".mp4")).map((n) => ({ name: n, mtime: fs.statSync(path.join(T.clipDir(), n)).mtimeMs }))
@@ -31,9 +31,9 @@ export default async (req) => {
       const tokens = await T.exchangeCode(fetch, env(), url.searchParams.get("code"));
       if (!String(tokens.scope || "").includes("video.publish")) return back("?error=scope");
       const creator = await T.creatorInfo(fetch, tokens.access_token);
-      T.put(id, { ...s, tokens, owner: T.isOwner(creator.creator_username) }); return back("");
+      T.put(id, { ...s, state: null, tokens, owner: T.isOwner(creator.creator_username) }); return back("");
     }
-    if (p === "/api/tiktok/logout") { if (id) T.sessions.delete(id); return json({ ok: true }, 200, { "set-cookie": T.cookie("x".repeat(24), 0) }); }
+    if (p === "/api/tiktok/logout") { if (id) T.drop(id); return json({ ok: true }, 200, { "set-cookie": T.cookie("x".repeat(24), 0) }); }
     if (!s || !s.tokens) return json({ connected: false, configured: configured() }, p === "/api/tiktok/me" ? 200 : 401);
     const token = await liveToken(s);
 
@@ -47,13 +47,12 @@ export default async (req) => {
       return json({ name, url: `https://takekash.com/clips/${name}`, seconds: T.mp4Duration(file) });
     }
     if (p === "/api/tiktok/post" && req.method === "POST") {
-      if (!s.owner) return json({ errors: ["Only the TakeKash owner account can post clips"] }, 403);
       const body = await req.json().catch(() => ({})), name = T.clipName(body.clip), file = name && path.join(T.clipDir(), name);
       if (!file || !fs.existsSync(file)) return json({ errors: ["Pick a clip to post"] }, 400);
       const creator = await T.creatorInfo(fetch, token), errors = T.validatePost(body, creator, T.mp4Duration(file));
       if (errors.length) return json({ errors }, 400);
       if (s.busy) return json({ errors: ["A post is already uploading. Wait for it to finish."] }, 429);
-      s.busy = true; try { return json({ publish_id: await T.directPost(fetch, token, file, body) }); } finally { s.busy = false; }
+      s.busy = true; try { return json({ publish_id: await T.directPost(fetch, token, file, body), source: T.pullEnabled() ? "PULL_FROM_URL" : "FILE_UPLOAD" }); } finally { s.busy = false; }
     }
     if (p === "/api/tiktok/status") {
       const d = await T.status(fetch, token, String(url.searchParams.get("id") || "").slice(0, 100));
