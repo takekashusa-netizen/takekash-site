@@ -34,18 +34,21 @@
   const say = (cls, html) => { const d = document.createElement("div"); d.className = "q " + cls; d.innerHTML = html; $m.appendChild(d); $m.scrollTop = $m.scrollHeight; return d; };
   const human = () => { fa.hidden = true; f.hidden = false; say("o", "Leave your email and message and GtaxZombies will reply here and by email."); f.message.focus(); };
   fa.querySelector(".h").onclick = human;
+  fa.q.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); fa.requestSubmit ? fa.requestSubmit() : fa.querySelector(".s").click(); } });
   fa.onsubmit = async (e) => {
     e.preventDefault(); const q = fa.q.value.trim(); if (!q) return; fa.q.value = "";
     say("v", esc(q)); const w = say("o", "…");
     try {
-      const r = await fetch("/api/assistant", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: q, history: hist.slice(-6) }) });
+      const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 20000);
+      const r = await fetch("/api/assistant", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: q, history: hist.slice(-6) }), signal: ctl.signal });
+      clearTimeout(tm);
       const d = await r.json().catch(() => ({}));
       const reply = r.ok ? d.reply : (d.error || "Something went wrong. Try again.");
       w.innerHTML = linkify(reply) + (d.human ? `<br><br><button type="button" class="h">Talk to a person</button>` : "");
       const hb = w.querySelector(".h"); if (hb) hb.onclick = human;
       hist.push({ role: "user", content: q }, { role: "assistant", content: reply });
       if (window.gtag) gtag("event", "assistant_question");
-    } catch { w.textContent = "Couldn't reach the assistant. Tap \"Talk to a person\"."; }
+    } catch { w.textContent = "That took too long. Try again, or tap \"Talk to a person\"."; }
     $m.scrollTop = $m.scrollHeight;
   };
   const poll = async () => {
