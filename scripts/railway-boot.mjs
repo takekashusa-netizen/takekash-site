@@ -43,6 +43,21 @@ for (const k of ["PORT", "HOST", "DATA_DIR"]) delete macEnv[k];
 const env = { ...macEnv, ...process.env, DATA_DIR: DATA, HOST: "0.0.0.0", PORT: process.env.PORT || "8080", SCHEDULER: process.env.SCHEDULER || "on" };
 fs.mkdirSync(DATA, { recursive: true });
 console.log(`boot: starting site from Railway (${Object.keys(macEnv).length} settings from the Mac)`);
+
+// Nightly encrypted backup of the live data while the site runs in the cloud (same format and passphrase as the
+// Mac's backups, so `node scripts/mac-host/backup.mjs restore latest <dir>` works on the Mac with the bucket keys).
+// Goes to BACKUP_* if set, else the move bucket under backups/. Off (logged) without BACKUP_PASSPHRASE.
+const benv = { ...macEnv, ...process.env };
+if (!benv.BACKUP_ENDPOINT && b.endpoint) Object.assign(benv, { BACKUP_ENDPOINT: b.endpoint, BACKUP_BUCKET: b.bucket, BACKUP_REGION: b.region, BACKUP_KEY_ID: b.accessKeyId, BACKUP_SECRET: b.secretAccessKey });
+async function backupNow() {
+  try {
+    const { run } = await import(APP + "/scripts/mac-host/backup.mjs");
+    const r = await run({ env: benv, dataDir: DATA, extra: [ENVF] });
+    console.log(`backup ok: slot ${r.slot}, ${(r.bytes / 1048576).toFixed(2)} MB`);
+  } catch (e) { console.error("backup FAILED:", String(e && e.message || e)); }
+}
+if (benv.BACKUP_PASSPHRASE) { setTimeout(backupNow, 10 * 60e3); setInterval(backupNow, 24 * 3600e3); }
+else console.log("backup: off (add BACKUP_PASSPHRASE to the site settings to turn on nightly backups)");
 const p = spawn(process.execPath, ["server/server.mjs"], { cwd: APP, env, stdio: "inherit" });
 p.on("exit", (c) => process.exit(c ?? 1));
 for (const s of ["SIGTERM", "SIGINT"]) process.on(s, () => p.kill(s));
