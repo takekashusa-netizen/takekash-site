@@ -98,13 +98,19 @@ function clipList() {
   try { return fs.readdirSync(CLIP_DIR).filter((n) => n.endsWith(".mp4")).map((n) => { const st = fs.statSync(path.join(CLIP_DIR, n)); return { name: n, size: st.size, mtime: st.mtimeMs }; }); }
   catch { return []; }
 }
-// Safeguard so clips can never fill the volume: drop anything older than 21 days, then oldest-first until under budget.
+// Safeguards so clips can never fill the volume: drop failed partial uploads, anything older than 21 days,
+// then oldest-first until the clip folder is under budget AND the volume keeps a free-space reserve for the site.
+const CLIP_RESERVE = (+process.env.CLIP_RESERVE_MB || 150) * 1024 * 1024;
+function freeBytes() { try { const st = fs.statfsSync(process.env.DATA_DIR || "/data"); return st.bavail * st.bsize; } catch { return Infinity; } }
 function pruneClips() {
+  try { for (const n of fs.readdirSync(CLIP_DIR)) if (n.endsWith(".part")) fs.rmSync(path.join(CLIP_DIR, n), { force: true }); } catch {}
   const now = Date.now(); let files = clipList();
   for (const f of files) if (now - f.mtime > CLIP_TTL) fs.rmSync(path.join(CLIP_DIR, f.name), { force: true });
   files = clipList().sort((a, b) => a.mtime - b.mtime); let total = files.reduce((t, f) => t + f.size, 0);
-  while (total > CLIP_BUDGET && files.length) { const f = files.shift(); fs.rmSync(path.join(CLIP_DIR, f.name), { force: true }); total -= f.size; }
+  while ((total > CLIP_BUDGET || freeBytes() < CLIP_RESERVE) && files.length) { const f = files.shift(); fs.rmSync(path.join(CLIP_DIR, f.name), { force: true }); total -= f.size; }
 }
+// Run before anything else writes at boot, so a full volume can never keep the site in a crash loop.
+try { pruneClips(); console.log(`clips: ${clipList().length} kept, ${Math.round(freeBytes() / 1048576)} MB free`); } catch (e) { console.error("clip prune failed", e); }
 async function handleClip(req, res, url) {
   const host = `https://${req.headers.host || "takekash.com"}`;
   if (url.pathname === "/clips/" || url.pathname === "/clips") {
@@ -116,14 +122,19 @@ async function handleClip(req, res, url) {
   if (req.method === "PUT") {
     if (!process.env.CLIP_UPLOAD_TOKEN) { res.writeHead(503, SECURITY); return res.end(); }
     if (!clipAuth(req)) { res.writeHead(401, SECURITY); return res.end(); }
-    if (+req.headers["content-length"] > CLIP_MAX) { res.writeHead(413, SECURITY); return res.end(); }
-    fs.mkdirSync(CLIP_DIR, { recursive: true });
-    const tmp = `${file}.${process.pid}.part`, out = fs.createWriteStream(tmp); let size = 0;
+    const want = +req.headers["content-length"] || 0;
+    if (want > CLIP_MAX) { res.writeHead(413, SECURITY); return res.end(); }
+    fs.mkdirSync(CLIP_DIR, { recursive: true }); pruneClips();
+    if (want + CLIP_RESERVE > freeBytes()) { res.writeHead(507, { "content-type": "application/json", ...SECURITY }); return res.end('{"error":"clip storage full"}'); }
+    const tmp = `${file}.${process.pid}.part`; let size = 0;
+    const limiter = new (require("stream").Transform)({ transform(c, _e, cb) { size += c.length; cb(size > CLIP_MAX ? new Error("too big") : null, c); } });
     try {
-      for await (const c of req) { size += c.length; if (size > CLIP_MAX) throw new Error("too big"); if (!out.write(c)) await new Promise((r) => out.once("drain", r)); }
-      await new Promise((r, j) => out.end((e) => (e ? j(e) : r())));
+      await require("stream/promises").pipeline(req, limiter, fs.createWriteStream(tmp));   // pipeline handles disk errors, no crash
       fs.renameSync(tmp, file); pruneClips();
-    } catch (e) { out.destroy(); fs.rmSync(tmp, { force: true }); res.writeHead(size > CLIP_MAX ? 413 : 400, SECURITY); return res.end(); }
+    } catch (e) {
+      fs.rmSync(tmp, { force: true });
+      res.writeHead(size > CLIP_MAX ? 413 : e.code === "ENOSPC" ? 507 : 400, SECURITY); return res.end();
+    }
     res.writeHead(201, { "content-type": "application/json", ...SECURITY }); return res.end(JSON.stringify({ url: `${host}/clips/${name}`, size }));
   }
   if (!["GET", "HEAD"].includes(req.method)) { res.writeHead(405, SECURITY); return res.end(); }
