@@ -49,6 +49,8 @@ function page(tpl, { title, desc, urlPath, ld, body, suffix, headExtra = '' }) {
 }
 
 function build({ root = ROOT, write = true } = {}) {
+  // per-post share image from scripts/blog-og.py when it exists, otherwise the shared guides image
+  const ogFor = (p) => fs.existsSync(path.join(root, 'og/blog', `${p.slug}.png`)) ? `${SITE}/og/blog/${p.slug}.png` : `${SITE}/og/guides.png`;
   const tpl = fs.readFileSync(path.join(root, 'scripts/blog-template.html'), 'utf8');
   const blocks = JSON.parse(fs.readFileSync(path.join(root, 'content/blog/_blocks.json'), 'utf8'));
   const posts = load(path.join(root, 'content/blog')).filter((p) => !p.draft);
@@ -64,11 +66,11 @@ function build({ root = ROOT, write = true } = {}) {
     const urlPath = `/blog/${p.slug}`;
     const ld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.description, datePublished: p.date, dateModified: p.updated || p.date,
       author: { '@type': 'Person', name: 'GtaxZombies', url: `${SITE}/watch` }, publisher: { '@type': 'Organization', name: 'TakeKash', logo: { '@type': 'ImageObject', url: `${SITE}/icon-512.png` } },
-      image: `${SITE}/og/guides.png`, mainEntityOfPage: SITE + urlPath, keywords: (p.tags || []).join(', ') };
+      image: ogFor(p), mainEntityOfPage: SITE + urlPath, keywords: (p.tags || []).join(', ') };
     const rel = related(p, posts);
     const body = `<div class="k">TAKEKASH BLOG</div><h1>${esc(p.title)}</h1><p class="meta">By GtaxZombies · ${human(p.updated || p.date)}</p>\n${fill(p.body)}` +
       (rel.length ? `\n<h2>Keep reading</h2>\n<div class="g">\n${rel.map(card).join('\n')}\n</div>\n` : '');
-    put(`blog/${p.slug}/index.html`, page(tpl, { title: p.title, desc: p.description, urlPath, ld, body, suffix: ' | TakeKash Blog' }));
+    put(`blog/${p.slug}/index.html`, page(tpl, { title: p.title, desc: p.description, urlPath, ld, body, suffix: ' | TakeKash Blog' }).split(`${SITE}/og/guides.png`).join(ogFor(p)).replace('<meta property="og:type" content="article">', '<meta property="og:type" content="article"><meta property="og:url" content="' + SITE + urlPath + '">'));
   }
   const idxTitle = 'TakeKash Blog: grow your stream'; const idxDesc = 'Growth playbooks, stream title ideas and community tips for small streamers and creators, from GtaxZombies.';
   put('blog/index.html', page(tpl, { title: idxTitle, desc: idxDesc, urlPath: '/blog', suffix: '',
