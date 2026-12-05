@@ -1,4 +1,4 @@
-// Daily: queue the next unannounced blog post on X and Facebook in TakeKash Social (owner gets the caption by email when due).
+// Daily: queue the next unannounced blog post on Facebook in TakeKash Social (owner gets the caption by email when due).
 import { getStore } from "@netlify/blobs";
 import announce from "../../lib/blog-announce.cjs";
 import blog from "../../scripts/build-blog.cjs";
