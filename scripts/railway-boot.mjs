@@ -31,6 +31,13 @@ function readEnv(f) {
   return out;
 }
 try { await restoreOnce(); } catch (e) { console.error(String(e)); }
+if (process.env.EXPORT_ON_BOOT === "1" && b.endpoint && b.accessKeyId && fs.existsSync(DATA)) {
+  try {
+    const out = execFileSync("tar", ["-czf", "-", "-C", ROOT, "site-data"], { maxBuffer: 1 << 30 });
+    const r = await fetch(S3.presign(b, "PUT", "migrate/railway-export.tgz", { expires: 600 }), { method: "PUT", body: out });
+    console.log(`boot: export for the Mac ${r.ok ? "uploaded" : "FAILED HTTP " + r.status} (${(out.length / 1048576).toFixed(2)} MB)`);
+  } catch (e) { console.error("boot: export failed " + e); }
+}
 const macEnv = readEnv(ENVF);
 for (const k of ["PORT", "HOST", "DATA_DIR"]) delete macEnv[k];
 const env = { ...macEnv, ...process.env, DATA_DIR: DATA, HOST: "0.0.0.0", PORT: process.env.PORT || "8080", SCHEDULER: process.env.SCHEDULER || "on" };
