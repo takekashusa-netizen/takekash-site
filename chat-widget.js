@@ -11,21 +11,42 @@
 #tkc-p .q.v{align-self:flex-end;background:#2fe07c;color:#04210f}#tkc-p .q.o{align-self:flex-start;background:#1a1f1c;border:1px solid #26302b}
 #tkc-p form{padding:10px;border-top:1px solid #26302b;display:grid;gap:7px}#tkc-p input,#tkc-p textarea{width:100%;box-sizing:border-box;background:#1a1f1c;color:#eef3ef;border:1px solid #26302b;border-radius:10px;padding:9px;font:inherit;font-size:16px}
 #tkc-p textarea{min-height:64px;resize:vertical}#tkc-p button.s{background:#2fe07c;color:#04210f;border:0;border-radius:10px;padding:10px;font:700 14px 'Space Grotesk',sans-serif;cursor:pointer}
-#tkc-p .x{background:none;border:0;color:#93a39a;font-size:20px;cursor:pointer}#tkc-p .n{color:#93a39a;font-size:12px}#tkc-p .hp{position:absolute;left:-9999px}`;
+#tkc-p .h{background:none;border:1px solid #26302b;color:#cfe;border-radius:10px;padding:8px;font:600 13px Inter,sans-serif;cursor:pointer}#tkc-p .q a{color:#2fe07c}#tkc-p form[hidden]{display:none}#tkc-p .x{background:none;border:0;color:#93a39a;font-size:20px;cursor:pointer}#tkc-p .n{color:#93a39a;font-size:12px}#tkc-p .hp{position:absolute;left:-9999px}`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
-  const b = document.createElement("button"); b.id = "tkc-b"; b.type = "button"; b.textContent = "💬 Chat with TakeKash"; b.setAttribute("aria-label", "Open chat");
+  const b = document.createElement("button"); b.id = "tkc-b"; b.type = "button"; b.textContent = "💬 Ask TakeKash"; b.setAttribute("aria-label", "Open chat");
   const p = document.createElement("div"); p.id = "tkc-p"; p.hidden = true; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "TakeKash chat");
-  p.innerHTML = `<header><b>TakeKash</b><button class="x" type="button" aria-label="Close">×</button></header><div class="m"><div class="q o">Hey 👋 Questions about clips, plans or a custom job? Send a message and we'll reply here and by email.</div></div>
-  <form><input class="hp" name="website" tabindex="-1" autocomplete="off"><input name="name" placeholder="Your name" autocomplete="name"><input name="email" type="email" placeholder="Your email" autocomplete="email" required><textarea name="message" placeholder="Your message" required></textarea><button class="s">Send</button><div class="n"></div></form>`;
+  p.innerHTML = `<header><b>TakeKash</b><button class="x" type="button" aria-label="Close">×</button></header><div class="m"><div class="q o">Hey 👋 I'm the TakeKash assistant. Ask me about clips, Clip Club, custom builds or streaming gear.</div></div>
+  <form class="ai"><textarea name="q" placeholder="Ask a question" required></textarea><button class="s">Ask</button><button type="button" class="h">Talk to a person instead</button></form>
+  <form class="hu" hidden><input class="hp" name="website" tabindex="-1" autocomplete="off"><input name="name" placeholder="Your name" autocomplete="name"><input name="email" type="email" placeholder="Your email" autocomplete="email" required><textarea name="message" placeholder="Your message" required></textarea><button class="s">Send</button><div class="n"></div></form>`;
   document.body.append(b, p);
-  const $m = p.querySelector(".m"), f = p.querySelector("form"), note = p.querySelector(".n");
+  const $m = p.querySelector(".m"), f = p.querySelector("form.hu"), fa = p.querySelector("form.ai"), note = p.querySelector(".n");
   const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
   let timer = null, seen = 0;
   const draw = (c) => {
     if (!c || !c.messages) return; seen = c.messages.length;
     $m.innerHTML = c.messages.map((x) => `<div class="q ${x.from === "visitor" ? "v" : "o"}">${esc(x.text)}</div>`).join("");
     $m.scrollTop = $m.scrollHeight;
-    f.name.hidden = f.email.hidden = true; f.email.required = false;
+    f.name.hidden = f.email.hidden = true; f.email.required = false; fa.hidden = true; f.hidden = false;
+  };
+  // AI mode: answers from the site; "Talk to a person" switches to the human inbox below.
+  const hist = [];
+  const linkify = (t) => esc(t).replace(/(^|[\s(])(\/[a-z0-9\-\/#?=&]*)/gi, (m, a, u) => `${a}<a href="${u}">${u}</a>`);
+  const say = (cls, html) => { const d = document.createElement("div"); d.className = "q " + cls; d.innerHTML = html; $m.appendChild(d); $m.scrollTop = $m.scrollHeight; return d; };
+  const human = () => { fa.hidden = true; f.hidden = false; say("o", "Leave your email and message and GtaxZombies will reply here and by email."); f.message.focus(); };
+  fa.querySelector(".h").onclick = human;
+  fa.onsubmit = async (e) => {
+    e.preventDefault(); const q = fa.q.value.trim(); if (!q) return; fa.q.value = "";
+    say("v", esc(q)); const w = say("o", "…");
+    try {
+      const r = await fetch("/api/assistant", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: q, history: hist.slice(-6) }) });
+      const d = await r.json().catch(() => ({}));
+      const reply = r.ok ? d.reply : (d.error || "Something went wrong. Try again.");
+      w.innerHTML = linkify(reply) + (d.human ? `<br><br><button type="button" class="h">Talk to a person</button>` : "");
+      const hb = w.querySelector(".h"); if (hb) hb.onclick = human;
+      hist.push({ role: "user", content: q }, { role: "assistant", content: reply });
+      if (window.gtag) gtag("event", "assistant_question");
+    } catch { w.textContent = "Couldn't reach the assistant. Tap \"Talk to a person\"."; }
+    $m.scrollTop = $m.scrollHeight;
   };
   const poll = async () => {
     if (!conv) return;
@@ -33,7 +54,7 @@
     if (r.status === 404) { conv = null; try { localStorage.removeItem(S); } catch {} f.name.hidden = f.email.hidden = false; f.email.required = true; return; }
     const c = await r.json(); if (c.messages && c.messages.length !== seen) draw(c);
   };
-  const open = (on) => { p.hidden = !on; if (on) { poll(); timer = setInterval(() => !document.hidden && poll(), 8000); } else clearInterval(timer); };
+  const open = (on) => { p.hidden = !on; if (on) { if (conv) poll(); else fa.q.focus(); timer = setInterval(() => !document.hidden && poll(), 8000); } else clearInterval(timer); };
   b.onclick = () => open(p.hidden); p.querySelector(".x").onclick = () => open(false);
   f.onsubmit = async (e) => {
     e.preventDefault(); note.textContent = "Sending…";
