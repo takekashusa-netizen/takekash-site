@@ -50,7 +50,7 @@ def write(path, html):
     os.makedirs(os.path.dirname(path), exist_ok=True); open(path, "w").write(html)
 for g in GAMES:
     title = f"Free {g['name']} clip title, caption and hashtag generator"
-    desc = f"Free tool: get {g['name']} clip titles, captions and hashtags for TikTok, YouTube Shorts and Reels in one tap. Built by a working {g['name']} streamer."
+    desc = f"Free tool: get {g['name']} clip titles, captions and hashtags for TikTok, Shorts and Reels in one tap. Built by a {g['name']} streamer."
     ld = {"@context": "https://schema.org", "@type": "WebApplication", "name": title, "applicationCategory": "MultimediaApplication", "operatingSystem": "Any",
           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "url": f"https://takekash.com/tools/{g['slug']}"}
     html = (PAGE.replace("{{TITLE}}", title).replace("{{DESC}}", desc).replace("{{SLUG}}", g["slug"]).replace("{{GAME}}", g["name"])
