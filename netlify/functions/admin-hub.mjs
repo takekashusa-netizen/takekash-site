@@ -1,7 +1,7 @@
 // TakeKash Admin Hub — owner only, full access.
 //   POST /api/admin-hub/signin {email}       -> emails the owner a 30-day sign-in link (same answer for anyone)
 //   GET  /api/admin-hub                      -> everything: engine, mail, jobs (with every step), subscribers, lists
-//   POST /api/admin-hub {action, ...}        -> requeue | cancel | note | retryMail | upsertList | upsertSequence | broadcast
+//   POST /api/admin-hub {action, ...}        -> requeue | cancel | note | retryMail | dropMail | upsertList | upsertSequence | broadcast
 //                                               | reply | closeChat | reopenChat | saveContact | importLeads | leadStage | savePost | postStatus
 import { getStore } from "@netlify/blobs";
 import access from "../../lib/seo/access.cjs";
@@ -122,6 +122,10 @@ async function act(b) {
     case "note": {
       const r = await job(b.id); if (!r) return { error: "no such job" };
       await req.setJSON(`req:${r.id}`, T.step(r, "note", String(b.text || "").slice(0, 300))); return { ok: true };
+    }
+    case "dropMail": {   // a failed email that can't be fixed by retrying (e.g. queued without a recipient)
+      if (!(await box.get(`failed:${b.id}`, { type: "json" }))) return { error: "no such email" };
+      await box.delete(`failed:${b.id}`); return { ok: true };
     }
     case "retryMail": {
       const f = await box.get(`failed:${b.id}`, { type: "json" }); if (!f) return { error: "no such email" };

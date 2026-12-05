@@ -34,6 +34,7 @@ function render(d){data=d;
   $("sub").textContent=d.briefAt?"Here's your plan. Change anything below and it updates instantly.":"Tell us about your channel and we'll build your plan around it.";
   $("ptitle").textContent=d.briefAt?"Your plan":"What you get";$("plines").innerHTML=d.plan.map(function(l){return"<li>"+esc(l)+"</li>"}).join("");$("plan").hidden=false;
   var b=d.brief||{};$("qs").innerHTML=d.questions.map(function(q){var v=b[q.key];
+    if(q.type==="confirm")return'<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input type="checkbox" name="'+q.key+'"'+(v?" checked":"")+' style="accent-color:#E8452F;width:20px;height:20px;margin-top:2px;flex:none">'+esc(q.label)+'</label>';
     if(q.type==="multi"||q.type==="one"){var ty=q.type==="one"?"radio":"checkbox";return'<div><label style="margin-bottom:6px">'+esc(q.label)+'</label><div class="chips">'+q.options.map(function(o){var on=q.type==="one"?v===o:(v||[]).indexOf(o)>=0;return'<label><input type="'+ty+'" name="'+q.key+'" value="'+esc(o)+'"'+(on?" checked":"")+'>'+esc(o)+'</label>'}).join("")+"</div></div>"}
     return'<label>'+esc(q.label)+'<input type="'+(q.type==="url"?"url":"text")+'" name="'+q.key+'" placeholder="'+esc(q.ph||"")+'" value="'+esc(v||"")+'" maxlength="300"></label>'}).join("");
   $("save").textContent=d.briefAt?"Update my brief":"Save my brief";$("f").hidden=false;
@@ -45,7 +46,7 @@ function render(d){data=d;
 }
 fetch("/api/clients/me?t="+encodeURIComponent(t)).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"Couldn't load your page.");return j})}).then(render).catch(function(e){$("h").textContent="We couldn't open this page.";$("sub").textContent=e.message});
 $("f").addEventListener("submit",function(e){e.preventDefault();var brief={};data.questions.forEach(function(q){var els=[].slice.call(document.querySelectorAll('[name="'+q.key+'"]'));
-  if(q.type==="multi")brief[q.key]=els.filter(function(x){return x.checked}).map(function(x){return x.value});else if(q.type==="one"){var c=els.filter(function(x){return x.checked})[0];brief[q.key]=c?c.value:""}else brief[q.key]=els[0].value});
+  if(q.type==="confirm")brief[q.key]=!!(els[0]&&els[0].checked);else if(q.type==="multi")brief[q.key]=els.filter(function(x){return x.checked}).map(function(x){return x.value});else if(q.type==="one"){var c=els.filter(function(x){return x.checked})[0];brief[q.key]=c?c.value:""}else brief[q.key]=els[0].value});
   var m=$("msg"),b=$("save");b.disabled=true;m.className="";m.textContent="Saving…";
   fetch("/api/clients/brief",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:t,brief:brief})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"Couldn't save.");return j})})
   .then(function(d){render(d);m.className="ok";m.textContent="Saved. Your plan is above, and a copy is in your inbox.";window.scrollTo({top:0,behavior:"smooth"})}).catch(function(err){m.className="err";m.textContent=err.message}).then(function(){b.disabled=false})});
