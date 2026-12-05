@@ -73,7 +73,8 @@
     "clips",
     "growth"
    ],
-   "status": "todo"
+   "status": "done",
+   "slug": "how-often-to-post-clips"
   },
   {
    "title": "Twitch Affiliate requirements and how to hit them faster",
@@ -139,7 +140,8 @@
     "money",
     "growth"
    ],
-   "status": "todo"
+   "status": "done",
+   "slug": "make-money-streaming-before-affiliate"
   }
  ]
 }
