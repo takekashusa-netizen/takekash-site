@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Post to all platforms | TakeKash</title>
+<meta name="description" content="Post your TakeKash clips to YouTube, Instagram, Facebook, X and LinkedIn from one page, with TikTok on its own page to meet its rules." />
+<link rel="icon" href="/favicon.ico" />
+<link rel="canonical" href="https://takekash.com/post" />
+<meta property="og:title" content="Post to all platforms | TakeKash" />
+<meta property="og:description" content="Post your TakeKash clips to YouTube, Instagram, Facebook, X and LinkedIn from one page." />
+<meta property="og:image" content="https://takekash.com/og/clip-studio.png" />
+<meta property="og:url" content="https://takekash.com/post" />
+<style>
+  :root { --bg:#0a0a0a; --bg2:#111; --bg3:#1a1a1a; --gold:#f5a623; --gold2:#e8940f; --text:#f0f0f0; --muted:#8a8a8a; --border:#262626; --ok:#3ecf6d; --err:#ff5c5c; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; line-height:1.5; }
+  a { color:var(--gold); }
+  header { display:flex; justify-content:space-between; align-items:center; padding:16px 24px; border-bottom:1px solid var(--border); }
+  header .brand { font-weight:800; font-size:18px; color:var(--text); text-decoration:none; } header .brand span { color:var(--gold); }
+  main { max-width:960px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:28px; margin-bottom:6px; } .lead { color:var(--muted); margin-bottom:24px; }
+  .card { background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:22px; margin-bottom:18px; }
+  .btn { background:var(--gold); color:#000; border:0; border-radius:8px; padding:11px 18px; font-weight:800; font-size:14px; cursor:pointer; text-decoration:none; display:inline-block; }
+  .btn:hover { background:var(--gold2); } .btn[disabled] { opacity:.4; cursor:not-allowed; }
+  .ghost { background:none; border:1px solid var(--border); color:var(--muted); border-radius:8px; padding:7px 12px; cursor:pointer; font-size:13px; text-decoration:none; display:inline-block; }
+  .plats { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:12px; }
+  .plat { background:var(--bg3); border:1px solid var(--border); border-radius:10px; padding:14px; }
+  .plat b { display:block; margin-bottom:4px; } .plat small { color:var(--muted); display:block; min-height:18px; }
+  .plat .btn, .plat .ghost { margin-top:10px; font-size:13px; padding:8px 12px; }
+  .off { opacity:.45; }
+  .grid { display:grid; grid-template-columns:260px 1fr; gap:22px; } @media (max-width:760px){ .grid { grid-template-columns:1fr; } }
+  video { width:100%; aspect-ratio:9/16; background:#000; border-radius:10px; object-fit:contain; }
+  .empty { aspect-ratio:9/16; border:1px dashed var(--border); border-radius:10px; display:flex; align-items:center; justify-content:center; color:var(--muted); text-align:center; padding:16px; font-size:14px; }
+  label.f { display:block; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:16px 0 6px; }
+  textarea, select, input[type=url] { width:100%; background:var(--bg3); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-size:14px; font-family:inherit; }
+  textarea { min-height:90px; resize:vertical; }
+  .row { display:flex; gap:16px; flex-wrap:wrap; } .chk { display:flex; align-items:center; gap:6px; font-size:14px; }
+  .note { color:var(--muted); font-size:13px; margin-top:6px; }
+  .err { color:var(--err); font-size:14px; margin-top:10px; } .ok { color:var(--ok); }
+  .clips { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px; max-height:200px; overflow:auto; margin-bottom:6px; }
+  .clips button { background:var(--bg3); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px; text-align:left; font-size:12px; cursor:pointer; word-break:break-all; }
+  .clips button.on { border-color:var(--gold); }
+  .res { margin-top:12px; font-size:14px; } .res div { padding:6px 0; border-bottom:1px solid var(--border); }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:24px; border-top:1px solid var(--border); }
+</style>
+</head>
+<body>
+<header><a class="brand" href="/">Take<span>Kash</span></a><a href="/" style="font-size:14px">Back to takekash.com</a></header>
+<main>
+  <h1>Post to all platforms</h1>
+  <p class="lead">Connect each account once, then post a clip to any mix of them in one go. TikTok posts go through <a href="/tiktok">takekash.com/tiktok</a>, because TikTok requires its own privacy and consent steps.</p>
+
+  <div id="msg" class="card" style="display:none"></div>
+
+  <div class="card">
+    <label class="f" style="margin-top:0">Accounts</label>
+    <div class="plats" id="plats"></div>
+    <p id="ownerNote" class="err" style="display:none">Log in with the TakeKash TikTok owner account first. Posting is limited to the owner.
+      <a class="btn" href="/api/tiktok/login" style="margin-left:8px">Log in with TikTok</a></p>
+  </div>
+
+  <div id="composer" class="card" style="display:none">
+    <div class="grid">
+      <div>
+        <div id="preview" class="empty">Pick a clip to preview it here</div>
+        <p id="dur" class="note"></p>
+      </div>
+      <div>
+        <label class="f" style="margin-top:0">Your clips</label>
+        <div class="clips" id="clips"></div>
+        <label class="f" for="link">Or paste a clip link</label>
+        <input type="url" id="link" placeholder="https://takekash.com/clips/your-clip.mp4" />
+
+        <label class="f" for="title">Title</label>
+        <textarea id="title" style="min-height:50px" placeholder="Title (YouTube, Facebook, LinkedIn headline)"></textarea>
+        <label class="f" for="text">Caption / post text</label>
+        <textarea id="text" placeholder="Caption with hashtags. Defaults to the title. X posts are capped at 280 characters."></textarea>
+
+        <label class="f">Privacy</label>
+        <select id="privacy"><option value="public">Public</option><option value="unlisted">Unlisted (YouTube only)</option><option value="private">Private (YouTube only)</option></select>
+
+        <label class="f">Post to</label>
+        <div class="row" id="targets"></div>
+
+        <p style="margin-top:18px"><button class="btn" id="go" disabled>Post to selected</button></p>
+        <div id="errs" class="err"></div>
+        <div id="res" class="res"></div>
+      </div>
+    </div>
+  </div>
+</main>
+<footer><a href="/privacy-policy">Privacy Policy</a> · <a href="/terms-of-service">Terms of Service</a> · <a href="/contact/">Contact</a> · © TakeKash</footer>
+<script>
+const $ = (id) => document.getElementById(id);
+let st = null, clip = null, busy = false;
+const q = new URLSearchParams(location.search);
+const notice = { connected: (p) => `${p} connected.`, expired: "That login link expired. Please try again.", denied: "Access wasn't approved, so nothing was connected.", login: "Login didn't finish. Please try again." };
+if (q.get("connected")) show(notice.connected(q.get("connected")), true);
+else if (q.get("error")) show(notice[q.get("error")] || "Please try again.", false);
+function show(t, ok) { const m = $("msg"); m.style.display = "block"; m.innerHTML = `<span class="${ok ? "ok" : "err"}"></span>`; m.firstChild.textContent = t; }
+
+async function load() {
+  const r = await fetch("/api/social/status", { credentials: "same-origin" }); st = await r.json();
+  $("plats").innerHTML = "";
+  for (const p of st.platforms) {
+    if (p.id === "tiktok") continue;
+    const d = document.createElement("div"); d.className = "plat" + (p.configured ? "" : " off");
+    const action = !p.configured ? `<small>Not switched on yet</small>`
+      : p.connected ? `<small>Connected as ${escapeHtml(p.label || "")}</small><a class="ghost" href="#" data-dc="${p.id}">Disconnect</a>`
+      : `<small>Not connected</small><a class="btn" href="/api/social/login?p=${p.id}">Connect</a>`;
+    d.innerHTML = `<b>${p.name}</b>${action}`; $("plats").appendChild(d);
+  }
+  const tt = document.createElement("div"); tt.className = "plat";
+  tt.innerHTML = `<b>TikTok</b><small>Posts from its own page</small><a class="ghost" href="/tiktok">Open TikTok page</a>`; $("plats").appendChild(tt);
+  $("plats").onclick = async (e) => { const a = e.target.closest("[data-dc]"); if (!a) return; e.preventDefault(); await fetch("/api/social/disconnect?p=" + a.dataset.dc, { method: "POST", credentials: "same-origin" }); load(); };
+  if (!st.owner) { $("ownerNote").style.display = "block"; return; }
+  $("composer").style.display = "block";
+  $("targets").innerHTML = "";
+  for (const p of st.platforms) {
+    if (p.id === "tiktok") continue;
+    const l = document.createElement("label"); l.className = "chk" + (p.connected ? "" : " off");
+    l.innerHTML = `<input type="checkbox" value="${p.id}" ${p.connected ? "" : "disabled"} /> ${p.name}`;
+    $("targets").appendChild(l);
+  }
+  $("clips").innerHTML = "";
+  for (const c of st.clips) {
+    const b = document.createElement("button"); b.textContent = c.name + (c.seconds ? ` · ${Math.round(c.seconds)}s` : "");
+    b.onclick = () => { document.querySelectorAll(".clips button").forEach((x) => x.classList.remove("on")); b.classList.add("on"); $("link").value = c.url; pick(c); };
+    $("clips").appendChild(b);
+  }
+  $("targets").onchange = render; render();
+}
+function escapeHtml(s) { return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function pick(c) {
+  clip = c; $("preview").outerHTML = `<video id="preview" src="${c.url}" controls playsinline preload="metadata"></video>`;
+  $("dur").textContent = c.seconds ? `Length ${Math.round(c.seconds)}s` : ""; render();
+}
+$("link").addEventListener("change", async () => {
+  $("errs").textContent = ""; const u = $("link").value.trim(); if (!u) return;
+  const m = u.match(/\/clips\/([^/?#]+\.mp4)$/); if (!m) { $("errs").textContent = "Paste a takekash.com/clips/ link."; return; }
+  const c = { name: m[1], url: `https://takekash.com/clips/${m[1]}`, seconds: null }; pick(c);
+});
+function render() {
+  const sel = [...document.querySelectorAll("#targets input:checked")].map((x) => x.value);
+  const x = sel.includes("x") ? ((($("text").value || $("title").value) || "").length) : 0;
+  $("errs").textContent = x > 280 ? `X posts are capped at 280 characters (${x} now).` : "";
+  $("go").disabled = busy || !clip || !sel.length || !$("title").value.trim() || x > 280;
+}
+["title", "text", "privacy"].forEach((id) => $(id).addEventListener("input", render));
+$("go").onclick = async () => {
+  busy = true; render(); $("res").innerHTML = '<span class="note">Uploading. Large clips can take a few minutes…</span>'; $("errs").textContent = "";
+  const platforms = [...document.querySelectorAll("#targets input:checked")].map((x) => x.value);
+  try {
+    const r = await fetch("/api/social/post", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ clip: clip.url, title: $("title").value, text: $("text").value, privacy: $("privacy").value, platforms }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error((d.errors || ["Posting failed"]).join(" "));
+    $("res").innerHTML = d.results.map((x) => `<div>${x.ok ? `<span class="ok">✓</span> ${x.platform}` + (x.url ? ` · <a href="${x.url}" target="_blank" rel="noopener">view</a>` : "") : `<span class="err">✗</span> ${x.platform}: ${escapeHtml(x.error || "failed")}`}</div>`).join("");
+  } catch (e) { $("res").innerHTML = ""; $("errs").textContent = e.message; }
+  busy = false; render();
+};
+load();
+</script>
+</body>
+</html>
