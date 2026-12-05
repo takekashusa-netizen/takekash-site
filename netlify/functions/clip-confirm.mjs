@@ -20,6 +20,8 @@ const MESSAGES = {
   failed: "We couldn't make clips from that stream. Your clip allowance was refunded.",
 };
 
+import grantsMod from "../../lib/partner-grants.cjs";
+const require_grants = () => grantsMod;
 const sendEmail = (env, to, subject, html) => mail.send(env, { to, subject, html });   // one mail layer: own relay | Resend | log
 
 export default async (req) => {
@@ -50,7 +52,9 @@ export default async (req) => {
     r.status = "awaiting_confirm"; await store.setJSON(`req:${id}`, r); await store.delete(`claim:${id}`);
     return json(req, 402, { error: plan === "free" ? "You've used your 3 free clips. Pick a plan to keep going." : "You've used this month's clips. Upgrade to Pro for more.", upgrade: true });
   }
-  Object.assign(r, { plan, reserved: res.clips, slots: res.slots, month: res.month, confirmedAt: new Date().toISOString() });
+  // Free-trial clips carry a small takekash.com tag; anyone who paid or has bonus clips (Clip Club, referrals) never does.
+  const wm = plan === "free" && !res.slots.some((k) => k.includes(":bonus:")) && (await require_grants().total(quota, r.email)) === 0;
+  Object.assign(r, { plan, reserved: res.clips, slots: res.slots, month: res.month, wm, confirmedAt: new Date().toISOString() });
   T.step(r, "confirmed"); T.step(r, "allowance", `${res.clips} clip(s) on ${plan}`);
   await funnel.track(getStore("funnel"), "clip_confirmed");
 
@@ -60,7 +64,7 @@ export default async (req) => {
       r.cbk = D.newCallbackKey(); r.ownerMachine = true;
       T.step(r, "queued", "YouTube link: waiting for the owner's Mac worker");
       r.status = "processing"; await store.setJSON(`req:${id}`, r);
-      await store.setJSON(`macqueue:${id}`, { jid: id, url: r.url, clips: res.clips, cbk: r.cbk, plan, ...(r.ct ? { ct: r.ct } : {}), at: new Date().toISOString() });
+      await store.setJSON(`macqueue:${id}`, { jid: id, url: r.url, clips: res.clips, cbk: r.cbk, plan, wm: !!r.wm, ...(r.ct ? { ct: r.ct } : {}), at: new Date().toISOString() });
       try { await sendEmail(env, access.ownerEmail(env), `YouTube clip job queued for your Mac: ${r.email}`, `<p>${esc(r.email)} confirmed ${res.clips} clip(s) from <a href="${esc(r.url)}">${esc(r.url)}</a>.</p><p>Your Mac worker picks this up automatically within a few minutes when the Mac is on. If it isn't set up yet, make the clips by hand.</p>`); } catch {}
       return json(req, 200, { ok: true, status: "processing", clips: res.clips, message: MESSAGES.processing + " Tip: YouTube links take longer; for the fastest clips next time, share the video file as a Google Drive or Dropbox link." });
     }
@@ -73,7 +77,7 @@ export default async (req) => {
     } else {                                               // free engine: GitHub Actions pulls from this queue
       r.cbk = D.newCallbackKey(); await store.setJSON(`req:${id}`, r);   // stored first so the callback can be verified
       T.step(r, "queued"); await store.setJSON(`req:${id}`, r);
-      await store.setJSON(`queue:${id}`, { jid: id, url: r.url, clips: res.clips, cbk: r.cbk, plan, ...(r.ct ? { ct: r.ct } : {}), at: new Date().toISOString() });
+      await store.setJSON(`queue:${id}`, { jid: id, url: r.url, clips: res.clips, cbk: r.cbk, plan, wm: !!r.wm, ...(r.ct ? { ct: r.ct } : {}), at: new Date().toISOString() });
       sent = true;
       if (D.useGithubEngine()) await D.dispatchJob({}).catch((e) => console.error("engine wake-up failed (queue still runs)", e));
     }
