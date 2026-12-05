@@ -85,11 +85,67 @@ function pickEncoding(header) {
 const SECURITY = { "x-site-version": VERSION, "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin", "x-frame-options": "SAMEORIGIN",
   "strict-transport-security": "max-age=31536000; includeSubDomains", "permissions-policy": "camera=(), microphone=(), geolocation=()" };
 
+// ---- clip host: the Mac pushes finished clips here (PUT, token), schedulers fetch them (GET, public) ----
+const CLIP_DIR = path.join(process.env.DATA_DIR || "/data", "clips");
+const CLIP_RE = /^\/clips\/([A-Za-z0-9][A-Za-z0-9._-]{0,119}\.mp4)$/;
+const CLIP_MAX = 200 * 1024 * 1024, CLIP_BUDGET = 420 * 1024 * 1024, CLIP_TTL = 21 * 864e5;
+function clipAuth(req) {
+  const want = process.env.CLIP_UPLOAD_TOKEN || "", got = String(req.headers.authorization || "").replace(/^Bearer /, "");
+  if (want.length < 24 || got.length !== want.length) return false;
+  return require("crypto").timingSafeEqual(Buffer.from(got), Buffer.from(want));
+}
+function clipList() {
+  try { return fs.readdirSync(CLIP_DIR).filter((n) => n.endsWith(".mp4")).map((n) => { const st = fs.statSync(path.join(CLIP_DIR, n)); return { name: n, size: st.size, mtime: st.mtimeMs }; }); }
+  catch { return []; }
+}
+// Safeguard so clips can never fill the volume: drop anything older than 21 days, then oldest-first until under budget.
+function pruneClips() {
+  const now = Date.now(); let files = clipList();
+  for (const f of files) if (now - f.mtime > CLIP_TTL) fs.rmSync(path.join(CLIP_DIR, f.name), { force: true });
+  files = clipList().sort((a, b) => a.mtime - b.mtime); let total = files.reduce((t, f) => t + f.size, 0);
+  while (total > CLIP_BUDGET && files.length) { const f = files.shift(); fs.rmSync(path.join(CLIP_DIR, f.name), { force: true }); total -= f.size; }
+}
+async function handleClip(req, res, url) {
+  const host = `https://${req.headers.host || "takekash.com"}`;
+  if (url.pathname === "/clips/" || url.pathname === "/clips") {
+    if (req.method !== "GET" || !clipAuth(req)) { res.writeHead(401, SECURITY); return res.end(); }
+    const list = clipList().sort((a, b) => b.mtime - a.mtime).map((f) => ({ ...f, url: `${host}/clips/${f.name}` }));
+    res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store", ...SECURITY }); return res.end(JSON.stringify(list));
+  }
+  const name = url.pathname.match(CLIP_RE)[1], file = path.join(CLIP_DIR, name);
+  if (req.method === "PUT") {
+    if (!process.env.CLIP_UPLOAD_TOKEN) { res.writeHead(503, SECURITY); return res.end(); }
+    if (!clipAuth(req)) { res.writeHead(401, SECURITY); return res.end(); }
+    if (+req.headers["content-length"] > CLIP_MAX) { res.writeHead(413, SECURITY); return res.end(); }
+    fs.mkdirSync(CLIP_DIR, { recursive: true });
+    const tmp = `${file}.${process.pid}.part`, out = fs.createWriteStream(tmp); let size = 0;
+    try {
+      for await (const c of req) { size += c.length; if (size > CLIP_MAX) throw new Error("too big"); if (!out.write(c)) await new Promise((r) => out.once("drain", r)); }
+      await new Promise((r, j) => out.end((e) => (e ? j(e) : r())));
+      fs.renameSync(tmp, file); pruneClips();
+    } catch (e) { out.destroy(); fs.rmSync(tmp, { force: true }); res.writeHead(size > CLIP_MAX ? 413 : 400, SECURITY); return res.end(); }
+    res.writeHead(201, { "content-type": "application/json", ...SECURITY }); return res.end(JSON.stringify({ url: `${host}/clips/${name}`, size }));
+  }
+  if (!["GET", "HEAD"].includes(req.method)) { res.writeHead(405, SECURITY); return res.end(); }
+  let st; try { st = fs.statSync(file); } catch { res.writeHead(404, SECURITY); return res.end(); }
+  const head = { "content-type": "video/mp4", "accept-ranges": "bytes", "cache-control": "public, max-age=86400", ...SECURITY };
+  const m = String(req.headers.range || "").match(/^bytes=(\d*)-(\d*)$/);
+  if (m && (m[1] || m[2])) {
+    let start = m[1] ? +m[1] : Math.max(0, st.size - +m[2]), end = m[1] && m[2] ? Math.min(+m[2], st.size - 1) : st.size - 1;
+    if (start > end || start >= st.size) { res.writeHead(416, { "content-range": `bytes */${st.size}`, ...SECURITY }); return res.end(); }
+    res.writeHead(206, { ...head, "content-range": `bytes ${start}-${end}/${st.size}`, "content-length": end - start + 1 });
+    return req.method === "HEAD" ? res.end() : fs.createReadStream(file, { start, end }).pipe(res);
+  }
+  res.writeHead(200, { ...head, "content-length": st.size });
+  return req.method === "HEAD" ? res.end() : fs.createReadStream(file).pipe(res);
+}
+
 http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
     // one canonical host: www.takekash.com -> takekash.com
     if (/^www\./i.test(req.headers.host || "")) { res.writeHead(301, { location: `https://${req.headers.host.replace(/^www\./i, "")}${url.pathname}${url.search}`, ...SECURITY }); return res.end(); }
+    if (url.pathname === "/clips" || url.pathname.startsWith("/clips/")) { if (url.pathname === "/clips" || url.pathname === "/clips/" || CLIP_RE.test(url.pathname)) return await handleClip(req, res, url); res.writeHead(404, SECURITY); return res.end(); }
     if (REDIRECTS[url.pathname]) { res.writeHead(301, { location: REDIRECTS[url.pathname], ...SECURITY }); return res.end(); }
     const fn = routes.get(url.pathname);
     if (fn) {
