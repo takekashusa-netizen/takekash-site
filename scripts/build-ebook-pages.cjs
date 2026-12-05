@@ -48,7 +48,7 @@ const book = (p, w = 210) => `<div class="b3d"><div class="book" style="--w:${w}
 <div class="pages"></div><div class="shadow"></div></div></div>`;
 
 const head = (title, desc, url, extra = "") => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">${extra}
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:type" content="website"><meta property="og:image" content="https://takekash.com/og/shop.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://takekash.com/og/shop.png">${extra}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 ${CSS}${BOOK_CSS}<style>.price{font:700 28px 'Space Grotesk',sans-serif}.strike{color:var(--mute);text-decoration:line-through;margin-left:8px}
 .prod{display:grid;grid-template-columns:1fr 1.1fr;gap:22px;align-items:center}@media(max-width:720px){.prod{grid-template-columns:1fr}}
@@ -67,17 +67,19 @@ document.addEventListener('click',function(e){var b=e.target.closest('button[dat
 fetch('/api/ebook-checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sku:b.dataset.sku})}).then(function(r){return r.json();}).then(function(d){if(d.url)location.href=d.url;else throw new Error(d.error);})
 .catch(function(err){var m=document.getElementById('msg');if(m)m.textContent=(err&&err.message)||'Checkout is unavailable right now.';b.disabled=false;b.textContent=t;});});
 </script>`;
-const foot = `<footer>© <span id="yr"></span> TakeKash · <a href="/ebooks">All ebooks</a> · <a href="/">Clips</a> · <a href="/seo">SEO Studio</a></footer></div>${SCRIPT}</body></html>\n`;
+const foot = `<footer>© <span id="yr"></span> TakeKash · <a href="/ebooks">All ebooks</a> · <a href="/">Clips</a> · <a href="/seo">SEO Studio</a></footer></div>${SCRIPT}<script src="/eco.js" defer></script></body></html>\n`;
 const GENERAL_FAQ = [["What format is it?", "A designed PDF ebook: illustrated cover, contents page and 10 prompts with fill-in fields. Opens on phone, tablet or computer."],
   ["Do I need ChatGPT Plus or Claude Pro?", "No. The prompts work with any AI chat tool, free or paid."], ["How do I get it?", "Right after checkout you land on your download page, and a copy of the links is emailed to you."], ["License", E.LICENSE]];
 
+// lowercase the first word for mid-sentence use, but keep brand names and acronyms (Amazon, RIAs, P&C, HR)
+const lcFirst = (s) => (/^(Amazon|[A-Z]{2,}|[A-Z]&)/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
 function packPage(p) {
   const c = COPY[p.sku], url = `${SITE}/ebooks/${p.sku}/`;
   const ld = { "@context": "https://schema.org", "@graph": [
     { "@type": "Product", name: p.title, description: c.desc, brand: { "@type": "Brand", name: "TakeKash" }, category: "Ebook", offers: { "@type": "Offer", price: (p.price / 100).toFixed(2), priceCurrency: "USD", availability: "https://schema.org/InStock", url } },
     { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Ebooks", item: `${SITE}/ebooks` }, { "@type": "ListItem", position: 2, name: p.short, item: url }] } ] };
   const others = E.PACKS.filter((x) => x.sku !== p.sku).slice(0, 3);
-  return head(`${p.title} (PDF Ebook) | TakeKash`, `${p.tagline} 10 done-for-you AI prompts for ${c.who.toLowerCase()} Instant PDF download, $${p.price / 100}.`, url, `<script type="application/ld+json">${JSON.stringify(ld)}</script>`) + `
+  return head(`${p.title} (PDF Ebook) | TakeKash`, (`${p.tagline} 10 AI prompts for ${lcFirst(c.who)} PDF, $${p.price / 100}.`.length <= 160 ? `${p.tagline} 10 AI prompts for ${lcFirst(c.who)} PDF, $${p.price / 100}.` : `${p.tagline} 10 done-for-you AI prompts, instant PDF, $${p.price / 100}.`), url, `<script type="application/ld+json">${JSON.stringify(ld)}</script>`) + `
 <nav class="crumbs"><a href="/ebooks">Ebooks</a> › ${esc(p.short)}</nav>
 <section class="prod">${book(p, 230)}<div>
 <h1 style="font-size:clamp(26px,5vw,38px);margin:0 0 8px">${esc(p.title)}</h1><p class="lede" style="margin-bottom:10px">${esc(p.tagline)}</p>

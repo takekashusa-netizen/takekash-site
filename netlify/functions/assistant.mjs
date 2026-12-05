@@ -30,6 +30,6 @@ export default async (req, context) => {
     try { return json(200, { reply: await A.ask(q, Array.isArray(body.history) ? body.history : [], hits), links, human, ai: true }); }
     catch (e) { console.error("[assistant] model failed", e?.message || e); }
   }
-  return json(200, { reply: A.fallback(hits), links, human, ai: false });
+  return json(200, { reply: A.fallback(hits, q, human), links: human ? [{ url: "/portal", title: "Customer portal" }] : links, human, ai: false });
 };
 export const config = { path: "/api/assistant" };
