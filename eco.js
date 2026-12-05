@@ -58,6 +58,25 @@
       els.forEach(function (el) { var s = el.getAttribute("data-ad-slot"); var m = live.filter(function (a) { return a.slot === s; }); renderSlot(el, s, m.length ? m[Math.floor(Math.random() * m.length)] : null); });
     });
   }
+  /* ---- Free Streamer Growth Kit opt-in (tools, guides, deals, watch, clips pages) ---- */
+  function kitBox() {
+    if (!/^\/(tools|guides|deals|watch|stream-clips)/.test(path) || /growth-kit/.test(path)) return;
+    try { if (localStorage.getItem("tk_kit")) return; } catch (e) {}
+    var b = document.createElement("div"); b.className = "tkkit";
+    b.innerHTML = '<b>Free Streamer Growth Kit</b><span>The hooks, post times and hashtag mix behind clips that get found.</span><form><input type="email" name="email" required placeholder="you@email.com" aria-label="Email"><button>Send it</button></form><small></small>';
+    var st = document.createElement("style");
+    st.textContent = ".tkkit{max-width:1100px;margin:28px auto;padding:16px 18px;border:1px solid rgba(232,69,47,.5);border-radius:14px;background:#171C20;color:#F4F5F2;font:15px/1.5 Poppins,system-ui,sans-serif;display:grid;gap:6px}.tkkit span{color:#9AA3A9;font-size:14px}.tkkit form{display:flex;gap:8px;flex-wrap:wrap}.tkkit input{flex:1;min-width:200px;padding:10px 12px;border-radius:10px;border:1px solid #2A3137;background:#0E1114;color:#F4F5F2;font:16px Poppins,sans-serif}.tkkit button{background:#E8452F;color:#fff;border:0;border-radius:10px;padding:10px 16px;font:700 15px Poppins,sans-serif;cursor:pointer}.tkkit small{color:#2fe07c}";
+    document.head.appendChild(st);
+    var host = document.querySelector(".tkd") || document.querySelector("footer") || document.body.lastElementChild;
+    host.parentNode.insertBefore(b, host);
+    view("kit_box_view");
+    b.querySelector("form").addEventListener("submit", function (e) {
+      e.preventDefault(); var em = b.querySelector("input").value.trim(), msg = b.querySelector("small");
+      fetch("/api/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: em, list: "creator-kit", source: "kitbox:" + path.slice(0, 40) }) })
+        .then(function (r) { return r.json(); }).then(function (j) { msg.textContent = j.message || "Check your inbox to confirm."; try { localStorage.setItem("tk_kit", "1"); } catch (x) {} track("kit_box_click"); })
+        .catch(function () { msg.textContent = "Try again in a minute."; });
+    });
+  }
   function go() {
     var s = document.createElement("style"); s.textContent = css + adCss; document.head.appendChild(s);
     var bar = document.createElement("nav"); bar.className = "tkx"; bar.setAttribute("aria-label", "TakeKash");
@@ -76,6 +95,7 @@
     if (["shop", "deals", "watch", "guides"].indexOf(here) >= 0 && (path === "/" + here || here === "guides")) track("page_" + here);
     if (path === "/brands") track("page_brands");
     slots();
+    kitBox();
   }
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", go) : go();
 })();

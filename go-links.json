@@ -1,0 +1,5 @@
+{
+  "_doc": "Clean affiliate links: takekash.com/go/<slug> -> partner. ClickBank entries use {vendor}; the hoplink is built with clickbankNick. Amazon stays a direct amazon.com link on pages (Amazon's rules), but /go/amz-<query> works too and adds the tag.",
+  "clickbankNick": "",
+  "links": {}
+}
