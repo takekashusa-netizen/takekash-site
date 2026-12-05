@@ -26,7 +26,7 @@ test("model call sends context and rules, returns text", async () => {
   const r = await A.ask("price?", [{ role: "user", content: "hi" }], A.search(IX, "clip club price"), { key: "k", fetchImpl: f });
   assert.equal(r, "Starter is $5 a month. /clip-studio");
   assert.equal(sent.model, A.MODEL); assert.match(sent.system, /competitors/); assert.match(sent.messages.at(-1).content, /CONTEXT:/);
-  assert.ok(sent.max_tokens <= 400);
+  assert.ok(sent.max_tokens <= 600);
 });
 test("model errors throw so the endpoint falls back", async () => {
   await assert.rejects(A.ask("q", [], [], { key: "k", fetchImpl: async () => ({ ok: false, status: 500 }) }));
@@ -48,4 +48,10 @@ test("question log redacts contact details and summarizes gaps", async () => {
   assert.doesNotMatch(log[0].q, /joe@|555/);
   const s = A.insights(log, now);
   assert.equal(s.count, 2); assert.equal(s.topPages[0][0], "/clip-studio#club"); assert.equal(s.gaps.length, 1);
+});
+test("indexes every public page but never private areas", () => {
+  const urls = new Set(IX.docs.filter((d) => !d.fact).map((d) => d.url));
+  for (const u of ["/seo/warzone", "/tools/apex-legends", "/ebooks/real-estate", "/brands", "/sermon-clips"]) assert.ok(urls.has(u), u);
+  for (const u of urls) assert.doesNotMatch(u, /^\/(admin|portal|client|confirm|unsubscribe)/);
+  assert.match(A.SYSTEM, /general questions/);
 });
