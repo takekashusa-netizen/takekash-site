@@ -62,3 +62,11 @@ test("every post in content/blog is built and listed (no unpublished JSON)", () 
     assert.ok(sm.includes(`/blog/${p.slug}<`), `${p.slug} missing from sitemap`);
   }
 });
+test("posts with a share image use it in og tags", () => {
+  for (const { slug } of blog.load()) {
+    if (!fs.existsSync(`og/blog/${slug}.png`)) continue;
+    const h = fs.readFileSync(`blog/${slug}/index.html`, "utf8");
+    assert.match(h, new RegExp(`og:image" content="https://takekash.com/og/blog/${slug}.png`));
+    assert.match(h, new RegExp(`og:url" content="https://takekash.com/blog/${slug}"`));
+  }
+});
