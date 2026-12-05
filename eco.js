@@ -6,10 +6,10 @@
     { k: "shop", href: "/shop", label: "Shop", t: "Shop TakeKash", d: "Clips, overlays, SEO tools, prompt packs and AI agents. Clips from $5 a month." },
     { k: "deals", href: "/deals", label: "Gear deals", t: "Steals & Deals", d: "The headsets, mics, chairs and webcams worth buying, at the best price today." },
     { k: "watch", href: "/watch", label: "Watch", t: "Watch GtaxZombies", d: "Live Warzone, Apex, 2K and MW4, plus the clips that made it to TikTok and YouTube." },
-    { k: "guides", href: "/guides", label: "Guides", t: "Creator guides", d: "Set up your stream on a budget, pick the right headset, and turn streams into clips." }
+    { k: "guides", href: "/guides", label: "Guides", t: "Creator guides & blog", d: "Gear guides, growth playbooks and title ideas to grow your stream from zero." }
   ];
   var path = location.pathname.replace(/\/+$/, "") || "/";
-  var here = path === "/deals" ? "deals" : path === "/watch" || path === "/brands" ? "watch" : path.indexOf("/guides") === 0 ? "guides" : "shop";
+  var here = path === "/deals" ? "deals" : path === "/watch" || path === "/brands" ? "watch" : (path.indexOf("/guides") === 0 || path.indexOf("/blog") === 0) ? "guides" : "shop";
   var pill = here;
   var css = ".tkx{font:600 13px/1 Poppins,Inter,system-ui,sans-serif;background:#0E1114;border-bottom:1px solid #2A3137;display:flex;justify-content:center;gap:4px;padding:6px 8px;position:relative;z-index:5;flex-wrap:wrap}" +
     ".tkx a{color:#C9D0D4;text-decoration:none;padding:8px 12px;border-radius:999px}.tkx a:hover{color:#fff;background:#1d2328}.tkx a.on{background:#E8452F;color:#fff}" +
