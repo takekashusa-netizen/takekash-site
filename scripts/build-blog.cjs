@@ -67,10 +67,12 @@ function build({ root = ROOT, write = true } = {}) {
     const ld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.description, datePublished: p.date, dateModified: p.updated || p.date,
       author: { '@type': 'Person', name: 'GtaxZombies', url: `${SITE}/watch` }, publisher: { '@type': 'Organization', name: 'TakeKash', logo: { '@type': 'ImageObject', url: `${SITE}/icon-512.png` } },
       image: ogFor(p), mainEntityOfPage: SITE + urlPath, keywords: (p.tags || []).join(', ') };
+    const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Blog', item: `${SITE}/blog` }, { '@type': 'ListItem', position: 2, name: p.title, item: SITE + urlPath }] };
     const rel = related(p, posts);
     const body = `<div class="k">TAKEKASH BLOG</div><h1>${esc(p.title)}</h1><p class="meta">By GtaxZombies · ${human(p.updated || p.date)}</p>\n${fill(p.body)}` +
       (rel.length ? `\n<h2>Keep reading</h2>\n<div class="g">\n${rel.map(card).join('\n')}\n</div>\n` : '');
-    put(`blog/${p.slug}/index.html`, page(tpl, { title: p.title, desc: p.description, urlPath, ld, body, suffix: ' | TakeKash Blog' }).split(`${SITE}/og/guides.png`).join(ogFor(p)).replace('<meta property="og:type" content="article">', '<meta property="og:type" content="article"><meta property="og:url" content="' + SITE + urlPath + '">'));
+    put(`blog/${p.slug}/index.html`, page(tpl, { title: p.title, desc: p.description, urlPath, ld: { '@context': 'https://schema.org', '@graph': [{ ...ld, '@context': undefined }, { ...crumbs, '@context': undefined }] }, body, suffix: ' | TakeKash Blog' }).split(`${SITE}/og/guides.png`).join(ogFor(p)).replace('<meta property="og:type" content="article">', '<meta property="og:type" content="article"><meta property="og:url" content="' + SITE + urlPath + '">'));
   }
   const idxTitle = 'TakeKash Blog: grow your stream'; const idxDesc = 'Growth playbooks, stream title ideas and community tips for small streamers and creators, from GtaxZombies.';
   put('blog/index.html', page(tpl, { title: idxTitle, desc: idxDesc, urlPath: '/blog', suffix: '',
@@ -80,6 +82,15 @@ function build({ root = ROOT, write = true } = {}) {
   put('blog/feed.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>TakeKash Blog</title><link>${SITE}/blog</link><description>${xesc(idxDesc)}</description>` +
     posts.slice(0, 30).map((p) => `<item><title>${xesc(p.title)}</title><link>${SITE}/blog/${p.slug}</link><guid>${SITE}/blog/${p.slug}</guid><description>${xesc(p.description)}</description><pubDate>${rfc822(p.date)}</pubDate></item>`).join('') +
     '</channel></rss>\n');
+  // "Latest from the blog" on /guides, between <!--blog-latest--> markers
+  const gi = path.join(root, 'guides/index.html');
+  if (fs.existsSync(gi)) {
+    const g = fs.readFileSync(gi, 'utf8'); const m = g.match(/<!--blog-latest-->[\s\S]*?<!--\/blog-latest-->/);
+    if (m) {
+      const block = `<!--blog-latest--><h2 style="margin-top:34px">Latest from the blog</h2>\n<div class="g">\n${posts.slice(0, 3).map(card).join('\n')}\n</div>\n<p><a href="/blog">All blog posts →</a></p><!--/blog-latest-->`;
+      if (m[0] !== block) { fs.writeFileSync(gi, g.replace(m[0], () => block)); files.push('guides/index.html'); }
+    }
+  }
   // sitemap: add missing blog URLs, refresh their lastmod; leave everything else untouched
   const smFile = path.join(root, 'sitemap.xml'); let sm = fs.readFileSync(smFile, 'utf8');
   const latest = posts.reduce((m, p) => ((p.updated || p.date) > m ? p.updated || p.date : m), '0000');
