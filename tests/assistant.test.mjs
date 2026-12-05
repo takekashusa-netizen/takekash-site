@@ -31,3 +31,11 @@ test("model call sends context and rules, returns text", async () => {
 test("model errors throw so the endpoint falls back", async () => {
   await assert.rejects(A.ask("q", [], [], { key: "k", fetchImpl: async () => ({ ok: false, status: 500 }) }));
 });
+test("no-model answers read cleanly", () => {
+  for (const q of ["what mic should I buy", "best monitor for ps5", "what settings for obs"]) {
+    const a = A.fallback(A.search(IX, q), q, false);
+    assert.doesNotMatch(a, /Send me the kit|Email me|Read free →|By GtaxZombies/, q);
+    assert.match(a, /^[A-Z]/, q);
+  }
+  assert.match(A.fallback(A.search(IX, "refund"), "refund", true), /\/portal/);
+});
