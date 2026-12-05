@@ -54,9 +54,15 @@ async function backupNow() {
     const { run } = await import(APP + "/scripts/mac-host/backup.mjs");
     const r = await run({ env: benv, dataDir: DATA, extra: [ENVF] });
     console.log(`backup ok: slot ${r.slot}, ${(r.bytes / 1048576).toFixed(2)} MB`);
+    fs.writeFileSync(path.join(ROOT, ".last-backup"), String(Date.now()));
   } catch (e) { console.error("backup FAILED:", String(e && e.message || e)); }
 }
-if (benv.BACKUP_PASSPHRASE) { setTimeout(backupNow, 10 * 60e3); setInterval(backupNow, 24 * 3600e3); }
+// On the free plan the host sleeps when idle (timers pause), so also back up on every wake if the last one is >20 h old.
+const lastBackup = () => { try { return Number(fs.readFileSync(path.join(ROOT, ".last-backup"), "utf8")) || 0; } catch { return 0; } };
+if (benv.BACKUP_PASSPHRASE) {
+  setTimeout(() => { if (Date.now() - lastBackup() > 20 * 3600e3) backupNow(); }, 90e3);
+  setInterval(() => { if (Date.now() - lastBackup() > 20 * 3600e3) backupNow(); }, 15 * 60e3);
+}
 else console.log("backup: off (add BACKUP_PASSPHRASE to the site settings to turn on nightly backups)");
 const p = spawn(process.execPath, ["server/server.mjs"], { cwd: APP, env, stdio: "inherit" });
 p.on("exit", (c) => process.exit(c ?? 1));
