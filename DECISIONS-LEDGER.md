@@ -4,6 +4,11 @@ Final decisions only, newest first. One line each: date, decision, why.
 
 ## 2026-12-05
 
+- **No paid scheduler for now.** Metricool stays on Free (1 brand, 20 posts a month) until the 30-day test shows a return; Starter 5 ($25 a month) was declined. Supermetrics is not used (trial ended); TikTok numbers come from Metricool for free.
+- **Clip host built (PR #76).** takekash.com/clips takes clips pushed from the Mac with a private token and serves them by public URL for schedulers. Old clips are deleted after 21 days and the folder stays under 420 MB of the 500 MB volume.
+- **Twitch: Always Publish VODs turned on** (Store past broadcasts was already on), so streams stay on the channel for 7 days for clipping.
+- **TikTok baseline (Metricool, Sep 6 to Dec 5):** 148 posts, 125,657 views, median 280. Interview clips median 282 with 15 posts over 1,000; Apex median 376; promo posts median 108.
+- **Niche TikTok handles reserved for creation:** @takekashwarzone, @takekashapex, @takekash2k, @takekashmw4.
 - **Growth plan section 4 built.** 30-day playbook delivered as a PDF: posting matrix (about 6 posts a day in week 1, about 13 with niche accounts), 60-second rewards-lane spec, Instagram send-clip checklist, Twitch 9:16 library rule. Keep a format only if it reaches 2x its Week 1 baseline over 10 posts.
 - **5 new tool pages (PR #74).** ARC Raiders, Delta Force, College Football 27, Battlefield 6, Predecessor. 'Built by a {game} streamer' changed to 'Built for {game} streamers' on all 25 pages (the old line was untrue for most games). All tool descriptions now 148 characters or less.
 - **Backlink outreach sent.** Pitches emailed to GamingDebugged (ian@gamingdebugged.com) and Two Average Gamers (2avggamers@gmail.com); contact forms submitted on streamscheme.com and streamer.guide. Why: Seobility external-factors score depends on real links to takekash.com. Rule: only sites that publish a contact and take unpaid pitches; no paid links, no competitors.
