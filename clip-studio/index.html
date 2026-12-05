@@ -114,5 +114,8 @@ var ref=null;try{var k=JSON.parse(localStorage.getItem('tk_ref')||'null');ref=k&
 document.getElementById('f').addEventListener('submit',function(ev){ev.preventDefault();var m=document.getElementById('m');m.className='msg';m.textContent='Sending…';
 var b={url:document.getElementById('u').value.trim(),email:document.getElementById('e').value.trim()};if(s)b.src=s;if(ref)b.ref=ref;
 fetch('/api/clip-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(d){if(d.error){m.className='msg bad';m.textContent=d.error;}else{m.textContent=d.message||'Check your email to confirm.';}}).catch(function(){m.className='msg bad';m.textContent="Couldn't send right now.";});});})();
-</script><script src="/chat-widget.js" defer></script><script src="/eco.js" defer></script>
+</script><script src="/chat-widget.js" defer></script><section id="reviews" hidden style="max-width:1100px;margin:30px auto;padding:0 max(5vw,16px)"><h2>What streamers say</h2><div id="rv" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px"></div></section>
+<script>fetch("/api/reviews").then(function(r){return r.json()}).then(function(d){var a=(d.reviews||[]);if(!a.length)return;var e=function(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+document.getElementById("rv").innerHTML=a.map(function(r){return'<div style="background:#171C20;border:1px solid #2A3137;border-radius:14px;padding:16px"><div style="color:#E6B53C;font-size:18px">'+"★".repeat(r.stars)+'</div><p style="margin:8px 0">"'+e(r.quote)+'"</p><small style="color:#9AA3A9">'+e(r.name)+'</small></div>'}).join("");document.getElementById("reviews").hidden=false}).catch(function(){});</script>
+<script src="/eco.js" defer></script>
 </body></html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rate your clips | TakeKash</title><meta name="robots" content="noindex,nofollow"><link rel="icon" href="/favicon.ico">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/ads/ads.css">
+<style>.stars{display:flex;gap:6px;margin:8px 0 14px}.stars button{font-size:38px;background:none;border:0;color:#3a4249;cursor:pointer;padding:0 2px;min-width:44px;min-height:44px}.stars button.on{color:#E6B53C}
+form{background:#171C20;border:1px solid #2A3137;border-radius:16px;padding:18px 20px;display:grid;gap:12px;margin-top:16px}
+label{font-weight:600;font-size:14px;display:grid;gap:6px}textarea,input[type=text]{font:16px Poppins,sans-serif;padding:11px 12px;border-radius:10px;border:1px solid #2A3137;background:#0E1114;color:#F4F5F2;width:100%}
+.btn{background:#E8452F;color:#fff;border:0;border-radius:10px;padding:12px 18px;font:700 15px Poppins,sans-serif;cursor:pointer;justify-self:start}#m{font-size:14px;margin:0}</style></head>
+<body><div class="w"><div class="k">TAKEKASH</div><h1>How did your clips turn out?</h1><p class="mut">20 seconds. Honest answers help most.</p>
+<form id="f"><div><b>Your rating</b><div class="stars" id="s"></div></div>
+<label>One line about your clips (optional)<textarea id="q" maxlength="280" rows="3" placeholder="The clutch clip hit 40K views on TikTok..."></textarea></label>
+<label>Name to show (optional)<input type="text" id="n" maxlength="40" placeholder="Your channel name"></label>
+<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input type="checkbox" id="sh" style="width:20px;height:20px;accent-color:#E8452F;flex:none;margin-top:2px">TakeKash can show my rating and line on its website</label>
+<button class="btn" type="submit">Send</button><p id="m" role="status"></p></form></div>
+<script>(function(){var t=new URLSearchParams(location.search).get("t")||"",v=0,s=document.getElementById("s");
+for(var i=1;i<=5;i++){var b=document.createElement("button");b.type="button";b.textContent="★";b.setAttribute("aria-label",i+" star"+(i>1?"s":""));b.dataset.v=i;b.onclick=function(){v=+this.dataset.v;[].forEach.call(s.children,function(c){c.className=+c.dataset.v<=v?"on":""})};s.appendChild(b)}
+document.getElementById("f").onsubmit=function(e){e.preventDefault();var m=document.getElementById("m");if(!v){m.style.color="#E8452F";m.textContent="Tap a star rating first.";return}
+fetch("/api/reviews",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:t,stars:v,quote:document.getElementById("q").value,name:document.getElementById("n").value,share:document.getElementById("sh").checked})})
+.then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"Couldn't send.");return j})}).then(function(j){document.getElementById("f").innerHTML='<p style="margin:0"><b>Thank you!</b> '+(j.followUp?"I'll reach out to make it right. You can also reply to the email anytime.":"Get more any time on <a href=\"/clip-studio#club\" style=\"color:#ff8a78\">Clip Club</a>.")+"</p>"}).catch(function(err){m.style.color="#E8452F";m.textContent=err.message})}})();</script>
+</body></html>
