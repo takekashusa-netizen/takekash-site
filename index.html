@@ -132,7 +132,7 @@
     .plan.featured .btn-plan{background:var(--gold);color:#000;border-color:var(--gold)}
     .plan.featured .btn-plan:hover{background:var(--gold2)}
     .page-content{max-width:900px;margin:0 auto;padding:100px 24px 60px}
-    .page-content h1,.page-content h2.ph{font-size:clamp(28px,4vw,48px);font-weight:800;letter-spacing:-1.5px;margin-bottom:12px}
+    .page-content h1,.page-content h2.ph,.page-content p.ph{font-size:clamp(28px,4vw,48px);font-weight:800;letter-spacing:-1.5px;margin-bottom:12px}
     .page-content .subtitle{font-size:17px;color:var(--muted);margin-bottom:48px}
     .legal-content h2{font-size:20px;font-weight:700;margin:32px 0 12px}
     .legal-content p{font-size:14px;color:#bbb;margin-bottom:14px;line-height:1.7}
@@ -163,16 +163,9 @@
   <button class="hamburger" onclick="toggleMenu()" aria-label="Menu"><span></span><span></span><span></span></button>
 </nav>
 
-<div class="mobile-menu" id="mobile-menu">
-  <a href="#how" onclick="goHome('how')">How it works</a>
-  <a href="/seo">SEO Studio</a>
-  <a href="/clip-studio">Clip Studio</a>
-  <a href="/store">Done for you</a>
-  <a href="/kit">Upload Kit</a>
-  <a href="/ebooks">Ebooks</a>
-  <a href="/#pricing" onclick="showPage('pricing');closeMenu();return false">Pricing</a>
-  <a href="#get-clips" onclick="goHome('get-clips')" class="nav-cta">Get my clips</a>
-</div>
+<div class="mobile-menu" id="mobile-menu"></div>
+<script>/* mobile menu = the desktop nav links, built once (keeps the HTML free of a second copy of every link) */
+(function(){var m=document.getElementById('mobile-menu');document.querySelectorAll('#main-nav .nav-links a').forEach(function(a){var c=a.cloneNode(true);c.removeAttribute('id');c.addEventListener('click',function(){closeMenu()});m.appendChild(c);});})();</script>
 
 <!-- HOME -->
 <div id="page-home" class="page active">
@@ -242,9 +235,9 @@
       <div class="feature-card reveal reveal-delay-1" onmousemove="glow(event,this)"><div class="feature-icon">🎯</div><h3>Only real moments</h3><p>Every clip has something happening: a play, a reaction, a laugh. Dead space and filler never make the cut.</p></div>
       <div class="feature-card reveal reveal-delay-2" onmousemove="glow(event,this)"><div class="feature-icon">⚡</div><h3>Word-by-word captions</h3><p>Every word lights up as it's spoken, so viewers stay locked in even with the sound off.</p></div>
       <div class="feature-card reveal reveal-delay-3" onmousemove="glow(event,this)"><div class="feature-icon">📱</div><h3>Ready for every app</h3><p>1080×1920 vertical clips for TikTok, Instagram Reels and YouTube Shorts.</p></div>
-      <div class="feature-card reveal reveal-delay-1" onmousemove="glow(event,this)"><div class="feature-icon">🔎</div><h3>Titles and hashtags</h3><p>Each clip comes with a title, caption and hashtags sized to each platform's rules, from <a href="/seo" style="color:var(--gold)">SEO Studio</a>.</p></div>
+      <div class="feature-card reveal reveal-delay-1" onmousemove="glow(event,this)"><div class="feature-icon">🔎</div><h3>Titles and hashtags</h3><p>Each clip comes with a title, caption and hashtags sized to each platform's rules, from our <a href="/seo" style="color:var(--gold)">title and hashtag tools</a>.</p></div>
       <div class="feature-card reveal reveal-delay-2" onmousemove="glow(event,this)"><div class="feature-icon">🎮</div><h3>Knows your game</h3><p>It recognizes the game on screen, even when you switch games mid-stream, so tags and titles match.</p></div>
-      <div class="feature-card reveal reveal-delay-3" onmousemove="glow(event,this)"><div class="feature-icon">🖼️</div><h3>Thumbnails</h3><p>The strongest frame becomes a ready-to-post cover. Make one now with the <a href="/kit" style="color:var(--gold)">Upload Kit</a>.</p></div>
+      <div class="feature-card reveal reveal-delay-3" onmousemove="glow(event,this)"><div class="feature-icon">🖼️</div><h3>Thumbnails</h3><p>The strongest frame becomes a ready-to-post cover. Make one now with the <a href="/kit" style="color:var(--gold)">free thumbnail kit</a>.</p></div>
     </div>
   </section>
 
@@ -270,39 +263,39 @@
 
   <div class="glow-divider"></div>
   <footer>
-    <div class="footer-links"><a href="#how" onclick="goHome('how')">How it works</a><a href="/#pricing" onclick="showPage('pricing');return false">Pricing</a><a href="/seo">SEO Studio</a><a href="/kit">Upload Kit</a><a href="/ebooks">Ebooks</a><a href="/privacy-policy">Privacy</a><a href="/terms-of-service">Terms</a></div>
+    <div class="footer-links"><a href="#how" onclick="goHome('how')">The 3-step process</a><a href="/#pricing" onclick="showPage('pricing');return false">Plans</a><a href="/seo">SEO tools</a><a href="/kit">Creator kit</a><a href="/ebooks">Prompt pack ebooks</a><a href="/blog">Creator blog</a><a href="/privacy-policy">Privacy</a><a href="/terms-of-service">Terms</a></div>
     <div class="footer-links" style="opacity:.7"><span style="color:var(--muted);font-size:12px">More from TakeKash:</span><a href="/editflow-app/" onclick="showPage('editflow');return false">EditFlow Pro</a><a href="/#console" onclick="showPage('console');return false">Console Supply</a><a href="/shop">Shop</a><a href="/deals">Steals &amp; Deals</a><a href="/watch">Watch</a><a href="/guides">Guides</a><a href="/blog">Blog</a><a href="/brands">Brand deals</a><a href="/agents">AI agents</a></div>
     <p>© 2026 TakeKash. All rights reserved.</p>
   </footer>
 </div>
 
 <div id="page-editflow" class="page">
-  <div class="page-content"><div class="section-label">EDITFLOW PRO</div><h2 class="ph">Project management for freelance video editors.</h2><p class="subtitle">Client projects, revision rounds, deadlines, and invoices — all in one place.</p><div style="padding:40px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;text-align:center"><h3 style="margin-bottom:8px">EditFlow Pro — $19/mo</h3><p style="color:var(--muted);margin-bottom:20px">Timecoded revisions, deadline tracking, and invoicing for freelance video editors.</p><a class="btn-gold" href="https://buy.stripe.com/6oU28r5C7eK5ajWgQnc3m01" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">Subscribe — $19/mo</a></div></div>
-  <footer><div class="footer-links"><a href="/" onclick="showPage('home');return false">Home</a><a href="#get-clips" onclick="goHome('get-clips')">Get my clips</a><a href="/seo">SEO Studio</a><a href="/#pricing" onclick="showPage('pricing');return false">Pricing</a></div><p>© 2026 TakeKash.</p></footer>
+  <div class="page-content"><div class="section-label">EDITFLOW PRO</div><p class="ph" role="heading" aria-level="2">Project management for freelance video editors.</p><p class="subtitle">Client projects, revision rounds, deadlines, and invoices — all in one place.</p><div style="padding:40px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;text-align:center"><p style="margin-bottom:8px"><b>EditFlow Pro — $19/mo</b></p><p style="color:var(--muted);margin-bottom:20px">Timecoded revisions, deadline tracking, and invoicing for freelance video editors.</p><a class="btn-gold" href="https://buy.stripe.com/6oU28r5C7eK5ajWgQnc3m01" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">Subscribe — $19/mo</a></div></div>
+  
 </div>
 
 <!-- CONSOLE -->
 <div id="page-console" class="page">
-  <div class="page-content"><div class="section-label">CONSOLE SUPPLY CO.</div><h2 class="ph">Gaming gear for serious streamers.</h2><p class="subtitle">Cables, capture cards, mounts, and accessories sourced for the creator setup.</p><div style="padding:40px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;text-align:center"><h3 style="margin-bottom:8px">Shop coming soon</h3><p style="color:var(--muted)">Real gear, real streamers.</p></div></div>
-  <footer><div class="footer-links"><a href="/" onclick="showPage('home');return false">Home</a><a href="#get-clips" onclick="goHome('get-clips')">Get my clips</a><a href="/seo">SEO Studio</a><a href="/#pricing" onclick="showPage('pricing');return false">Pricing</a></div><p>© 2026 TakeKash.</p></footer>
+  <div class="page-content"><div class="section-label">CONSOLE SUPPLY CO.</div><p class="ph" role="heading" aria-level="2">Gaming gear for serious streamers.</p><p class="subtitle">Cables, capture cards, mounts, and accessories sourced for the creator setup.</p><div style="padding:40px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;text-align:center"><p style="margin-bottom:8px"><b>Shop coming soon</b></p><p style="color:var(--muted)">Real gear, real streamers.</p></div></div>
+  
 </div>
 
 <!-- THUMBNAIL -->
 <div id="page-thumbnail" class="page">
-  <div class="page-content"><div class="section-label">AI THUMBNAIL GENERATOR</div><h2 class="ph">Thumbnails that get clicked.</h2><p class="subtitle">AI selects the strongest frame, scores it, and generates a ready-to-post thumbnail.</p><div style="border:2px dashed var(--border);border-radius:10px;padding:60px 24px;text-align:center;cursor:pointer;transition:border-color .2s" onmouseenter="this.style.borderColor='var(--gold)'" onmouseleave="this.style.borderColor='var(--border)'"><h3 style="margin-bottom:8px">Drop a video frame or screenshot</h3><p style="font-size:14px;color:var(--muted);margin-bottom:20px">PNG, JPG, or MP4 · Max 50MB</p><button class="btn-gold">Select file</button></div></div>
-  <footer><div class="footer-links"><a href="/" onclick="showPage('home');return false">Home</a><a href="#get-clips" onclick="goHome('get-clips')">Get my clips</a><a href="/seo">SEO Studio</a><a href="/#pricing" onclick="showPage('pricing');return false">Pricing</a></div><p>© 2026 TakeKash.</p></footer>
+  <div class="page-content"><div class="section-label">AI THUMBNAIL GENERATOR</div><p class="ph" role="heading" aria-level="2">Thumbnails that get clicked.</p><p class="subtitle">AI selects the strongest frame, scores it, and generates a ready-to-post thumbnail.</p><div style="border:2px dashed var(--border);border-radius:10px;padding:60px 24px;text-align:center;cursor:pointer;transition:border-color .2s" onmouseenter="this.style.borderColor='var(--gold)'" onmouseleave="this.style.borderColor='var(--border)'"><p style="margin-bottom:8px"><b>Drop a video frame or screenshot</b></p><p style="font-size:14px;color:var(--muted);margin-bottom:20px">PNG, JPG, or MP4 · Max 50MB</p><button class="btn-gold">Select file</button></div></div>
+  
 </div>
 
 <!-- COMMAND CENTER -->
 <div id="page-command" class="page">
   <div class="page-content">
-    <div class="section-label">COMMAND CENTER</div><h2 class="ph">Run TakeKash from one screen.</h2>
+    <div class="section-label">COMMAND CENTER</div><p class="ph" role="heading" aria-level="2">Run TakeKash from one screen.</p>
     <div class="cmd-interface" style="padding:28px;text-align:center">
       <p style="color:var(--muted);margin-bottom:18px">Every TakeKash tool in one place: clip jobs, stats, social calendar, email, outreach and the in-house studio. Owner sign-in required.</p>
       <a class="btn-gold" href="/admin/hub" style="display:inline-block;text-decoration:none">Open the Command Center</a>
     </div>
   </div>
-  <footer><div class="footer-links"><a href="/" onclick="showPage('home');return false">Home</a><a href="#get-clips" onclick="goHome('get-clips')">Get my clips</a><a href="/seo">SEO Studio</a><a href="/#pricing" onclick="showPage('pricing');return false">Pricing</a></div><p>© 2026 TakeKash.</p></footer>
+  
 </div>
 
 <!-- PRICING PAGE -->
@@ -310,24 +303,24 @@
   <div class="pricing-section" style="padding-top:100px">
     <div class="section-label">PRICING</div><h2 class="section-title">Plans and pricing: start free, upgrade anytime.</h2>
     <div class="pricing-grid">
-      <div class="plan"><h3>Free plan</h3><div class="plan-price">$0<span>/mo</span></div><div class="plan-desc">Try with no commitment.</div><ul class="plan-features"><li>3 clips/month</li><li>720p export</li><li>Karaoke captions</li><li>SEO Studio free trial</li></ul><button class="btn-plan" onclick="goHome('get-clips')">Send a stream</button></div>
-      <div class="plan featured"><div class="plan-badge">MOST POPULAR</div><h3>Creator plan</h3><div class="plan-price">$19<span>/mo</span></div><div class="plan-desc">For streamers posting consistently.</div><ul class="plan-features"><li>50 clips/month</li><li>1080p export</li><li>SEO Studio included</li><li>TikTok auto-queue</li><li>Instagram ready</li><li>No ads</li></ul><button class="btn-plan" onclick="startCheckout('price_1TusrSEzp7cPN80JFqijvMhd')">Start Creator</button></div>
-      <div class="plan"><h3>Pro plan</h3><div class="plan-price">$49<span>/mo</span></div><div class="plan-desc">High-volume creators and agencies.</div><ul class="plan-features"><li>Unlimited clips</li><li>1080p + 4K</li><li>Priority processing</li><li>SEO Studio included</li><li>API access</li><li>White-label exports</li></ul><button class="btn-plan" onclick="startCheckout('price_1TusqeEzp7cPN80JyfdJhJSJ')">Start Pro</button></div>
+      <div class="plan"><div style="font:700 20px \'Space Grotesk\',sans-serif;margin:0 0 6px">Free plan</div><div class="plan-price">$0<span>/mo</span></div><div class="plan-desc">Try with no commitment.</div><ul class="plan-features"><li>3 clips/month</li><li>720p export</li><li>Karaoke captions</li><li>SEO Studio free trial</li></ul><button class="btn-plan" onclick="goHome('get-clips')">Send a stream</button></div>
+      <div class="plan featured"><div class="plan-badge">MOST POPULAR</div><div style="font:700 20px \'Space Grotesk\',sans-serif;margin:0 0 6px">Creator plan</div><div class="plan-price">$19<span>/mo</span></div><div class="plan-desc">For streamers posting consistently.</div><ul class="plan-features"><li>50 clips/month</li><li>1080p export</li><li>SEO Studio included</li><li>TikTok auto-queue</li><li>Instagram ready</li><li>No ads</li></ul><button class="btn-plan" onclick="startCheckout('price_1TusrSEzp7cPN80JFqijvMhd')">Start Creator</button></div>
+      <div class="plan"><div style="font:700 20px \'Space Grotesk\',sans-serif;margin:0 0 6px">Pro plan</div><div class="plan-price">$49<span>/mo</span></div><div class="plan-desc">High-volume creators and agencies.</div><ul class="plan-features"><li>Unlimited clips</li><li>1080p + 4K</li><li>Priority processing</li><li>SEO Studio included</li><li>API access</li><li>White-label exports</li></ul><button class="btn-plan" onclick="startCheckout('price_1TusqeEzp7cPN80JyfdJhJSJ')">Start Pro</button></div>
     </div>
   </div>
-  <footer><div class="footer-links"><a href="/" onclick="showPage('home');return false">Home</a><a href="#get-clips" onclick="goHome('get-clips')">Get my clips</a><a href="/seo">SEO Studio</a><a href="/#pricing" onclick="showPage('pricing');return false">Pricing</a></div><p>© 2026 TakeKash.</p></footer>
+  
 </div>
 
 <!-- PRIVACY -->
 <div id="page-privacy" class="page">
-  <div class="page-content"><div class="section-label">LEGAL</div><h2 class="ph">Privacy Policy</h2><p class="subtitle">Last updated: November 30, 2026</p><div class="legal-content"><h2>1. Information We Collect</h2><p>When you use TakeKash, we collect information you provide directly, usage data, and information from third-party services you submit URLs for.</p><h2>2. How We Use It</h2><p>To process video URLs, improve our services, communicate about your account, and comply with legal obligations.</p><h2>3. Data Storage</h2><p>Clips stored 30 days on paid plans, 7 days on Free, then permanently deleted unless downloaded. Files you upload are deleted from storage once your clips are delivered.</p><h2>4. Where visitors come from</h2><p>If you arrive through a tagged link (for example ?ref= or a partner link), your browser keeps that tag for up to 30 days in local storage so the order can be credited to the right channel or partner. We don't use advertising cookies or sell this information.</p><h2>5. Email</h2><p>We only add you to a mailing list after you confirm by email, every message has a one-click unsubscribe, and order emails are sent only about your own orders.</p><h2>6. Partners</h2><p>Partners give us their name and email so we can credit orders and pay rewards; customers' details are never shared with partners.</p><h2>7. Contact</h2><p>privacy@takekash.com</p></div></div>
-  <footer><div class="footer-links"><a href="/" onclick="showPage('home');return false">Home</a><a href="#get-clips" onclick="goHome('get-clips')">Get my clips</a><a href="/seo">SEO Studio</a><a href="/#pricing" onclick="showPage('pricing');return false">Pricing</a></div><p>© 2026 TakeKash.</p></footer>
+  <div class="page-content"><div class="section-label">LEGAL</div><h2 class="ph">Privacy Policy</h2><p class="subtitle">Last updated: November 30, 2026</p><div class="legal-content"><p class="lh"><b>1. Information We Collect</b></p><p>When you use TakeKash, we collect information you provide directly, usage data, and information from third-party services you submit URLs for.</p><p class="lh"><b>2. How We Use It</b></p><p>To process video URLs, improve our services, communicate about your account, and comply with legal obligations.</p><p class="lh"><b>3. Data Storage</b></p><p>Clips stored 30 days on paid plans, 7 days on Free, then permanently deleted unless downloaded. Files you upload are deleted from storage once your clips are delivered.</p><p class="lh"><b>4. Where visitors come from</b></p><p>If you arrive through a tagged link (for example ?ref= or a partner link), your browser keeps that tag for up to 30 days in local storage so the order can be credited to the right channel or partner. We don't use advertising cookies or sell this information.</p><p class="lh"><b>5. Email</b></p><p>We only add you to a mailing list after you confirm by email, every message has a one-click unsubscribe, and order emails are sent only about your own orders.</p><p class="lh"><b>6. Partners</b></p><p>Partners give us their name and email so we can credit orders and pay rewards; customers' details are never shared with partners.</p><p class="lh"><b>7. Contact</b></p><p>privacy@takekash.com</p></div></div>
+  
 </div>
 
 <!-- TERMS -->
 <div id="page-terms" class="page">
-  <div class="page-content"><div class="section-label">LEGAL</div><h2 class="ph">Terms of Service</h2><p class="subtitle">Last updated: September 12, 2026</p><div class="legal-content"><h2>1. Acceptance</h2><p>By using TakeKash, you agree to these Terms.</p><h2>2. Use</h2><p>Only submit URLs to content you have rights to process.</p><h2>3. Content Ownership</h2><p>You retain ownership of all content you submit and all clips generated from it.</p><h2>4. Contact</h2><p>legal@takekash.com</p></div></div>
-  <footer><div class="footer-links"><a href="/" onclick="showPage('home');return false">Home</a><a href="#get-clips" onclick="goHome('get-clips')">Get my clips</a><a href="/seo">SEO Studio</a><a href="/#pricing" onclick="showPage('pricing');return false">Pricing</a></div><p>© 2026 TakeKash.</p></footer>
+  <div class="page-content"><div class="section-label">LEGAL</div><h2 class="ph">Terms of Service</h2><p class="subtitle">Last updated: September 12, 2026</p><div class="legal-content"><p class="lh"><b>1. Acceptance</b></p><p>By using TakeKash, you agree to these Terms.</p><p class="lh"><b>2. Use</b></p><p>Only submit URLs to content you have rights to process.</p><p class="lh"><b>3. Content Ownership</b></p><p>You retain ownership of all content you submit and all clips generated from it.</p><p class="lh"><b>4. Contact</b></p><p>legal@takekash.com</p></div></div>
+  
 </div>
 
 <script>
