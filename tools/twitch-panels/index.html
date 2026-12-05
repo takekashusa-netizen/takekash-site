@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Twitch panel maker: make About, Schedule and Donate panels | TakeKash</title>
+<meta name="description" content="Free Twitch panel maker: type your text, pick colors, download sharp 320x100 panels (2x for phones). No sign-up, no watermark on the panel face.">
+<link rel="canonical" href="https://takekash.com/tools/twitch-panels"><link rel="icon" href="/favicon.ico">
+<meta property="og:type" content="website"><meta property="og:title" content="Free Twitch panel maker: make About, Schedule and Donate panels"><meta property="og:description" content="Free Twitch panel maker: type your text, pick colors, download sharp 320x100 panels (2x for phones). No sign-up, no watermark on the panel face."><meta property="og:image" content="https://takekash.com/og/guides.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://takekash.com/og/guides.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Free Twitch panel maker","applicationCategory":"DesignApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://takekash.com/tools/twitch-panels"}</script>
+<style>:root{--bg:#0E1114;--panel:#171C20;--line:#2A3137;--red:#E8452F;--ink:#F4F5F2;--mut:#9AA3A9;--gold:#E6B53C}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Poppins,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:820px;margin:0 auto;padding:clamp(22px,4vw,48px) max(5vw,16px)}a{color:#ff8a78}h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:6px 0 10px}.k{color:var(--red);font-size:12px;font-weight:700;letter-spacing:.14em}
+.lede{color:var(--mut)}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;margin-top:16px}
+.card{display:block;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;color:var(--ink)}.card:hover{border-color:var(--red)}.card b{display:block;font-size:18px}.card span{color:var(--mut);font-size:14px}
+.tool{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px;display:grid;gap:12px}
+label{font-weight:600;font-size:14px;display:grid;gap:6px}select,input{font:16px Poppins,sans-serif;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-height:44px}
+.btn{background:var(--red);color:#fff;border:0;border-radius:10px;padding:12px 18px;font:700 15px Poppins,sans-serif;cursor:pointer;justify-self:start}
+.out{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;white-space:pre-wrap;position:relative}.out button{position:absolute;top:8px;right:8px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer}
+.cta{display:block;text-decoration:none;border-radius:14px;padding:18px;margin:24px 0;color:var(--ink);background:linear-gradient(180deg,#3a1b18,var(--panel));border:2px solid var(--red)}.cta b{display:block;font-size:19px;color:var(--red)}.cta span{color:#cfd4d6;font-size:14px}</style>
+</head><body><div class="w"><div class="k">FREE TOOL · TAKEKASH</div>
+<h1>Free Twitch panel maker</h1>
+<p class="lede">Type the panel text, pick your colors, download. Panels come out at 640×200 (Twitch's 320×100 at 2× so they're sharp on phones). Make a full set in a minute.</p>
+<div class="tool">
+<label>Panel text (one per line, max 12)<textarea id="tx" rows="6" style="font:16px Poppins,sans-serif;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">ABOUT ME
+SCHEDULE
+RULES
+DONATE
+SOCIALS
+SETUP</textarea></label>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">
+<label>Background<input type="color" id="bg" value="#0e1114"></label><label>Accent<input type="color" id="ac" value="#e8452f"></label><label>Text<input type="color" id="fg" value="#f4f5f2"></label>
+<label>Style<select id="st"><option value="bar">Side bar</option><option value="under">Underline</option><option value="box">Outline box</option></select></label></div>
+<button class="btn" id="go" type="button">Make my panels</button>
+<div id="out" style="display:grid;gap:10px"></div>
+<p id="zip" class="lede" style="font-size:14px" hidden>Tip: on Twitch go to Settings → Channel → About → Add a panel, upload the image, and add your link.</p>
+</div>
+<a class="cta" href="/clip-studio?utm_source=panel-maker"><b>Want animated alerts and a full overlay in your style? $89 →</b><span>Custom overlay + alerts pack for OBS and StreamElements, designed from scratch around your channel.</span></a>
+<a class="cta" style="margin-top:0" href="/stream-clips?utm_source=panel-maker"><b>Turn your streams into TikToks: 3 clips free →</b><span>Send a stream link. We cut the best moments vertical with captions.</span></a>
+<p>More free tools: <a href="/tools">clip title and hashtag generators for 20 games</a></p>
+</div>
+<script>(function(){var $=function(i){return document.getElementById(i)};
+function draw(text,o){var c=document.createElement("canvas");c.width=640;c.height=200;var x=c.getContext("2d");x.fillStyle=o.bg;x.fillRect(0,0,640,200);
+x.fillStyle=o.ac;if(o.st==="bar")x.fillRect(0,0,22,200);if(o.st==="under")x.fillRect(40,158,200,10);if(o.st==="box"){x.strokeStyle=o.ac;x.lineWidth=8;x.strokeRect(12,12,616,176)}
+var s=96;x.font="800 "+s+"px Poppins, Arial, sans-serif";while(x.measureText(text).width>560&&s>30){s-=4;x.font="800 "+s+"px Poppins, Arial, sans-serif"}
+x.fillStyle=o.fg;x.textBaseline="middle";x.fillText(text,o.st==="bar"?50:40,o.st==="under"?92:102);
+x.globalAlpha=.35;x.font="600 13px Poppins, Arial, sans-serif";x.textAlign="right";x.fillText("takekash.com",630,190);return c}
+$("go").onclick=function(){var o={bg:$("bg").value,ac:$("ac").value,fg:$("fg").value,st:$("st").value},lines=$("tx").value.split("\n").map(function(s){return s.trim().slice(0,24)}).filter(Boolean).slice(0,12);
+$("out").innerHTML="";lines.forEach(function(t){var c=draw(t.toUpperCase(),o),a=document.createElement("a");a.href=c.toDataURL("image/png");a.download="panel-"+t.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".png";
+var img=new Image();img.src=a.href;img.alt=t+" panel";img.style.cssText="width:320px;max-width:100%;border-radius:6px;display:block";a.appendChild(img);a.title="Download";$("out").appendChild(a)});$("zip").hidden=!lines.length;
+try{fetch("/api/track",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({event:"page_guides"}),keepalive:true})}catch(e){}};
+document.fonts&&document.fonts.load("800 40px Poppins");})();</script>
+<script src="/eco.js" defer></script>
+</body></html>

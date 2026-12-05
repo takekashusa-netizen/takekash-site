@@ -12,6 +12,38 @@ GAMES = [
    "moments": ["game-winner", "ankle breaker", "contact dunk", "park win streak", "posterizer", "comeback in the 4th"]},
   {"slug": "modern-warfare-4", "name": "Modern Warfare 4", "tags": ["mw4", "modernwarfare4", "callofduty", "codclips", "cod", "gaming"],
    "moments": ["nuke", "triple collateral", "camo grind moment", "1v3 clutch", "spawn trap flip", "last-second objective"]},
+  {"slug": "fortnite", "name": "Fortnite", "tags": ["fortnite", "fortniteclips", "fortnitebattleroyale", "fortnitebuilds", "victoryroyale", "gaming"],
+   "moments": ["victory royale", "box fight win", "1v3 endgame", "no-scope snipe", "last-zone clutch", "edit-course play"]},
+  {"slug": "valorant", "name": "Valorant", "tags": ["valorant", "valorantclips", "valorantace", "valorantmoments", "fps", "gaming"],
+   "moments": ["ace", "1v4 clutch", "Operator flick", "ninja defuse", "spike plant hold", "eco-round win"]},
+  {"slug": "counter-strike-2", "name": "Counter-Strike 2", "tags": ["cs2", "counterstrike2", "csgo", "cs2clips", "fps", "gaming"],
+   "moments": ["ace", "1v3 clutch", "AWP flick", "ninja defuse", "deagle one-tap", "pistol-round win"]},
+  {"slug": "minecraft", "name": "Minecraft", "tags": ["minecraft", "minecraftclips", "minecraftmemes", "mcyt", "minecraftbuilds", "gaming"],
+   "moments": ["MLG water bucket", "creeper jump scare", "speedrun moment", "PvP clutch", "build reveal", "near-death escape"]},
+  {"slug": "league-of-legends", "name": "League of Legends", "tags": ["leagueoflegends", "lol", "lolclips", "leagueclips", "pentakill", "gaming"],
+   "moments": ["pentakill", "Baron steal", "1v2 outplay", "flash dodge", "base race win", "comeback teamfight"]},
+  {"slug": "rocket-league", "name": "Rocket League", "tags": ["rocketleague", "rocketleagueclips", "rlclips", "rocketleaguegoals", "rl", "gaming"],
+   "moments": ["flip reset goal", "air dribble", "zero-second goal", "ceiling shot", "double tap", "overtime winner"]},
+  {"slug": "overwatch-2", "name": "Overwatch 2", "tags": ["overwatch2", "overwatch", "ow2", "overwatchclips", "potg", "gaming"],
+   "moments": ["team kill", "play of the game", "clutch ult", "1v3 hold", "boop off the map", "overtime save"]},
+  {"slug": "marvel-rivals", "name": "Marvel Rivals", "tags": ["marvelrivals", "marvelrivalsclips", "rivals", "heroshooter", "potm", "gaming"],
+   "moments": ["team wipe", "clutch ult", "1v3 hold", "overtime save", "insane combo", "comeback push"]},
+  {"slug": "rainbow-six-siege", "name": "Rainbow Six Siege", "tags": ["rainbowsixsiege", "r6", "r6siege", "siegeclips", "fps", "gaming"],
+   "moments": ["1v4 clutch", "ace", "spawn peek", "defuser plant clutch", "wall-bang", "last-second defuse"]},
+  {"slug": "ea-sports-fc", "name": "EA Sports FC", "tags": ["easportsfc", "eafc", "fcultimateteam", "fifa", "fcclips", "gaming"],
+   "moments": ["last-minute winner", "skill-move goal", "bicycle kick", "pack walkout", "comeback win", "keeper worldie save"]},
+  {"slug": "madden", "name": "Madden NFL", "tags": ["madden", "maddennfl", "maddenclips", "mut", "nfl", "gaming"],
+   "moments": ["pick six", "game-winning drive", "one-handed catch", "juke touchdown", "hail mary", "4th-down stop"]},
+  {"slug": "gta-v", "name": "GTA V", "tags": ["gta5", "gtav", "gtaonline", "gtarp", "gtaclips", "gaming"],
+   "moments": ["police chase escape", "heist finale", "RP moment", "stunt jump", "random encounter", "funny ragdoll"]},
+  {"slug": "roblox", "name": "Roblox", "tags": ["roblox", "robloxclips", "robloxfunny", "robloxgames", "rblx", "gaming"],
+   "moments": ["obby win", "funny fail", "jump scare", "trade win", "last-second escape", "speedrun moment"]},
+  {"slug": "dead-by-daylight", "name": "Dead by Daylight", "tags": ["deadbydaylight", "dbd", "dbdclips", "dbdsurvivor", "dbdkiller", "gaming"],
+   "moments": ["4K", "hatch escape", "flashlight save", "pallet stun", "last-second unhook", "insane loop"]},
+  {"slug": "call-of-duty-black-ops", "name": "Call of Duty: Black Ops", "tags": ["blackops", "callofduty", "cod", "codclips", "zombies", "gaming"],
+   "moments": ["nuke", "triple collateral", "zombies high round", "1v3 clutch", "knife kill", "last-second objective"]},
+  {"slug": "pubg", "name": "PUBG: Battlegrounds", "tags": ["pubg", "pubgclips", "pubgbattlegrounds", "chickendinner", "battleroyale", "gaming"],
+   "moments": ["chicken dinner", "squad wipe", "long-range snipe", "final-circle clutch", "vehicle play", "1v4 win"]},
 ]
 PAGE = open(os.path.join(ROOT, "scripts", "tool-template.html")).read()
 def write(path, html):
@@ -24,12 +56,12 @@ for g in GAMES:
     html = (PAGE.replace("{{TITLE}}", title).replace("{{DESC}}", desc).replace("{{SLUG}}", g["slug"]).replace("{{GAME}}", g["name"])
                 .replace("{{LD}}", json.dumps(ld)).replace("{{DATA}}", json.dumps({"name": g["name"], "tags": g["tags"], "moments": g["moments"]})))
     write(os.path.join(ROOT, "tools", g["slug"], "index.html"), html)
-cards = "".join(f'<a class="card" href="/tools/{g["slug"]}"><b>{g["name"]}</b><span>Titles, captions and hashtags for {g["name"]} clips.</span></a>' for g in GAMES)
+cards = '<a class="card" href="/tools/twitch-panels"><b>Twitch panel maker</b><span>About, Schedule, Donate panels in your colors. Download free.</span></a>' + "".join(f'<a class="card" href="/tools/{g["slug"]}"><b>{g["name"]}</b><span>Titles, captions and hashtags for {g["name"]} clips.</span></a>' for g in GAMES)
 hub = PAGE.split("<!--TOOL-->")[0].replace("{{TITLE}}", "Free clip title, caption and hashtag tools for streamers").replace("{{DESC}}", "Free tools for streamers: clip titles, captions and hashtags for TikTok, YouTube Shorts and Reels, made for the games you stream.").replace("{{SLUG}}", "").replace("/tools/\"", "/tools\"").replace("{{GAME}}", "your game").replace("{{LD}}", json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "name": "Free creator tools", "url": "https://takekash.com/tools"}))
 hub += f'<h1>Free clip tools for streamers</h1><p class="lede">Pick your game. Get titles, captions and hashtags that fit TikTok, Shorts and Reels, free.</p><div class="g">{cards}</div><a class="cta" href="/stream-clips?utm_source=tools"><b>Or skip the work: 3 clips from your stream, free →</b><span>Send a stream link. We find the moments, cut them vertical and add captions.</span></a></div><script src="/eco.js" defer></script></body></html>'
 write(os.path.join(ROOT, "tools", "index.html"), hub)
 sm = open(os.path.join(ROOT, "sitemap.xml")).read()
-for u in ["tools"] + [f"tools/{g['slug']}" for g in GAMES]:
+for u in ["tools", "tools/twitch-panels"] + [f"tools/{g['slug']}" for g in GAMES]:
     loc = f"https://takekash.com/{u}"
     if f"<loc>{loc}</loc>" not in sm: sm = sm.replace("</urlset>", f"  <url><loc>{loc}</loc><lastmod>2026-12-05</lastmod></url>\n</urlset>")
 open(os.path.join(ROOT, "sitemap.xml"), "w").write(sm)
