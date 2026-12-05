@@ -4,6 +4,7 @@ Final decisions only, newest first. One line each: date, decision, why.
 
 ## 2026-12-05
 
+- **Incident 21:05 to about 21:13 UTC: takekash.com crash loop.** The first clip push (widescreen and square copies) filled the 500 MB site volume and the unhandled disk error crashed the server on every restart. Fixed for good in PR #78: startup frees space before anything writes, uploads are refused (507) if they would leave under 150 MB free, and disk errors can't crash the server. PR #79 adds token-protected delete. The push script now sends vertical 9:16 clips only, 8 at a time, removes wrong-format uploads and stops cleanly when storage is full.
 - **No paid scheduler for now.** Metricool stays on Free (1 brand, 20 posts a month) until the 30-day test shows a return; Starter 5 ($25 a month) was declined. Supermetrics is not used (trial ended); TikTok numbers come from Metricool for free.
 - **Clip host built (PR #76).** takekash.com/clips takes clips pushed from the Mac with a private token and serves them by public URL for schedulers. Old clips are deleted after 21 days and the folder stays under 420 MB of the 500 MB volume.
 - **Twitch: Always Publish VODs turned on** (Store past broadcasts was already on), so streams stay on the channel for 7 days for clipping.
