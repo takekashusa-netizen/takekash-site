@@ -2,7 +2,7 @@
 // Run after editing TOPICS or the engine:  node scripts/build-seo-pages.cjs
 const fs = require("fs"), path = require("path");
 const E = require("../lib/seo/engine.cjs");
-const SITE = process.env.SITE_URL || "https://site-production-000380c0.up.railway.app"; // switch to the final domain when it serves this site
+const SITE = process.env.SITE_URL || "https://takekash.com";
 const YEAR = new Date().getFullYear();
 const ROOT = path.join(__dirname, "..");
 
@@ -59,7 +59,7 @@ function page([slug, name, topic, cat]) {
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url}"><meta name="robots" content="index, follow">
 <meta property="og:type" content="article"><meta property="og:site_name" content="TakeKash"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">
-<meta name="twitter:card" content="summary"><script type="application/ld+json">${JSON.stringify(ld)}</script>
+<meta property="og:image" content="https://takekash.com/og/guides.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://takekash.com/og/guides.png"><script type="application/ld+json">${JSON.stringify(ld)}</script>
 ${FONTS}${CSS}${extraCss}</head><body><div class="wrap">
 <header class="top"><a class="logo" href="/">Take<b>Kash</b></a><span style="display:flex;gap:8px"><a class="pill" href="/seo" style="text-decoration:none">SEO Studio</a><a class="pill" href="/#get-clips" style="text-decoration:none;color:var(--kash);border-color:var(--kash2)">Get my clips</a></span></header>
 <nav class="crumbs"><a href="/seo">SEO Studio</a> › ${esc(name)}</nav>
@@ -77,7 +77,8 @@ ${FONTS}${CSS}${extraCss}</head><body><div class="wrap">
 <a class="btn cta" href="/seo?topic=${encodeURIComponent(topic)}">Try it free: 3 runs a week</a></section>
 <section class="card"><h2 style="font:700 18px Space Grotesk,sans-serif;margin:0 0 10px">FAQ</h2>${faq.map(([q, a]) => `<h3 style="font-size:15px;margin:12px 0 4px">${esc(q)}</h3><p class="note" style="font-size:14px">${esc(a)}</p>`).join("")}</section>
 <section class="card"><h2 style="font:700 18px Space Grotesk,sans-serif;margin:0 0 10px">Related</h2><div class="rel">${related.concat(more).map((t) => `<a href="/seo/${t[0]}/">${esc(t[1])}</a>`).join("")}</div></section>
-</div><footer>© ${YEAR} TakeKash · <a href="/seo">SEO Studio</a> · <a href="/">TakeKash</a></footer></div></body></html>
+</div><footer>© ${YEAR} TakeKash · <a href="/seo">SEO Studio</a> · <a href="/">TakeKash</a></footer></div><script src="/eco.js" defer></script>
+</body></html>
 `;
 }
 
@@ -92,6 +93,12 @@ fs.writeFileSync(path.join(ROOT, "seo/index.html"), seo);
 
 const today = new Date().toISOString().slice(0, 10);
 const urls = ["/", "/seo", "/kit", "/ebooks"].concat(TOPICS.map((t) => `/seo/${t[0]}/`));
-fs.writeFileSync(path.join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod></url>`).join("\n")}\n</urlset>\n`);
-fs.writeFileSync(path.join(ROOT, "robots.txt"), `User-agent: *\nDisallow: /admin.html\nDisallow: /api/\nDisallow: /ebooks/upload\nDisallow: /ebooks/thanks\nSitemap: ${SITE}/sitemap.xml\n`);
+// Merge into the existing sitemap (other pages add their own URLs) and never rewrite robots.txt (hand-kept rules).
+const smPath = path.join(ROOT, "sitemap.xml");
+const old = fs.existsSync(smPath) ? fs.readFileSync(smPath, "utf8") : "";
+const entries = new Map([...old.matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]*)<\/lastmod>)?<\/url>/g)].map((m) => [m[1], m[2] || today]));
+for (const u of urls) entries.set(`${SITE}${u}`, today);
+fs.writeFileSync(smPath, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...entries].map(([loc, mod]) => `  <url><loc>${loc}</loc><lastmod>${mod}</lastmod></url>`).join("\n")}\n</urlset>\n`);
+const rbPath = path.join(ROOT, "robots.txt");
+if (!fs.existsSync(rbPath)) fs.writeFileSync(rbPath, `User-agent: *\nDisallow: /admin.html\nDisallow: /api/\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log(`Built ${TOPICS.length} topic pages + sitemap (${urls.length} URLs)`);

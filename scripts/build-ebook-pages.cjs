@@ -4,7 +4,7 @@ const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, "..");
 const E = require("../lib/ebooks.cjs");
 const COPY = require("../lib/ebooks-copy.json");
-const SITE = process.env.SITE_URL || "https://site-production-000380c0.up.railway.app";
+const SITE = process.env.SITE_URL || "https://takekash.com";
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const shared = fs.readFileSync(path.join(ROOT, "seo/index.html"), "utf8");
 const CSS = shared.slice(shared.indexOf("<style>"), shared.indexOf("</style>") + 8);
