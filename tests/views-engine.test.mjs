@@ -1,0 +1,43 @@
+import test from "node:test"; import assert from "node:assert/strict"; import { createRequire } from "node:module";
+const req = createRequire(import.meta.url);
+const VE = req("../lib/views-engine.cjs"), A = req("../lib/autopost.cjs"), S = req("../lib/social.cjs");
+const mem = () => { const m = new Map(); return { m, get: async (k) => m.get(k) ?? null, setJSON: async (k, v) => m.set(k, v), list: async ({ prefix = "" } = {}) => ({ blobs: [...m.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })) }) }; };
+
+test("topics, titles and a tight hashtag mix", () => {
+  const v = VE.compose({ title: "Warzone 1v3 clutch" }, [], () => 0);
+  assert.equal(v.topic, "warzone"); assert.match(v.title, /Warzone clutch/); assert.ok(v.title.length <= 100);
+  const tags = v.caption.match(/#\w+/g); assert.ok(tags.length >= 5 && tags.length <= 7);
+  assert.match(v.caption, /Comment CLIPS/);
+  assert.equal(VE.topicOf("NBA 2K27 park"), "nba2k"); assert.equal(VE.topicOf("random"), "default");
+});
+test("learning picks the hook with the best average views, still explores 20%", () => {
+  const s = [...Array(3)].map(() => ({ topic: "apex", hook: 2, views: 40000 })).concat([...Array(3)].map(() => ({ topic: "apex", hook: 0, views: 2000 })));
+  const agg = VE.scores(s, "hook", (x) => x.topic === "apex");
+  assert.equal(VE.choose(4, agg, () => 0.9), 2);                  // exploit
+  assert.notEqual(VE.choose(4, agg, () => 0.05), 2);               // explore an untried hook
+});
+test("hours learned from views come first", () => {
+  const s = [...Array(3)].map(() => ({ topic: "warzone", hour: 23, views: 50000 }));
+  assert.equal(VE.hoursFor("warzone", s)[0][0], 23);
+});
+test("clips spread across accounts and record meta for learning", async () => {
+  const store = mem(), now = new Date("2026-12-05T09:00:00Z");
+  await store.setJSON("config:accounts", ["gtaxzombies", "wzclips.daily", "takekashgaming"]);
+  const clips = [1, 2, 3, 4, 5, 6].map((i) => ({ contentId: `c${i}`, mediaUrl: `https://b.example/c${i}.mp4`, title: "Warzone win" }));
+  const r = await A.schedule(store, clips, now, { rand: () => 0.5 });
+  assert.equal(r.scheduled.length, 6);
+  assert.deepEqual(new Set(r.scheduled.map((x) => x.account)), new Set(["gtaxzombies", "wzclips.daily", "takekashgaming"]));
+  const meta = await store.get(`meta:${r.scheduled[0].id}`); assert.equal(meta.topic, "warzone"); assert.ok(Number.isInteger(meta.hour));
+  const claimed = await S.claimDue(store, { claim: false, now: new Date("2026-12-20T00:00:00Z") });
+  assert.ok(claimed.every((p) => p.account));
+});
+test("bridge-reported views become samples and a 25K summary", async () => {
+  const store = mem(), now = new Date("2026-12-05T09:00:00Z");
+  const r = await A.schedule(store, [{ contentId: "x1", mediaUrl: "https://b.example/x.mp4", title: "Apex" }], now);
+  const id = r.scheduled[0].id;
+  await S.recordResult(store, id, "tiktok", { status: "posted" }); await S.recordResult(store, id, "youtube", { status: "posted" });
+  await S.recordStats(store, id, "tiktok", 31000);
+  const { samples } = await A.learning(store, []);
+  const sum = VE.summary(samples); assert.equal(sum.posts, 1); assert.equal(sum.avgViews, 31000); assert.equal(sum.onTrack, true);
+  await assert.rejects(() => S.recordStats(store, id, "x", 5));
+});
