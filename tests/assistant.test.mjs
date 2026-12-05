@@ -39,3 +39,13 @@ test("no-model answers read cleanly", () => {
   }
   assert.match(A.fallback(A.search(IX, "refund"), "refund", true), /\/portal/);
 });
+test("question log redacts contact details and summarizes gaps", async () => {
+  const m = new Map(); const store = { get: async (k) => m.get(k) ?? null, setJSON: async (k, v) => m.set(k, v) };
+  const now = new Date("2026-12-05T15:00:00Z");
+  await A.logQuestion(store, "email me at joe@example.com or 555-123-4567", [], false, now);
+  await A.logQuestion(store, "how much is clip club", A.search(IX, "how much is clip club"), false, now);
+  const log = m.get("log");
+  assert.doesNotMatch(log[0].q, /joe@|555/);
+  const s = A.insights(log, now);
+  assert.equal(s.count, 2); assert.equal(s.topPages[0][0], "/clip-studio#club"); assert.equal(s.gaps.length, 1);
+});
