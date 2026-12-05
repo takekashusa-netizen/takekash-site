@@ -4,10 +4,15 @@ import disk from "../../lib/disk.cjs";
 import report from "../../lib/growth-report.cjs";
 import mail from "../../lib/mail.cjs";
 import access from "../../lib/seo/access.cjs";
+import assistant from "../../lib/assistant.cjs";
 export default async () => {
   const env = process.env;
   const r = await report.build({ funnelStore: getStore("funnel"), abmStore: getStore("abm"), partnerStore: getStore("partners"), turnaroundStore: getStore("turnaround"), orderStore: getStore("orders"), env: process.env, diskInfo: disk.read() });
-  const link = `<p><a href="${env.SITE_URL || "https://takekash.netlify.app"}/admin/hub">Open the Command Center →</a></p>`;
+  const ai = assistant.insights(await getStore("assistant").get("log", { type: "json" }));
+  const esc = (x) => String(x).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const aiHtml = `<h3>Website assistant</h3><p>${ai.count} question(s) this week.${ai.topPages.length ? " Most-sent pages: " + ai.topPages.map(([u, n]) => `${esc(u)} (${n})`).join(", ") + "." : ""}</p>` +
+    (ai.gaps.length ? `<p>Questions the site couldn't answer well (ideas for new posts):</p><ul>${ai.gaps.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>` : "");
+  const link = aiHtml + `<p><a href="${env.SITE_URL || "https://takekash.netlify.app"}/admin/hub">Open the Command Center →</a></p>`;
   try { await mail.send(env, { to: access.ownerEmail(env), subject: r.subject, html: r.html + link }); } catch (e) { console.error("growth report email failed", e); }
   console.log("[growth-report]", r.subject);
 };

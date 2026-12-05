@@ -26,10 +26,12 @@ export default async (req, context) => {
   const hits = A.search(IX, q, 4);
   const links = hits.slice(0, 3).map((h) => ({ url: h.url, title: h.title }));
   const human = A.needsHuman(q);
+  const logIt = (ai) => A.logQuestion(getStore("assistant"), q, hits, ai).catch(() => {});
   if (process.env.ANTHROPIC_API_KEY && (await underCap(getStore("assistant")))) {
-    try { return json(200, { reply: await A.ask(q, Array.isArray(body.history) ? body.history : [], hits), links, human, ai: true }); }
+    try { const reply = await A.ask(q, Array.isArray(body.history) ? body.history : [], hits); await logIt(true); return json(200, { reply, links, human, ai: true }); }
     catch (e) { console.error("[assistant] model failed", e?.message || e); }
   }
+  await logIt(false);
   return json(200, { reply: A.fallback(hits, q, human), links: human ? [{ url: "/portal", title: "Customer portal" }] : links, human, ai: false });
 };
 export const config = { path: "/api/assistant" };
