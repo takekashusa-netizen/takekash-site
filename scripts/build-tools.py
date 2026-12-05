@@ -44,13 +44,23 @@ GAMES = [
    "moments": ["nuke", "triple collateral", "zombies high round", "1v3 clutch", "knife kill", "last-second objective"]},
   {"slug": "pubg", "name": "PUBG: Battlegrounds", "tags": ["pubg", "pubgclips", "pubgbattlegrounds", "chickendinner", "battleroyale", "gaming"],
    "moments": ["chicken dinner", "squad wipe", "long-range snipe", "final-circle clutch", "vehicle play", "1v4 win"]},
+  {"slug": "arc-raiders", "name": "ARC Raiders", "tags": ["arcraiders", "arcraidersclips", "extractionshooter", "arcraidersgameplay", "fps", "gaming"],
+   "moments": ["extraction under fire", "squad wipe", "ARC machine takedown", "last-second evac", "1v3 clutch", "loot jackpot"]},
+  {"slug": "delta-force", "name": "Delta Force", "tags": ["deltaforce", "deltaforcegame", "deltaforceclips", "extractionshooter", "fps", "gaming"],
+   "moments": ["squad wipe", "extraction clutch", "long-range snipe", "vehicle play", "1v4 hold", "last-second extract"]},
+  {"slug": "college-football-27", "name": "College Football 27", "tags": ["cfb27", "collegefootball27", "cfbclips", "eacollegefootball", "dynasty", "gaming"],
+   "moments": ["pick six", "game-winning drive", "juke touchdown", "hail mary", "4th-down stop", "upset win"]},
+  {"slug": "battlefield-6", "name": "Battlefield 6", "tags": ["battlefield6", "bf6", "battlefield", "bf6clips", "fps", "gaming"],
+   "moments": ["building collapse kill", "tank takedown", "jet kill", "squad revive clutch", "objective hold", "rocket snipe"]},
+  {"slug": "predecessor", "name": "Predecessor", "tags": ["predecessor", "predecessorgame", "moba", "predecessorclips", "pentakill", "gaming"],
+   "moments": ["team wipe", "Fangtooth steal", "1v2 outplay", "base race win", "clutch ult", "comeback teamfight"]},
 ]
 PAGE = open(os.path.join(ROOT, "scripts", "tool-template.html")).read()
 def write(path, html):
     os.makedirs(os.path.dirname(path), exist_ok=True); open(path, "w").write(html)
 for g in GAMES:
     title = f"Free {g['name']} clip title, caption and hashtag generator"
-    desc = f"Free tool: get {g['name']} clip titles, captions and hashtags for TikTok, Shorts and Reels in one tap. Built by a {g['name']} streamer."
+    desc = f"Free tool: get {g['name']} clip titles, captions and hashtags for TikTok, Shorts and Reels. Built for {g['name']} streamers."
     ld = {"@context": "https://schema.org", "@type": "WebApplication", "name": title, "applicationCategory": "MultimediaApplication", "operatingSystem": "Any",
           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "url": f"https://takekash.com/tools/{g['slug']}"}
     html = (PAGE.replace("{{TITLE}}", title).replace("{{DESC}}", desc).replace("{{SLUG}}", g["slug"]).replace("{{GAME}}", g["name"])
