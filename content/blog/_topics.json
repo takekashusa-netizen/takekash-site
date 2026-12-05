@@ -91,7 +91,8 @@
     "community",
     "growth"
    ],
-   "status": "todo"
+   "status": "done",
+   "slug": "network-with-other-streamers"
   },
   {
    "title": "Best hooks for gaming clips: the first 2 seconds",
@@ -100,7 +101,8 @@
     "clips",
     "hooks"
    ],
-   "status": "todo"
+   "status": "done",
+   "slug": "gaming-clip-hooks"
   },
   {
    "title": "How to use Discord to keep viewers coming back",
