@@ -41,3 +41,31 @@ test("bridge-reported views become samples and a 25K summary", async () => {
   const sum = VE.summary(samples); assert.equal(sum.posts, 1); assert.equal(sum.avgViews, 31000); assert.equal(sum.onTrack, true);
   await assert.rejects(() => S.recordStats(store, id, "x", 5));
 });
+test("industry and culture topics route without taking gaming clips", () => {
+  assert.equal(VE.topicOf("Take-Two earnings call"), "industry");
+  assert.equal(VE.topicOf("Rockstar Games earnings"), "industry");
+  assert.equal(VE.topicOf("Rockstar GTA chaos"), "gta");              // GTA clips stay GTA
+  assert.equal(VE.topicOf("Warzone assault rifle clutch"), "warzone"); // "assault" is not a legal flag here
+  assert.equal(VE.topicOf("Warzone lefty clutch"), "warzone");         // gaming beats culture
+  assert.equal(VE.topicOf("Rapper debate on the podcast"), "commentary");
+  assert.equal(VE.topicOf("fail in the lobby"), "default");           // "ai in" must not match inside "fail in"
+  const v = VE.compose({ title: "Take-Two earnings call" }, [], () => 0);
+  assert.match(v.title, /Gaming business/); assert.doesNotMatch(v.caption, /#gtaxzombies/);
+});
+test("allegation-framed clips are held for review and never scheduled", async () => {
+  assert.equal(VE.compose({ title: "Rapper charged with assault" }, [], () => 0).review, true);
+  assert.equal(VE.compose({ title: "Warzone clutch" }, [], () => 0).review, false);
+  const store = mem(), now = new Date("2026-12-05T09:00:00Z");
+  await store.setJSON("config:accounts", ["gtaxzombies"]);
+  const clips = [{ contentId: "L1", mediaUrl: "https://b.example/l1.mp4", title: "Rapper charged with assault" },
+    { contentId: "W1", mediaUrl: "https://b.example/w1.mp4", title: "Warzone clutch" }];
+  const r = await A.schedule(store, clips, now, { rand: () => 0.5 });
+  assert.equal(r.held, 1); assert.equal(r.scheduled.length, 1); assert.equal(r.scheduled[0].topic, "warzone");
+  assert.ok(await store.get("review:L1")); assert.equal(await store.get("content:L1"), null);
+});
+test("zero-view and unmeasured posts are not learning samples", () => {
+  const posts = [{ id: "a", status: "posted", stats: { tiktokViews: 0 } }, { id: "b", status: "posted", stats: {} }, { id: "c", status: "posted", stats: { youtubeViews: 900 } }];
+  const metas = { a: { topic: "apex", hook: 0 }, b: { topic: "apex", hook: 0 }, c: { topic: "apex", hook: 0 } };
+  const s = VE.samplesFrom(posts, metas);
+  assert.equal(s.length, 1); assert.equal(s[0].views, 900);
+});
