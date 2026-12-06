@@ -52,3 +52,25 @@ test("direct post: init then chunked PUTs with content-range", async () => {
   const init = JSON.parse(calls[0].o.body); assert.equal(init.source_info.total_chunk_count, 7); assert.equal(init.post_info.privacy_level, "PUBLIC_TO_EVERYONE");
   assert.equal(calls.length, 8); assert.equal(calls.at(-1).o.headers["content-range"], `bytes ${60 * MB}-${70 * MB - 1}/${70 * MB}`);
 });
+
+test("token store is encrypted at rest and survives a reload", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tks-")), env = { DATA_DIR: dir, TIKTOK_CLIENT_SECRET: "s3cret" };
+  const key = T.tokenKey(env), blob = T.seal({ a: { tokens: { access_token: "act.ABC" }, at: Date.now() } }, key);
+  assert.ok(!Buffer.from(blob, "base64").toString("latin1").includes("act.ABC"));
+  assert.equal(T.open(blob, key).a.tokens.access_token, "act.ABC");
+  assert.throws(() => T.open(blob, T.tokenKey({ TIKTOK_CLIENT_SECRET: "other" })));
+  assert.equal(T.tokenKey({}), null);
+});
+test("PULL_FROM_URL only once the domain is verified", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tkp-")), file = path.join(dir, "clip-1.mp4"); fs.writeFileSync(file, Buffer.alloc(1000));
+  const calls = []; const f = async (u, o) => { calls.push({ u, o }); return { ok: true, json: async () => ({ data: { publish_id: "p1", upload_url: "https://up" }, error: { code: "ok" } }) }; };
+  assert.equal(await T.directPost(f, "t", file, ok, { TIKTOK_PULL_FROM_URL: "1" }), "p1");
+  const src = JSON.parse(calls[0].o.body).source_info;
+  assert.deepEqual(src, { source: "PULL_FROM_URL", video_url: "https://takekash.com/clips/clip-1.mp4" }); assert.equal(calls.length, 1);
+  calls.length = 0; await T.directPost(f, "t", file, ok, {});
+  assert.equal(JSON.parse(calls[0].o.body).source_info.source, "FILE_UPLOAD"); assert.equal(calls[1].o.method, "PUT");
+});
+test("posting is open to every connected creator, not owner-only", () => {
+  const src = fs.readFileSync(new URL("../netlify/functions/tiktok.mjs", import.meta.url), "utf8");
+  assert.ok(!/Only the TakeKash owner/.test(src));
+});
