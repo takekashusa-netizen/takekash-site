@@ -62,9 +62,14 @@ async function backupNow() {
 const lastBackup = () => { try { return Number(fs.readFileSync(path.join(ROOT, ".last-backup"), "utf8")) || 0; } catch { return 0; } };
 // The old backup held the whole archive in memory (tar output plus AES copies): about 4.6x the data size at peak, against
 // a 512 MB container cap. That crashed the site about 90 s after every boot (restart loop, 2026-12-06).
-// The backup now streams (tar -> AES-GCM -> temp file -> upload), so its memory stays flat (about 46 MB measured for
-// 120 MB and 300 MB of data). It still stays off unless BACKUP_ON_RAILWAY=on is set, so turning it on is a deliberate step.
+// The backup now streams: tar -> AES-GCM -> S3 multipart parts of 16 MB, with no file written on the volume. Memory grows
+// about 60 MB whatever the data size (measured at 120 MB and 300 MB). BACKUP_ON_RAILWAY=on turns on the nightly backup.
+// BACKUP_NOW=on runs one backup about a minute after boot, to check a deploy; remove it afterwards.
 const backupForced = String(benv.BACKUP_ON_RAILWAY || "").trim().toLowerCase() === "on";
+if (benv.BACKUP_PASSPHRASE && String(benv.BACKUP_NOW || "").trim().toLowerCase() === "on") {
+  setTimeout(backupNow, 60e3);
+  console.log("backup: one run at boot (BACKUP_NOW=on)");
+}
 if (benv.BACKUP_PASSPHRASE && backupForced) {
   setTimeout(() => { if (Date.now() - lastBackup() > 20 * 3600e3) backupNow(); }, 90e3);
   setInterval(() => { if (Date.now() - lastBackup() > 20 * 3600e3) backupNow(); }, 15 * 60e3);
