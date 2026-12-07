@@ -162,7 +162,7 @@ http.createServer(async (req, res) => {
     // one canonical host: www.takekash.com -> takekash.com
     if (/^www\./i.test(req.headers.host || "")) { res.writeHead(301, { location: `https://${req.headers.host.replace(/^www\./i, "")}${url.pathname}${url.search}`, ...SECURITY }); return res.end(); }
     if (url.pathname === "/clips" || url.pathname.startsWith("/clips/")) { if (url.pathname === "/clips" || url.pathname === "/clips/" || CLIP_RE.test(url.pathname)) return await handleClip(req, res, url); res.writeHead(404, SECURITY); return res.end(); }
-    if (REDIRECTS[url.pathname]) { res.writeHead(301, { location: REDIRECTS[url.pathname], ...SECURITY }); return res.end(); }
+    if (REDIRECTS[url.pathname]) { res.writeHead(301, { location: REDIRECTS[url.pathname] + url.search, ...SECURITY }); return res.end(); }  // keep ?query (e.g. ?error=login) through the redirect
     const fn = routes.get(url.pathname);
     if (fn) {
       const chunks = []; let size = 0;
