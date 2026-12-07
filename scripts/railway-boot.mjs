@@ -59,10 +59,16 @@ async function backupNow() {
 }
 // On the free plan the host sleeps when idle (timers pause), so also back up on every wake if the last one is >20 h old.
 const lastBackup = () => { try { return Number(fs.readFileSync(path.join(ROOT, ".last-backup"), "utf8")) || 0; } catch { return 0; } };
-if (benv.BACKUP_PASSPHRASE) {
+// The backup holds the whole archive in memory (tar output plus AES copies), and the site container is capped at 512 MB.
+// On Railway that made the process die about 90 s after every boot (restart loop, 2026-12-06), taking takekash.com down.
+// So the in-process backup stays off unless BACKUP_ON_RAILWAY=on is set. The passphrase and bucket settings are kept.
+const backupForced = String(benv.BACKUP_ON_RAILWAY || "").trim().toLowerCase() === "on";
+if (benv.BACKUP_PASSPHRASE && backupForced) {
   setTimeout(() => { if (Date.now() - lastBackup() > 20 * 3600e3) backupNow(); }, 90e3);
   setInterval(() => { if (Date.now() - lastBackup() > 20 * 3600e3) backupNow(); }, 15 * 60e3);
+  console.log("backup: on (BACKUP_ON_RAILWAY=on)");
 }
+else if (benv.BACKUP_PASSPHRASE) console.log("backup: off on Railway, the in-process backup needs more memory than the 512 MB limit (set BACKUP_ON_RAILWAY=on to force it)");
 else console.log("backup: off (add BACKUP_PASSPHRASE to the site settings to turn on nightly backups)");
 const p = spawn(process.execPath, ["server/server.mjs"], { cwd: APP, env, stdio: "inherit" });
 p.on("exit", (c) => process.exit(c ?? 1));
