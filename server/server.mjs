@@ -4,6 +4,7 @@ import { createRequire } from "module";
 import { startScheduler } from "./scheduler.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
+{ const fixed = require("../lib/env-clean.cjs").clean(); if (fixed.length) console.log(`env: trimmed whitespace from ${fixed.join(", ")}`); }
 const PORT = +process.env.PORT || 8080;
 const HOST = process.env.HOST || "0.0.0.0";   // Mac host sets 127.0.0.1: reachable only through the Cloudflare Tunnel
 const MAX_BODY = 1024 * 1024;
