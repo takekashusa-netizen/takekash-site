@@ -34,7 +34,7 @@ test("clip names stay inside the clip folder", () => {
 test("login asks for posting scopes and returns to the registered callback", () => {
   const u = new URL(T.authorizeUrl("ck", "tkweb.s1"));
   assert.equal(u.searchParams.get("redirect_uri"), "https://takekash.com/oauth-callback");
-  assert.equal(u.searchParams.get("scope"), "user.info.basic,video.upload,video.publish");
+  assert.equal(u.searchParams.get("scope"), "user.info.basic,video.publish");
 });
 test("mp4 duration comes from mvhd, moov at the end", () => {
   const box = (type, body) => { const b = Buffer.alloc(8 + body.length); b.writeUInt32BE(b.length); b.write(type, 4, "latin1"); body.copy(b, 8); return b; };
