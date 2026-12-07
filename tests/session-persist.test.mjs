@@ -1,0 +1,11 @@
+import assert from "assert"; import fs from "fs"; import os from "os"; import path from "path"; import { createRequire } from "module";
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tk-")); process.env.DATA_DIR = dir; process.env.TIKTOK_TOKEN_KEY = "stable-test-key";
+const T = createRequire(import.meta.url)("../lib/tiktok.cjs");
+T.put("a", { owner: true, accounts: { youtube: { access_token: "x", label: "Chan" } } });
+assert.ok(fs.existsSync(path.join(dir, "tiktok-sessions.enc")), "YouTube-only session is written to disk");
+const saved = T.open(fs.readFileSync(path.join(dir, "tiktok-sessions.enc"), "utf8"), T.tokenKey());
+assert.equal(saved.a.accounts.youtube.label, "Chan");
+const old = Date.now() - 3 * 864e5; T.sessions.get("a").at = old;
+assert.ok(T.session("a"), "a 3-day-old connected session is still valid"); assert.ok(T.sessions.get("a").at > old, "use slides the window");
+assert.match(T.cookie("z"), /Max-Age=2592000/);
+console.log("session-persist ok");
