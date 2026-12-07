@@ -7,7 +7,7 @@
 // to the backup bucket under its own key (BACKUP_* in ~/.takekash/site.env). Retention: 31 day-of-month slots that
 // overwrite themselves, so about 30 days are always kept with no listing or deleting needed. The passphrase never
 // leaves the Mac; keep a copy of it somewhere safe (without it the backups can't be opened).
-import fs from "fs"; import os from "os"; import path from "path"; import crypto from "crypto"; import { execFileSync } from "child_process";
+import fs from "fs"; import os from "os"; import path from "path"; import crypto from "crypto"; import { execFileSync, spawn } from "child_process";
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
 const S3 = require("../../lib/s3.cjs");
@@ -44,9 +44,45 @@ export function decrypt(blob, pass) {
 export const slot = (d = new Date()) => String(d.getDate()).padStart(2, "0");
 
 // one place for writes and reads: a folder on the Mac, or the cloud bucket
-async function putObj(cfg, key, body, fetcher) {
-  if (cfg.local) { const f = path.join(cfg.local, key); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, body, { mode: 0o600 }); return; }
-  return put(cfg.s3, key, body, fetcher);
+// Streaming path (used by run): the archive never sits in memory. tar's output goes through AES-256-GCM into a file,
+// in the same format encrypt() writes (MAGIC, salt, iv, tag, body; the tag is filled in last, at its fixed place),
+// and the file is then uploaded from disk. Memory stays flat whatever the size of the data. This matters on Railway,
+// where the site container is capped at 512 MB and the old whole-archive path (tar buffer + AES copies) crashed it.
+function writeAll(fd, buf, pos) {
+  let off = 0;
+  while (off < buf.length) off += fs.writeSync(fd, buf, off, buf.length - off, pos + off);
+}
+export function encryptToFile(source, pass, outFile) {
+  return (async () => {
+    const salt = crypto.randomBytes(16), iv = crypto.randomBytes(12), key = crypto.scryptSync(pass, salt, 32);
+    const c = crypto.createCipheriv("aes-256-gcm", key, iv);
+    const fd = fs.openSync(outFile, "w", 0o600);
+    try {
+      writeAll(fd, Buffer.concat([MAGIC, salt, iv, Buffer.alloc(16)]), 0);   // tag slot (bytes 32-47) filled in at the end
+      let pos = 48;
+      for await (const chunk of source) { const out = c.update(chunk); writeAll(fd, out, pos); pos += out.length; }
+      const last = c.final(); writeAll(fd, last, pos);
+      writeAll(fd, c.getAuthTag(), 32);
+    } finally { fs.closeSync(fd); }
+    return fs.statSync(outFile).size;
+  })();
+}
+// tar as a stream; `done` rejects if tar exits non-zero, so a failed archive is never uploaded
+function tarStream(dir, files) {
+  const child = spawn("tar", ["-czf", "-", "-C", dir, ...files], { stdio: ["ignore", "pipe", "pipe"] });
+  let err = "";
+  child.stderr.on("data", (d) => { if (err.length < 4000) err += d; });
+  const done = new Promise((res, rej) => {
+    child.on("error", rej);
+    child.on("close", (code) => (code === 0 ? res() : rej(new Error(`tar exited ${code}${err ? ": " + err.trim() : ""}`))));
+  });
+  return { child, out: child.stdout, done };
+}
+// file -> local folder, or streamed to the bucket with its exact length (no buffering of the body)
+async function putFile(cfg, key, file, size, fetcher) {
+  if (cfg.local) { const f = path.join(cfg.local, key); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.copyFileSync(file, f); fs.chmodSync(f, 0o600); return; }
+  const r = await fetcher(S3.presign(cfg.s3, "PUT", key, { expires: 900 }), { method: "PUT", body: fs.createReadStream(file), duplex: "half", headers: { "Content-Length": String(size) } });
+  if (!r.ok) throw new Error(`upload ${key} failed: HTTP ${r.status}`);
 }
 async function getObj(cfg, key, fetcher) {
   if (cfg.local) { const f = path.join(cfg.local, key); if (!fs.existsSync(f)) throw new Error(`download ${key} failed: not found in ${cfg.local}`); return fs.readFileSync(f); }
@@ -54,21 +90,23 @@ async function getObj(cfg, key, fetcher) {
   if (!r.ok) throw new Error(`download ${key} failed: HTTP ${r.status}`);
   return Buffer.from(await r.arrayBuffer());
 }
-async function put(cfg, key, body, fetcher) {
-  const r = await fetcher(S3.presign(cfg, "PUT", key, { expires: 900 }), { method: "PUT", body });
-  if (!r.ok) throw new Error(`upload ${key} failed: HTTP ${r.status}`);
-}
 export async function run({ env = readEnv(), dataDir = DATA, extra = [ENV], fetcher = fetch, now = new Date() } = {}) {
   const c = config(env);
   if (!fs.existsSync(dataDir)) throw new Error(`no data folder at ${dataDir}`);
   const files = [path.basename(dataDir), ...extra.filter((f) => fs.existsSync(f) && path.dirname(f) === path.dirname(dataDir)).map((f) => path.basename(f))];
-  const tar = execFileSync("tar", ["-czf", "-", "-C", path.dirname(dataDir), ...files], { maxBuffer: 1 << 30 });
-  const blob = encrypt(tar, c.pass), s = slot(now);
-  await putObj(c, `backups/site-data-${s}.tkb`, blob, fetcher);
-  await putObj(c, "backups/latest.tkb", blob, fetcher);
-  const line = `${now.toISOString()} backup ok: slot ${s}, ${(blob.length / 1048576).toFixed(2)} MB\n`;
-  try { fs.mkdirSync(HOME, { recursive: true }); fs.appendFileSync(path.join(HOME, "backup.log"), line); } catch {}
-  return { slot: s, bytes: blob.length };
+  const s = slot(now), work = path.join(path.dirname(dataDir), ".backup-in-progress.tkb");   // next to the data, not in /tmp
+  fs.rmSync(work, { force: true });
+  try {
+    const tar = tarStream(path.dirname(dataDir), files);
+    let size;
+    try { [size] = await Promise.all([encryptToFile(tar.out, c.pass, work), tar.done]); }
+    catch (e) { try { tar.child.kill(); } catch {} throw e; }
+    await putFile(c, `backups/site-data-${s}.tkb`, work, size, fetcher);
+    await putFile(c, "backups/latest.tkb", work, size, fetcher);
+    const line = `${now.toISOString()} backup ok: slot ${s}, ${(size / 1048576).toFixed(2)} MB\n`;
+    try { fs.mkdirSync(HOME, { recursive: true }); fs.appendFileSync(path.join(HOME, "backup.log"), line); } catch {}
+    return { slot: s, bytes: size };
+  } finally { fs.rmSync(work, { force: true }); }
 }
 export async function restore(which, outDir, { env = readEnv(), fetcher = fetch } = {}) {
   const c = config(env);
