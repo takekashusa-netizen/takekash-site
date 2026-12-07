@@ -11,8 +11,9 @@ let threw = ""; try { B.config({ BACKUP_ENDPOINT: "x" }); } catch (e) { threw = 
 try { B.config({ BACKUP_ENDPOINT: "https://s3.x", BACKUP_BUCKET: "b", BACKUP_KEY_ID: "k", BACKUP_SECRET: "s", BACKUP_PASSPHRASE: "short" }); threw = ""; } catch (e) { threw = e.message; } ok(/16/.test(threw), "short passphrase refused");
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "bk-")), data = path.join(tmp, "site-data"); fs.mkdirSync(path.join(data, "orders"), { recursive: true });
 fs.writeFileSync(path.join(data, "orders", "o1.json"), '{"paid":true}'); fs.writeFileSync(path.join(tmp, "site.env"), "STRIPE_SECRET_KEY=sk_test_x\n");
+const readBody = async (b) => { if (Buffer.isBuffer(b)) return b; const parts = []; for await (const c of b) parts.push(Buffer.from(c)); return Buffer.concat(parts); };
 const bucket = {}, fetcher = async (url, opt = {}) => { const k = new URL(url).pathname.replace(/^\/bk\//, "");
-  if ((opt.method || "GET") === "PUT") { bucket[k] = Buffer.from(opt.body); return { ok: true, status: 200 }; }
+  if ((opt.method || "GET") === "PUT") { const body = await readBody(opt.body); if (Number(opt.headers["Content-Length"]) !== body.length) throw new Error("length header mismatch"); bucket[k] = body; return { ok: true, status: 200 }; }
   return bucket[k] ? { ok: true, status: 200, arrayBuffer: async () => bucket[k] } : { ok: false, status: 404 }; };
 const env = { BACKUP_ENDPOINT: "https://s3.us-west-004.backblazeb2.com", BACKUP_BUCKET: "bk", BACKUP_KEY_ID: "k", BACKUP_SECRET: "s", BACKUP_PASSPHRASE: P };
 const r = await B.run({ env, dataDir: data, extra: [path.join(tmp, "site.env")], fetcher, now: new Date(2026, 10, 30) });
