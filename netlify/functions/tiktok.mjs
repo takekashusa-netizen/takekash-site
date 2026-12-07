@@ -61,7 +61,7 @@ export default async (req) => {
     return json({ error: "not found" }, 404);
   } catch (e) {
     console.error("tiktok", p, e.code || "", e.message);
-    if (p === "/api/tiktok/callback") return new Response(null, { status: 302, headers: { location: "/tiktok/?error=login" } });
+    if (p === "/api/tiktok/callback") return new Response(null, { status: 302, headers: { location: "/post/?error=login", "cache-control": "no-store" } });
     return json({ errors: [e.message || "TikTok request failed"], code: e.code || null }, 502);
   }
 };
