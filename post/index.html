@@ -4,11 +4,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Post to all platforms | TakeKash</title>
-<meta name="description" content="Post your TakeKash clips to YouTube, Instagram, Facebook, X and LinkedIn from one page, with TikTok on its own page to meet its rules." />
+<meta name="description" content="Post your TakeKash clips to TikTok, YouTube, Instagram, Facebook, X and LinkedIn from one page." />
 <link rel="icon" href="/favicon.ico" />
 <link rel="canonical" href="https://takekash.com/post" />
 <meta property="og:title" content="Post to all platforms | TakeKash" />
-<meta property="og:description" content="Post your TakeKash clips to YouTube, Instagram, Facebook, X and LinkedIn from one page." />
+<meta property="og:description" content="Post your TakeKash clips to TikTok, YouTube, Instagram, Facebook, X and LinkedIn from one page." />
 <meta property="og:image" content="https://takekash.com/og/clip-studio.png" />
 <meta property="og:url" content="https://takekash.com/post" />
 <style>
@@ -42,6 +42,19 @@
   .clips button { background:var(--bg3); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px; text-align:left; font-size:12px; cursor:pointer; word-break:break-all; }
   .clips button.on { border-color:var(--gold); }
   .res { margin-top:12px; font-size:14px; } .res div { padding:6px 0; border-bottom:1px solid var(--border); }
+  .toggle { display:flex; justify-content:space-between; align-items:center; margin-top:18px; gap:12px; }
+  .switch { position:relative; width:44px; height:24px; flex:none; } .switch input { opacity:0; width:0; height:0; }
+  .slider { position:absolute; inset:0; background:var(--bg3); border:1px solid var(--border); border-radius:24px; cursor:pointer; }
+  .slider:before { content:""; position:absolute; width:18px; height:18px; left:2px; top:2px; background:var(--muted); border-radius:50%; transition:.15s; }
+  .switch input:checked + .slider { background:var(--gold); } .switch input:checked + .slider:before { transform:translateX(20px); background:#000; }
+  .disc { margin-top:10px; padding:12px; background:var(--bg3); border-radius:8px; }
+  .label-line { color:var(--gold); font-size:13px; margin-top:8px; }
+  .declare { font-size:13px; color:var(--muted); margin:16px 0 0; } .declare a { color:var(--text); }
+  .ttbox { margin-top:18px; padding:16px; border:1px solid var(--border); border-radius:10px; background:#0d0d0d; }
+  .ttbox h3 { font-size:15px; margin-bottom:2px; }
+  .who { display:flex; align-items:center; gap:10px; margin-top:6px; } .who img { width:28px; height:28px; border-radius:50%; background:var(--bg3); }
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:14px; } @media (max-width:760px){ .steps { grid-template-columns:1fr; } }
+  .steps div { background:var(--bg3); border-radius:10px; padding:14px; font-size:14px; } .steps b { color:var(--gold); display:block; }
   footer { text-align:center; color:var(--muted); font-size:13px; padding:24px; border-top:1px solid var(--border); }
 </style>
 </head>
@@ -49,14 +62,21 @@
 <header><a class="brand" href="/">Take<span>Kash</span></a><a href="/" style="font-size:14px">Back to takekash.com</a></header>
 <main>
   <h1>Post to all platforms</h1>
-  <p class="lead">Connect each account once, then post a clip to any mix of them in one go. TikTok posts go through <a href="/tiktok">takekash.com/tiktok</a>, because TikTok requires its own privacy and consent steps.</p>
+  <p class="lead">Connect each account once, then post a clip to TikTok, YouTube, Instagram, Facebook, X and LinkedIn in one go. You choose the title, who can see it and the settings for every post.</p>
+
+  <section class="card" id="about">
+    <h2 style="font-size:20px">What TakeKash does</h2>
+    <p class="note" style="font-size:14px">TakeKash turns a creator's own long videos, such as a Twitch or YouTube stream, into short vertical clips (9:16) with word-by-word captions and a suggested title. Clips are delivered by email and listed here, where the creator can post any of them to their own accounts.</p>
+    <div class="steps"><div><b>Your content only</b>Post clips of videos you own or have the rights to. TakeKash never posts anything you did not choose.</div><div><b>You stay in control</b>Every post shows the account it goes to, your title, your privacy choice and, for TikTok, your Comment, Duet and Stitch settings.</div><div><b>Disconnect any time</b>One click removes TakeKash's access to an account and deletes its stored tokens.</div></div>
+    <p class="note" style="font-size:13px;margin-top:12px">Plans and pricing: <a href="/clip-studio/">takekash.com/clip-studio</a> · Questions: <a href="/contact/">contact us</a></p>
+  </section>
 
   <div id="msg" class="card" style="display:none"></div>
 
   <div class="card">
     <label class="f" style="margin-top:0">Accounts</label>
     <div class="plats" id="plats"></div>
-    <p id="ownerNote" class="err" style="display:none">Log in with the TakeKash TikTok owner account first. Posting is limited to the owner.
+    <p id="ownerNote" class="err" style="display:none">Connect the TakeKash owner's TikTok account first. Posting is limited to the owner.
       <a class="btn" href="/api/tiktok/login" style="margin-left:8px">Log in with TikTok</a></p>
   </div>
 
@@ -83,6 +103,32 @@
         <label class="f">Post to</label>
         <div class="row" id="targets"></div>
 
+        <div id="tt" class="ttbox" style="display:none">
+          <h3>TikTok settings</h3>
+          <div class="who"><img id="ttavatar" alt="" /><span class="note" style="margin:0">Posting to TikTok as <b id="ttnick"></b> <span id="ttuser"></span></span></div>
+          <p id="ttcant" class="err" style="display:none">This TikTok account can't post right now. Please try again later.</p>
+          <label class="f" for="ttprivacy">Who can view this video on TikTok</label>
+          <select id="ttprivacy"><option value="" disabled selected>Select</option></select>
+          <label class="f">Allow users to</label>
+          <div class="row">
+            <label class="chk" id="c-comment"><input type="checkbox" id="comment" /> Comment</label>
+            <label class="chk" id="c-duet"><input type="checkbox" id="duet" /> Duet</label>
+            <label class="chk" id="c-stitch"><input type="checkbox" id="stitch" /> Stitch</label>
+          </div>
+          <div class="toggle"><div><b>Disclose video content</b><div class="note">Turn on to disclose that this video promotes goods or services in exchange for something of value.</div></div>
+            <label class="switch"><input type="checkbox" id="disclose" /><span class="slider"></span></label></div>
+          <div id="discbox" class="disc" style="display:none">
+            <label class="chk"><input type="checkbox" id="yourbrand" /> Your brand</label>
+            <p class="note" style="margin:0 0 8px 24px">You are promoting yourself or your own business.</p>
+            <label class="chk" id="c-branded"><input type="checkbox" id="branded" /> Branded content</label>
+            <p class="note" style="margin:0 0 0 24px">You are promoting another brand or a third party.</p>
+            <p id="labelline" class="label-line"></p>
+          </div>
+          <p class="note" id="ttdur"></p>
+          <p class="note">After you post, TikTok takes a few minutes to process the video before it shows on your profile. You'll see the status below.</p>
+          <p class="declare" id="declare"></p>
+        </div>
+
         <p style="margin-top:18px"><button class="btn" id="go" disabled>Post to selected</button></p>
         <div id="errs" class="err"></div>
         <div id="res" class="res"></div>
@@ -93,15 +139,20 @@
 <footer><a href="/privacy-policy">Privacy Policy</a> · <a href="/terms-of-service">Terms of Service</a> · <a href="/contact/">Contact</a> · © TakeKash</footer>
 <script>
 const $ = (id) => document.getElementById(id);
-let st = null, clip = null, busy = false;
+let st = null, clip = null, busy = false, tt = null;
+const MUC = '<a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener">Music Usage Confirmation</a>';
+const BCP = '<a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank" rel="noopener">Branded Content Policy</a>';
+const LABELS = { PUBLIC_TO_EVERYONE: "Everyone", MUTUAL_FOLLOW_FRIENDS: "Friends", FOLLOWER_OF_CREATOR: "Followers", SELF_ONLY: "Only me" };
 const q = new URLSearchParams(location.search);
-const notice = { connected: (p) => `${p} connected.`, expired: "That login link expired. Please try again.", denied: "Access wasn't approved, so nothing was connected.", login: "Login didn't finish. Please try again." };
+const notice = { connected: (p) => `${p} connected.`, expired: "That login link expired. Please try again.", denied: "Access wasn't approved, so nothing was connected.", login: "Login didn't finish. Please try again.", scope: "Please allow posting permission so TakeKash can publish your videos." };
 if (q.get("connected")) show(notice.connected(q.get("connected")), true);
 else if (q.get("error")) show(notice[q.get("error")] || "Please try again.", false);
 function show(t, ok) { const m = $("msg"); m.style.display = "block"; m.innerHTML = `<span class="${ok ? "ok" : "err"}"></span>`; m.firstChild.textContent = t; }
 
 async function load() {
-  const r = await fetch("/api/social/status", { credentials: "same-origin" }); st = await r.json();
+  const [r, t] = await Promise.all([fetch("/api/social/status", { credentials: "same-origin" }), fetch("/api/tiktok/me", { credentials: "same-origin" }).catch(() => null)]);
+  st = await r.json(); const td = t ? await t.json().catch(() => ({})) : {};
+  tt = td.connected ? td.creator : null;
   $("plats").innerHTML = "";
   for (const p of st.platforms) {
     if (p.id === "tiktok") continue;
@@ -111,12 +162,30 @@ async function load() {
       : `<small>Not connected</small><a class="btn" href="/api/social/login?p=${p.id}">Connect</a>`;
     d.innerHTML = `<b>${p.name}</b>${action}`; $("plats").appendChild(d);
   }
-  const tt = document.createElement("div"); tt.className = "plat";
-  tt.innerHTML = `<b>TikTok</b><small>Posts from its own page</small><a class="ghost" href="/tiktok">Open TikTok page</a>`; $("plats").appendChild(tt);
-  $("plats").onclick = async (e) => { const a = e.target.closest("[data-dc]"); if (!a) return; e.preventDefault(); await fetch("/api/social/disconnect?p=" + a.dataset.dc, { method: "POST", credentials: "same-origin" }); load(); };
+  const tc = document.createElement("div"); tc.className = "plat" + (td.configured === false ? " off" : "");
+  tc.innerHTML = td.configured === false ? `<b>TikTok</b><small>Not switched on yet</small>`
+    : tt ? `<b>TikTok</b><small>Connected as @${escapeHtml(tt.creator_username || "")}</small><a class="ghost" href="#" data-dc="tiktok">Disconnect</a>`
+    : `<b>TikTok</b><small>Not connected</small><a class="btn" href="/api/tiktok/login">Connect</a>`;
+  $("plats").prepend(tc);
+  $("plats").onclick = async (e) => {
+    const a = e.target.closest("[data-dc]"); if (!a) return; e.preventDefault();
+    if (a.dataset.dc === "tiktok") await fetch("/api/tiktok/logout", { method: "POST", credentials: "same-origin" });
+    else await fetch("/api/social/disconnect?p=" + a.dataset.dc, { method: "POST", credentials: "same-origin" });
+    load();
+  };
   if (!st.owner) { $("ownerNote").style.display = "block"; return; }
   $("composer").style.display = "block";
   $("targets").innerHTML = "";
+  { const l = document.createElement("label"); const ok = tt && tt.can_post !== false; l.className = "chk" + (ok ? "" : " off");
+    l.innerHTML = `<input type="checkbox" value="tiktok" ${ok ? "" : "disabled"} /> TikTok`; $("targets").appendChild(l); }
+  $("ttprivacy").innerHTML = '<option value="" disabled selected>Select</option>';
+  if (tt) {
+    $("ttnick").textContent = tt.creator_nickname || ""; $("ttuser").textContent = "@" + (tt.creator_username || "");
+    if (tt.creator_avatar_url) $("ttavatar").src = tt.creator_avatar_url;
+    $("ttcant").style.display = tt.can_post === false ? "block" : "none";
+    for (const v of tt.privacy_level_options || []) { const o = document.createElement("option"); o.value = v; o.textContent = LABELS[v] || v; $("ttprivacy").appendChild(o); }
+    for (const [k, flag] of [["comment", "comment_disabled"], ["duet", "duet_disabled"], ["stitch", "stitch_disabled"]]) { $(k).disabled = !!tt[flag]; $("c-" + k).classList.toggle("off", !!tt[flag]); $("c-" + k).title = tt[flag] ? "Turned off in your TikTok settings" : ""; }
+  }
   for (const p of st.platforms) {
     if (p.id === "tiktok") continue;
     const l = document.createElement("label"); l.className = "chk" + (p.connected ? "" : " off");
@@ -144,21 +213,60 @@ $("link").addEventListener("change", async () => {
 function render() {
   const sel = [...document.querySelectorAll("#targets input:checked")].map((x) => x.value);
   const x = sel.includes("x") ? ((($("text").value || $("title").value) || "").length) : 0;
-  $("errs").textContent = x > 280 ? `X posts are capped at 280 characters (${x} now).` : "";
-  $("go").disabled = busy || !clip || !sel.length || !$("title").value.trim() || x > 280;
+  const onTT = sel.includes("tiktok"); $("tt").style.display = onTT ? "block" : "none";
+  const disc = $("disclose").checked, yb = $("yourbrand").checked, bc = $("branded").checked;
+  $("discbox").style.display = disc ? "block" : "none";
+  const only = [...$("ttprivacy").options].find((o) => o.value === "SELF_ONLY");
+  if (only) { only.disabled = disc && bc; only.title = disc && bc ? "Branded content visibility cannot be set to private." : ""; }
+  let msg = x > 280 ? `X posts are capped at 280 characters (${x} now).` : "";
+  if (disc && bc && $("ttprivacy").value === "SELF_ONLY") { $("ttprivacy").value = ""; msg = "Branded content visibility cannot be set to private. Choose who can view this video on TikTok."; }
+  $("labelline").textContent = !disc ? "" : bc ? "Your photo/video will be labeled as 'Paid partnership'" : yb ? "Your photo/video will be labeled as 'Promotional content'" : "";
+  $("declare").innerHTML = disc && bc ? `By posting to TikTok, you agree to TikTok's ${BCP} and ${MUC}.` : `By posting to TikTok, you agree to TikTok's ${MUC}.`;
+  const max = tt && tt.max_video_post_duration_sec, tooLong = onTT && clip && clip.seconds && max && clip.seconds > max;
+  $("ttdur").textContent = onTT && max ? `This TikTok account can post videos up to ${max}s.` + (tooLong ? " This clip is too long for TikTok." : "") : "";
+  $("ttdur").className = tooLong ? "err" : "note";
+  const discMissing = onTT && disc && !yb && !bc;
+  if (discMissing && !msg) msg = "You need to indicate if your content promotes yourself, a third party, or both.";
+  $("errs").textContent = msg;
+  $("go").disabled = busy || !clip || !sel.length || !$("title").value.trim() || x > 280 || (onTT && (!tt || tt.can_post === false || !$("ttprivacy").value || tooLong || discMissing));
 }
 ["title", "text", "privacy"].forEach((id) => $(id).addEventListener("input", render));
+["ttprivacy", "disclose", "yourbrand", "branded", "comment", "duet", "stitch"].forEach((id) => $(id).addEventListener("change", render));
 $("go").onclick = async () => {
   busy = true; render(); $("res").innerHTML = '<span class="note">Uploading. Large clips can take a few minutes…</span>'; $("errs").textContent = "";
-  const platforms = [...document.querySelectorAll("#targets input:checked")].map((x) => x.value);
-  try {
-    const r = await fetch("/api/social/post", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ clip: clip.url, title: $("title").value, text: $("text").value, privacy: $("privacy").value, platforms }) });
-    const d = await r.json();
-    if (!r.ok) throw new Error((d.errors || ["Posting failed"]).join(" "));
-    $("res").innerHTML = d.results.map((x) => `<div>${x.ok ? `<span class="ok">✓</span> ${x.platform}` + (x.url ? ` · <a href="${x.url}" target="_blank" rel="noopener">view</a>` : "") : `<span class="err">✗</span> ${x.platform}: ${escapeHtml(x.error || "failed")}`}</div>`).join("");
-  } catch (e) { $("res").innerHTML = ""; $("errs").textContent = e.message; }
+  const all = [...document.querySelectorAll("#targets input:checked")].map((x) => x.value);
+  const platforms = all.filter((p) => p !== "tiktok"), rows = [];
+  const line = (x) => `<div>${x.ok ? `<span class="ok">✓</span> ${x.platform}` + (x.url ? ` · <a href="${x.url}" target="_blank" rel="noopener">view</a>` : "") + (x.note ? ` <span class="note" id="${x.id || ""}">${x.note}</span>` : "") : `<span class="err">✗</span> ${x.platform}: ${escapeHtml(x.error || "failed")}`}</div>`;
+  const jobs = [];
+  if (all.includes("tiktok")) jobs.push((async () => {
+    const body = { clip: clip.url, title: $("text").value || $("title").value, privacy_level: $("ttprivacy").value, allow_comment: $("comment").checked, allow_duet: $("duet").checked, allow_stitch: $("stitch").checked,
+      disclose: $("disclose").checked, brand_organic: $("yourbrand").checked, brand_content: $("branded").checked, consent: true };
+    try {
+      const r = await fetch("/api/tiktok/post", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); const d = await r.json();
+      if (!r.ok) throw new Error((d.errors || [d.error || "Posting failed"]).join(" "));
+      rows.push({ platform: "tiktok", ok: true, note: "Sent. TikTok may take a few minutes to process it.", id: "ttst", publish_id: d.publish_id });
+    } catch (e) { rows.push({ platform: "tiktok", ok: false, error: e.message }); }
+  })());
+  if (platforms.length) jobs.push((async () => {
+    try {
+      const r = await fetch("/api/social/post", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ clip: clip.url, title: $("title").value, text: $("text").value, privacy: $("privacy").value, platforms }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error((d.errors || ["Posting failed"]).join(" "));
+      rows.push(...d.results);
+    } catch (e) { for (const p of platforms) rows.push({ platform: p, ok: false, error: e.message }); }
+  })());
+  await Promise.all(jobs);
+  $("res").innerHTML = rows.map(line).join("");
+  const t = rows.find((x) => x.platform === "tiktok" && x.ok); if (t) poll(t.publish_id, 0);
   busy = false; render();
 };
+async function poll(id, n) {
+  const r = await fetch("/api/tiktok/status?id=" + encodeURIComponent(id), { credentials: "same-origin" }); const d = await r.json().catch(() => ({}));
+  const s = d.status || "PROCESSING", el = $("ttst"); if (!el) return;
+  el.textContent = { PROCESSING_UPLOAD: "Status: uploading", PROCESSING_DOWNLOAD: "Status: processing", SEND_TO_USER_INBOX: "Status: sent to your TikTok inbox", PUBLISH_COMPLETE: "Status: published", FAILED: "Status: failed (" + (d.fail_reason || "unknown") + ")" }[s] || "Status: processing";
+  if (s === "PUBLISH_COMPLETE" || s === "FAILED" || n > 40) return;
+  setTimeout(() => poll(id, n + 1), 3000);
+}
 load();
 </script>
 </body>

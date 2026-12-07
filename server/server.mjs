@@ -54,7 +54,7 @@ routes.set("/healthz", async () => new Response('{"ok":true}', { headers: { "con
 // ---- static ----
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".xml": "application/xml", ".txt": "text/plain", ".webp": "image/webp" };
 const BLOCK = /^\/(netlify|lib|server|scripts|tests|edge|node_modules|\.git)(\/|$)|^\/(package(-lock)?\.json|Dockerfile|ADMIN-SETUP\.txt|README\.md|DECISIONS-LEDGER\.md|_redirects|vercel\.json)$|\/\./;
-const REDIRECTS = { "/privacy": "/privacy-policy", "/terms": "/terms-of-service" };
+const REDIRECTS = { "/privacy": "/privacy-policy", "/terms": "/terms-of-service", "/tiktok": "/post/", "/tiktok/": "/post/" };
 function staticFile(p) {
   if (BLOCK.test(p)) return null;
   const clean = path.normalize(decodeURIComponent(p)).replace(/^(\.\.[/\\])+/, "");

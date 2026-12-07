@@ -35,6 +35,9 @@ Final decisions only, newest first. One line each: date, decision, why.
 - **X connected (@TakeKashStudios).** X developer console app 33718790, OAuth 2.0 web client, Read and write, callback takekash.com/oauth-callback. X bills from prepaid credits: Post: Create costs $0.015, but $0.200 when the post contains a URL, so X captions carry no links. Balance $0 until the owner adds credits; posts fail until then.
 - **Blocked: LinkedIn.** LinkedIn won't let the account create a company Page yet ("not enough connections"), and the developer app must belong to a Page the owner runs. Retry once the account has more connections.
 
+- **One posting page (PR #96).** TikTok now posts from takekash.com/post next to YouTube, Instagram, Facebook, X and LinkedIn; /tiktok redirects there and the TikTok login returns there. The TikTok-required controls (privacy with no default, Comment/Duet/Stitch, content disclosure, Music Usage / Branded Content declaration, max-length check) show when TikTok is ticked. The TikTok app's Website URL should be https://takekash.com/post.
+- **TikTok sandbox limits found while recording the demo:** the sandbox can't use PULL_FROM_URL (domain verified only on the production app), so TIKTOK_PULL_FROM_URL=0 (file upload) until approval; and an unaudited app can only post to a private TikTok account (unaudited_client_can_only_post_to_private_accounts).
+
 ## Open items (owner)
 
 - TikTok @takekashgaming website still points to the GtaxZombies YouTube channel. TikTok only lets you edit the website link in the mobile app.

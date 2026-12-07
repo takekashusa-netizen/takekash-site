@@ -25,7 +25,7 @@ export default async (req) => {
       return new Response(null, { status: 302, headers: { location: T.authorizeUrl(env().TIKTOK_CLIENT_KEY, state), "set-cookie": T.cookie(sid), "cache-control": "no-store" } });
     }
     if (p === "/api/tiktok/callback") {
-      const back = (q) => new Response(null, { status: 302, headers: { location: `/tiktok/${q}`, "cache-control": "no-store" } });
+      const back = (q) => new Response(null, { status: 302, headers: { location: `/post/${q}`, "cache-control": "no-store" } });  // TikTok lives on the one posting page
       if (!s || !s.state || url.searchParams.get("state") !== s.state) return back("?error=expired");
       if (url.searchParams.get("error")) return back("?error=denied");
       const tokens = await T.exchangeCode(fetch, env(), url.searchParams.get("code"));
