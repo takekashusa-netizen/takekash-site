@@ -26,6 +26,15 @@ Final decisions only, newest first. One line each: date, decision, why.
 - **Domain: wait and see.** takekash.com sits in an older DNSimple account (registry shows paid through 2026-12-14). Owner chose to rely on that account's auto-renew; no backup domain bought. A DNSimple support ticket asking to restore access was sent from takekashusa@gmail.com.
 - **www.takekash.com redirect: blocked.** Needs DNS access in the older DNSimple account.
 
+## 2026-12-07: Direct posting from takekash.com/post
+
+- **Connected:** YouTube (Raquan Gaming channel), Instagram (@takekashgaming), Facebook Page (TakeKash), TikTok sandbox (@takekashgaming). Google Cloud project `takekash`, OAuth client `takekash-web`; Meta app 1583924846453251 with the Instagram and Pages use cases added.
+- **TikTok runs on the sandbox app until approval.** Railway TIKTOK_CLIENT_KEY/SECRET hold the sandbox pair. After approval, swap both back to the production pair (key awmxxmojgt8r931f).
+- **TikTok resubmission:** the app's Website URL moves to https://takekash.com/tiktok (the reviewer saw the old homepage as unfinished); the third-party podcast demo was removed. Pending: a new demo video of the sandbox flow using the owner's own gameplay clip, then submit.
+- **PR #94 (merged):** pasted credential variables are trimmed at boot (a trailing newline in YOUTUBE_CLIENT_ID caused invalid_client). Connected accounts are saved to disk for every platform, the store is keyed on EDGE_SECRET instead of the rotating TikTok secret, and sessions last 30 days with each use renewing them.
+- **X connected (@TakeKashStudios).** X developer console app 33718790, OAuth 2.0 web client, Read and write, callback takekash.com/oauth-callback. X bills from prepaid credits: Post: Create costs $0.015, but $0.200 when the post contains a URL, so X captions carry no links. Balance $0 until the owner adds credits; posts fail until then.
+- **Blocked: LinkedIn.** LinkedIn won't let the account create a company Page yet ("not enough connections"), and the developer app must belong to a Page the owner runs. Retry once the account has more connections.
+
 ## Open items (owner)
 
 - TikTok @takekashgaming website still points to the GtaxZombies YouTube channel. TikTok only lets you edit the website link in the mobile app.
