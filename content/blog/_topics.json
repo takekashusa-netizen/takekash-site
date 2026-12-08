@@ -1,149 +1,150 @@
 {
- "note": "Queue for the automated writer. Take the first item with status \"todo\", write it, set status to \"done\" and add the slug. Add new ideas at the end (from search demand, Clip Club questions, new game seasons).",
- "topics": [
-  {
-   "title": "How to get your first 50 followers on Twitch",
-   "angle": "concrete weekly plan, off-Twitch discovery",
-   "tags": [
-    "growth",
-    "twitch"
-   ],
-   "status": "skipped",
-   "reason": "Already covered by /blog/small-streamer-growth-playbook (off-Twitch discovery + weekly routine) and /blog/twitch-affiliate-requirements (25-follower plan)"
-  },
-  {
-   "title": "Best OBS settings for streaming Warzone",
-   "angle": "encoder, bitrate by upload speed, scaling; verify current OBS version",
-   "tags": [
-    "warzone",
-    "obs"
-   ],
-   "status": "done",
-   "slug": "best-obs-settings-for-warzone"
-  },
-  {
-   "title": "How to stream to Twitch, YouTube and TikTok at the same time",
-   "angle": "multistream options, pros/cons, vertical canvas",
-   "tags": [
-    "multistream",
-    "growth"
-   ],
-   "status": "todo"
-  },
-  {
-   "title": "TikTok vs YouTube Shorts vs Reels for gaming clips",
-   "angle": "where gaming clips grow fastest, posting cadence",
-   "tags": [
-    "clips",
-    "growth"
-   ],
-   "status": "todo"
-  },
-  {
-   "title": "Apex Legends stream title ideas",
-   "angle": "same formula as the Warzone list, Apex modes and ranked",
-   "tags": [
-    "apex",
-    "titles"
-   ],
-   "status": "done",
-   "slug": "apex-legends-stream-title-ideas"
-  },
-  {
-   "title": "NBA 2K27 stream ideas that keep chat busy",
-   "angle": "MyCareer, park, viewer challenges",
-   "tags": [
-    "nba2k",
-    "titles"
-   ],
-   "status": "done",
-   "slug": "nba-2k27-stream-ideas"
-  },
-  {
-   "title": "How to make Twitch panels and overlays look pro on a budget",
-   "angle": "free tools, sizes, what viewers actually look at",
-   "tags": [
-    "overlays",
-    "twitch"
-   ],
-   "status": "todo"
-  },
-  {
-   "title": "How often should small streamers post clips?",
-   "angle": "cadence, batching, one stream to five clips",
-   "tags": [
-    "clips",
-    "growth"
-   ],
-   "status": "done",
-   "slug": "how-often-to-post-clips"
-  },
-  {
-   "title": "Twitch Affiliate requirements and how to hit them faster",
-   "angle": "verify current requirements on Twitch's help site",
-   "tags": [
-    "twitch",
-    "growth"
-   ],
-   "status": "done",
-   "slug": "twitch-affiliate-requirements"
-  },
-  {
-   "title": "How to network with other streamers (raids, collabs, squads)",
-   "angle": "scripts for reaching out, etiquette",
-   "tags": [
-    "community",
-    "growth"
-   ],
-   "status": "done",
-   "slug": "network-with-other-streamers"
-  },
-  {
-   "title": "Best hooks for gaming clips: the first 2 seconds",
-   "angle": "hook types with examples, on-screen text",
-   "tags": [
-    "clips",
-    "hooks"
-   ],
-   "status": "done",
-   "slug": "gaming-clip-hooks"
-  },
-  {
-   "title": "How to use Discord to keep viewers coming back",
-   "angle": "go-live pings, channels that matter, small server setup",
-   "tags": [
-    "community",
-    "discord"
-   ],
-   "status": "todo"
-  },
-  {
-   "title": "Streaming on a laptop: what actually works",
-   "angle": "encoder choice, heat, capture card on laptop",
-   "tags": [
-    "setup",
-    "obs"
-   ],
-   "status": "todo"
-  },
-  {
-   "title": "How to get brand deals as a small streamer",
-   "angle": "media kit, outreach, what brands check",
-   "tags": [
-    "brands",
-    "money"
-   ],
-   "status": "todo"
-  },
-  {
-   "title": "Ways streamers make money before Affiliate",
-   "angle": "clips, YouTube, affiliate links, services",
-   "tags": [
-    "money",
-    "growth"
-   ],
-   "status": "done",
-   "slug": "make-money-streaming-before-affiliate"
-  }
- ]
+  "note": "Queue for the automated writer. Take the first item with status \"todo\", write it, set status to \"done\" and add the slug. Add new ideas at the end (from search demand, Clip Club questions, new game seasons).",
+  "topics": [
+    {
+      "title": "How to get your first 50 followers on Twitch",
+      "angle": "concrete weekly plan, off-Twitch discovery",
+      "tags": [
+        "growth",
+        "twitch"
+      ],
+      "status": "skipped",
+      "reason": "Overlaps small-streamer-growth-playbook (weekly schedule, clips, off-Twitch discovery); not a separate post."
+    },
+    {
+      "title": "Best OBS settings for streaming Warzone",
+      "angle": "encoder, bitrate by upload speed, scaling; verify current OBS version",
+      "tags": [
+        "warzone",
+        "obs"
+      ],
+      "status": "done",
+      "slug": "best-obs-settings-for-warzone"
+    },
+    {
+      "title": "How to stream to Twitch, YouTube and TikTok at the same time",
+      "angle": "multistream options, pros/cons, vertical canvas",
+      "tags": [
+        "multistream",
+        "growth"
+      ],
+      "status": "done",
+      "slug": "multistream-twitch-youtube-tiktok"
+    },
+    {
+      "title": "TikTok vs YouTube Shorts vs Reels for gaming clips",
+      "angle": "where gaming clips grow fastest, posting cadence",
+      "tags": [
+        "clips",
+        "growth"
+      ],
+      "status": "todo"
+    },
+    {
+      "title": "Apex Legends stream title ideas",
+      "angle": "same formula as the Warzone list, Apex modes and ranked",
+      "tags": [
+        "apex",
+        "titles"
+      ],
+      "status": "done",
+      "slug": "apex-legends-stream-title-ideas"
+    },
+    {
+      "title": "NBA 2K27 stream ideas that keep chat busy",
+      "angle": "MyCareer, park, viewer challenges",
+      "tags": [
+        "nba2k",
+        "titles"
+      ],
+      "status": "done",
+      "slug": "nba-2k27-stream-ideas"
+    },
+    {
+      "title": "How to make Twitch panels and overlays look pro on a budget",
+      "angle": "free tools, sizes, what viewers actually look at",
+      "tags": [
+        "overlays",
+        "twitch"
+      ],
+      "status": "todo"
+    },
+    {
+      "title": "How often should small streamers post clips?",
+      "angle": "cadence, batching, one stream to five clips",
+      "tags": [
+        "clips",
+        "growth"
+      ],
+      "status": "done",
+      "slug": "how-often-to-post-clips"
+    },
+    {
+      "title": "Twitch Affiliate requirements and how to hit them faster",
+      "angle": "verify current requirements on Twitch's help site",
+      "tags": [
+        "twitch",
+        "growth"
+      ],
+      "status": "done",
+      "slug": "twitch-affiliate-requirements"
+    },
+    {
+      "title": "How to network with other streamers (raids, collabs, squads)",
+      "angle": "scripts for reaching out, etiquette",
+      "tags": [
+        "community",
+        "growth"
+      ],
+      "status": "done",
+      "slug": "network-with-other-streamers"
+    },
+    {
+      "title": "Best hooks for gaming clips: the first 2 seconds",
+      "angle": "hook types with examples, on-screen text",
+      "tags": [
+        "clips",
+        "hooks"
+      ],
+      "status": "done",
+      "slug": "gaming-clip-hooks"
+    },
+    {
+      "title": "How to use Discord to keep viewers coming back",
+      "angle": "go-live pings, channels that matter, small server setup",
+      "tags": [
+        "community",
+        "discord"
+      ],
+      "status": "todo"
+    },
+    {
+      "title": "Streaming on a laptop: what actually works",
+      "angle": "encoder choice, heat, capture card on laptop",
+      "tags": [
+        "setup",
+        "obs"
+      ],
+      "status": "todo"
+    },
+    {
+      "title": "How to get brand deals as a small streamer",
+      "angle": "media kit, outreach, what brands check",
+      "tags": [
+        "brands",
+        "money"
+      ],
+      "status": "todo"
+    },
+    {
+      "title": "Ways streamers make money before Affiliate",
+      "angle": "clips, YouTube, affiliate links, services",
+      "tags": [
+        "money",
+        "growth"
+      ],
+      "status": "done",
+      "slug": "make-money-streaming-before-affiliate"
+    }
+  ]
 }
