@@ -8,7 +8,8 @@
     "growth",
     "twitch"
    ],
-   "status": "todo"
+   "status": "skipped",
+   "reason": "Already covered by /blog/small-streamer-growth-playbook (off-Twitch discovery + weekly routine) and /blog/twitch-affiliate-requirements (25-follower plan)"
   },
   {
    "title": "Best OBS settings for streaming Warzone",
@@ -17,7 +18,8 @@
     "warzone",
     "obs"
    ],
-   "status": "todo"
+   "status": "done",
+   "slug": "best-obs-settings-for-warzone"
   },
   {
    "title": "How to stream to Twitch, YouTube and TikTok at the same time",
