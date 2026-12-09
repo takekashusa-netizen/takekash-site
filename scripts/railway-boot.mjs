@@ -78,5 +78,7 @@ if (benv.BACKUP_PASSPHRASE && backupForced) {
 else if (benv.BACKUP_PASSPHRASE) console.log("backup: off on Railway, the in-process backup needs more memory than the 512 MB limit (set BACKUP_ON_RAILWAY=on to force it)");
 else console.log("backup: off (add BACKUP_PASSPHRASE to the site settings to turn on nightly backups)");
 const p = spawn(process.execPath, ["server/server.mjs"], { cwd: APP, env, stdio: "inherit" });
-p.on("exit", (c) => process.exit(c ?? 1));
-for (const s of ["SIGTERM", "SIGINT"]) process.on(s, () => p.kill(s));
+// A stop we asked for (deploy replacing this container) is a clean exit, not a crash.
+let stopping = false;
+p.on("exit", (c, sig) => process.exit(stopping ? 0 : (c ?? (sig ? 1 : 1))));
+for (const s of ["SIGTERM", "SIGINT"]) process.on(s, () => { stopping = true; p.kill(s); });

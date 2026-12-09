@@ -156,7 +156,7 @@ async function handleClip(req, res, url) {
   return req.method === "HEAD" ? res.end() : fs.createReadStream(file).pipe(res);
 }
 
-http.createServer(async (req, res) => {
+const httpServer = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
     // one canonical host: www.takekash.com -> takekash.com
@@ -195,4 +195,12 @@ http.createServer(async (req, res) => {
 }).listen(PORT, HOST, () => {
   console.log(`site listening on ${HOST}:${PORT} (${routes.size} api routes)`);
   if (process.env.SCHEDULER !== "off") startScheduler(scheduled);
+});
+// Railway stops the old container with SIGTERM on every deploy. Without a handler Node dies by the signal (no exit code),
+// which Railway reports as "Deployment crashed" (emails on 2026-12-08). Close cleanly and exit 0; force after 8 s.
+for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => {
+  console.log(`site: ${sig} received, closing`);
+  httpServer.close(() => process.exit(0));
+  httpServer.closeAllConnections?.();
+  setTimeout(() => process.exit(0), 8000).unref();
 });

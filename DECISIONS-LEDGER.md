@@ -45,3 +45,8 @@ Final decisions only, newest first. One line each: date, decision, why.
 - LinkedIn profile photo must be uploaded by hand.
 - Seobility re-run due 2026-12-06 when free checks reset (scheduled).
 - Growth plan: connect TikTok analytics and Instagram insights, name the Cam Capone News podcast host, create niche accounts, reply 'go' before any posting.
+
+## 2026-12-09 — "Deployment crashed" emails on every deploy
+- Cause: Railway stops the old container with SIGTERM on each deploy. server.mjs had no handler, so Node died by signal; railway-boot.mjs turned the missing exit code into exit(1), which Railway reports as a crash (emails Dec 8 19:46 and 21:22 UTC). The site itself stayed up (latest deploy SUCCESS, homepage verified).
+- Fix: server closes and exits 0 on SIGTERM/SIGINT (forced after 8 s); the boot wrapper exits 0 when the stop was requested.
+- Safeguard: tests/graceful-stop.test.mjs fails if the site ever exits by signal again; it runs in the daily test swarm.
