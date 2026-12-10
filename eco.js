@@ -1,15 +1,21 @@
-/* TakeKash engine: one switcher on top, three doors at the bottom of every page.
-   Shop (our products) -> Gear (Steals & Deals affiliate picks) -> Watch (the content) -> back to Shop. */
+/* TakeKash engine: one section bar on top and section doors at the bottom of every page.
+   Sections: Creators, Business, Shop, Gear deals, Watch, Learn. Each section has a hub page that lists everything in it. */
 (function () {
   if (window.__tkEco) return; window.__tkEco = 1;
+  /* The site's sections. Every page belongs to one; the bar on top and the doors at the bottom come from this list.
+     Keep in sync with tests/sections.test.mjs (it fails if a page in the sitemap isn't reachable from a section). */
   var P = [
-    { k: "shop", href: "/shop", label: "Shop", t: "Shop TakeKash", d: "Clips, overlays, SEO tools, prompt packs and AI agents. Clips from $5 a month." },
-    { k: "deals", href: "/deals", label: "Gear deals", t: "Steals & Deals", d: "The headsets, mics, chairs and webcams worth buying, at the best price today." },
-    { k: "watch", href: "/watch", label: "Watch", t: "Watch GtaxZombies", d: "Live Warzone, Apex, 2K and MW4, plus the clips that made it to TikTok and YouTube." },
-    { k: "guides", href: "/guides", label: "Guides", t: "Creator guides & blog", d: "Gear guides, growth playbooks and title ideas to grow your stream from zero." }
+    { k: "creators", href: "/creators", label: "Creators", t: "For creators & streamers", d: "Clip Club from $5 a month, free stream clips, SEO Studio, the Upload Kit and free tools.",
+      m: /^\/(creators|clip-studio|stream-clips|tools|seo|kit|growth-kit|post|partners|editflow-app)(\/|$)/ },
+    { k: "business", href: "/business", label: "Business", t: "For businesses & professionals", d: "Clips for professionals, churches, public meetings, webinars and events, plus AI agents from $100 a month.",
+      m: /^\/(business|pros|agents|keynote-clips|webinar-clips|podcast-clips|conference-clips|course-clips|meeting-clips|sermon-clips|events|build|brands|press|contact)(\/|$)/ },
+    { k: "shop", href: "/shop", label: "Shop", t: "Shop TakeKash", d: "Clips, overlays, SEO tools, prompt packs and AI agents, all in one place.", m: /^\/(shop|store|ebooks)(\/|$)/ },
+    { k: "deals", href: "/deals", label: "Gear deals", t: "Steals & Deals", d: "The headsets, mics, chairs and webcams worth buying, at the best price today.", m: /^\/deals(\/|$)/ },
+    { k: "watch", href: "/watch", label: "Watch", t: "Watch GtaxZombies", d: "Live Warzone, Apex, 2K and MW4, plus the clips that made it to TikTok and YouTube.", m: /^\/watch(\/|$)/ },
+    { k: "guides", href: "/guides", label: "Learn", t: "Guides & blog", d: "Gear guides, growth playbooks and title ideas to grow your stream from zero.", m: /^\/(guides|blog)(\/|$)/ }
   ];
   var path = location.pathname.replace(/\/+$/, "") || "/";
-  var here = path === "/deals" ? "deals" : path === "/watch" || path === "/brands" ? "watch" : (path.indexOf("/guides") === 0 || path.indexOf("/blog") === 0) ? "guides" : "shop";
+  var here = (P.filter(function (p) { return p.m.test(path); })[0] || {}).k || "";
   var pill = here;
   var css = ".tkx{font:600 13px/1 Poppins,Inter,system-ui,sans-serif;background:#0E1114;border-bottom:1px solid #2A3137;display:flex;justify-content:center;gap:4px;padding:6px 8px;position:relative;z-index:5;flex-wrap:wrap}" +
     ".tkx a{color:#C9D0D4;text-decoration:none;padding:8px 12px;border-radius:999px}.tkx a:hover{color:#fff;background:#1d2328}.tkx a.on{background:#E8452F;color:#fff}" +
@@ -84,16 +90,17 @@
     document.body.insertBefore(bar, document.body.firstChild);
     var doors = P.filter(function (p) { return p.k !== pill; });
     var box = document.createElement("section"); box.className = "tkd";
-    box.innerHTML = "<h4>Keep going</h4><div class=\"g\">" + doors.map(function (p) { return '<a href="' + p.href + '" data-door="' + p.k + '"><b>' + p.t + "</b><span>" + p.d + "</span><i>Open →</i></a>"; }).join("") + "</div>" + (here === "shop" ? "" : '<div data-ad-slot="strip"></div>');
+    box.innerHTML = "<h4>Keep going</h4><div class=\"g\">" + doors.map(function (p) { return '<a href="' + p.href + '" data-door="' + p.k + '"><b>' + p.t + "</b><span>" + p.d + "</span><i>Open →</i></a>"; }).join("") + "</div>" + (["deals", "watch", "guides"].indexOf(here) >= 0 || path === "/brands" ? '<div data-ad-slot="strip"></div>' : "");
     var foot = document.querySelector("footer"); (foot && foot.parentNode ? foot.parentNode.insertBefore(box, foot) : document.body.appendChild(box));
     document.addEventListener("click", function (e) {
       if (!e.target.closest) return;
       var ad = e.target.closest("[data-ad]"); if (ad && ad.getAttribute("data-ad-id")) adEvent(ad.getAttribute("data-ad-id"), "click"); if (ad) { track(ad.classList.contains("house") ? "site_ad_request" : "ad_click_" + ad.getAttribute("data-ad")); return; }
       var aff = e.target.closest('a[rel~="sponsored"]'); if (aff && /amazon\./.test(aff.href)) { track(here === "guides" ? "aff_click_guides" : "aff_click_deals"); return; }
-      var a = e.target.closest("[data-door],.tkx a"); if (a) track("eco_" + here + "_to_" + (a.getAttribute("data-door") || a.textContent.trim().toLowerCase().replace(/\s+/g, "_")));
+      var a = e.target.closest("[data-door],.tkx a"); if (a && here) track("eco_" + here + "_to_" + (a.getAttribute("data-door") || a.textContent.trim().toLowerCase().replace(/\s+/g, "_")));
     });
     if (["shop", "deals", "watch", "guides"].indexOf(here) >= 0 && (path === "/" + here || here === "guides")) track("page_" + here);
     if (path === "/brands") track("page_brands");
+    if (path === "/creators" || path === "/business") track("page_" + path.slice(1));
     slots();
     kitBox();
     // the TakeKash assistant on every page that runs the engine

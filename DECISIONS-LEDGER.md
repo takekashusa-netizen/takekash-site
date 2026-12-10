@@ -50,3 +50,20 @@ Final decisions only, newest first. One line each: date, decision, why.
 - Cause: Railway stops the old container with SIGTERM on each deploy. server.mjs had no handler, so Node died by signal; railway-boot.mjs turned the missing exit code into exit(1), which Railway reports as a crash (emails Dec 8 19:46 and 21:22 UTC). The site itself stayed up (latest deploy SUCCESS, homepage verified).
 - Fix: server closes and exits 0 on SIGTERM/SIGINT (forced after 8 s); the boot wrapper exits 0 when the stop was requested.
 - Safeguard: tests/graceful-stop.test.mjs fails if the site ever exits by signal again; it runs in the daily test swarm.
+
+## 2026-12-10: Professional funnel at takekash.com/pros
+- **Why:** owner moved outreach to qualified, high-value buyers ("make rich people's jobs easier"). Fridays now email founders, financial advisors, real estate teams, attorneys, practice owners, coaches and speakers. The site spoke mostly to streamers, so these leads had nowhere credible to land.
+- **Page:** /pros covers who it's for, how it works (send link, we pick moments, a person checks every clip, you approve), the $100/mo Clip Agent (existing Business Agent Starter Stripe link), a free 3-clip sample form and FAQ. It promises only what the system does: clips go to the client and their compliance reviewer before anything posts, setup within 72 hours, volume set during setup. No invented results.
+- **Funnel wiring:** sample requests from /pros are tagged `seg: "pro"` and run in talk mode. The owner gets a "PRO LEAD" email on request and again on delivery (follow up in 2 days). Professionals get an approval-first delivery email with one next step (/pros#plan) and no creator upsells. The Clip Agent brief now asks who approves clips and offers LinkedIn, and the client plan states the approval step. Funnel counters: page_pros, pros_buy_click, pros_request, pros_delivered.
+- **Links:** homepage card and footer, /agents, sitemap, chat assistant.
+- **Safeguard:** tests/pros-funnel.test.mjs (20 checks) fails if any step comes unwired.
+- **Outreach:** professional emails link to https://takekash.com/pros?utm_source=outreach so visits and orders count under "outreach".
+
+## 2026-12-10: takekash.com organized into six sections
+- **Why:** owner: "compile TakeKash into sections so it's not a maze." The homepage nav had 10 mixed links (SEO Studio, Upload Kit, events, partners, ebooks, Clip Studio, Done for you...), the shared bar only knew Shop/Gear/Watch/Guides, and business pages had no home.
+- **Sections:** Creators, Business, Shop, Gear deals, Watch, Learn. eco.js holds the one list (key, hub, page pattern): the bar on top of every page highlights the current section, and the doors at the bottom open the others.
+- **New hubs:** /creators (clips, post and grow, earn, learn) and /business (professionals, clips by what you record, AI agents and builds, advertise/press/contact). Shop, Gear deals, Watch and Learn keep their existing hubs.
+- **Homepage:** nav is now Creators · Business · Shop · Watch · Learn · Pricing · Get my clips. "Pick your section" shows six section cards. The footer lists the sections.
+- **Ad strip** shows only on Gear deals, Watch, Learn and /brands, as before; never on business pages.
+- **Tracking:** eco_{section}_to_{section} now covers creators/business/learn; page_creators and page_business added.
+- **Safeguard:** tests/sections.test.mjs fails if a sitemap page belongs to no section (or two), isn't linked from the homepage or a hub, or the homepage nav grows past 7 items. New pages must be added to a section to ship.
