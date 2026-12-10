@@ -1,0 +1,36 @@
+// node tests/archive.test.mjs — permanent analytics archive: rollup, backfill, past days final, CSV, unsent rows
+import { createRequire } from "module"; const require = createRequire(import.meta.url);
+const archive = require("../lib/archive.cjs"); const A = require("../lib/analytics.cjs");
+import fs from "fs";
+let pass = 0; const ok = (c, m) => { if (!c) { console.error("FAIL:", m); process.exit(1); } pass++; console.log("ok -", m); };
+const mem = () => { const m = new Map(); return { m, async get(k) { return m.has(k) ? JSON.parse(m.get(k)) : null; }, async setJSON(k, v) { m.set(k, JSON.stringify(v)); }, async list({ prefix = "" } = {}) { return { blobs: [...m.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })) }; } }; };
+const funnelStore = mem(), analyticsStore = mem(), archiveStore = mem();
+await funnelStore.setJSON("day:2026-12-01", { page_home: 5, src_outreach: 2 });
+await funnelStore.setJSON("day:2026-12-09", { page_pros: 3 });
+await funnelStore.setJSON("day:2026-12-10", { page_home: 1 });                     // today: not archived yet
+const ch = A.CHANNELS[0];
+await analyticsStore.setJSON(`snap:${ch.id}:2026-12-09`, { videos: { a: 10, b: 30 } });
+const now = Date.parse("2026-12-10T06:17:00Z");
+const added = await archive.run({ funnelStore, analyticsStore, archiveStore }, now);
+ok(added.join() === "2026-12-01,2026-12-09", "backfills past days, archives yesterday, skips today");
+const y = await archiveStore.get("day:2026-12-09");
+ok(y.funnel.page_pros === 3 && y.youtube[ch.name].views === 40 && y.youtube[ch.name].videos === 2, "rollup keeps funnel counts and YouTube view totals");
+await funnelStore.setJSON("day:2026-12-01", { page_home: 999 });
+await archive.run({ funnelStore, analyticsStore, archiveStore }, now);
+ok((await archiveStore.get("day:2026-12-01")).funnel.page_home === 5, "past archived days are final (never rewritten)");
+const csv = archive.toCSV(await archive.all(archiveStore));
+const lines = csv.trim().split("\n");
+ok(lines[0].startsWith("day,") && lines[0].includes("funnel.page_home") && lines[0].includes(`youtube.${ch.name}.views`), "CSV header has funnel and YouTube columns");
+ok(lines.length === 3 && lines[1].startsWith("2026-12-01,") && /,0(,|$)/.test(lines[1]), "one CSV row per day; missing counters are 0");
+ok((await archive.all(archiveStore, { from: "2026-12-05" })).length === 1, "date range filter");
+let u = await archive.unsent(archiveStore);
+ok(u.rows.length === 2 && u.mark === "2026-12-09", "all rows unsent at first");
+await archiveStore.setJSON("meta:lastEmailed", { day: u.mark });
+u = await archive.unsent(archiveStore);
+ok(u.rows.length === 0 && u.mark === null, "emailed rows are not sent twice");
+let bad = false; try { await archive.rollup({ funnelStore, analyticsStore }, "../x"); } catch { bad = true; } ok(bad, "bad day refused");
+const fn = fs.readFileSync(new URL("../netlify/functions/archive.mjs", import.meta.url), "utf8");
+ok(/isOwner/.test(fn) && /401/.test(fn), "export endpoint is owner only");
+ok(/schedule: "17 6 \* \* \*"/.test(fs.readFileSync(new URL("../netlify/functions/archive-run.mjs", import.meta.url), "utf8")), "archive runs daily");
+ok(!fs.readFileSync(new URL("../lib/archive.cjs", import.meta.url), "utf8").includes(".delete("), "archive never deletes");
+console.log(`archive: ${pass} checks passed`);
