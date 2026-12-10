@@ -10,7 +10,7 @@ ok(ct({ kind: "gaming" }) === "gaming", "explicit gaming");
 ok(ct({ kind: "PODCAST" }) === "podcast", "explicit podcast, any case");
 ok(ct({ kind: "bogus", referer: "https://takekash.com/stream-clips/" }) === "gaming", "bad kind falls back to the page");
 ok(ct({ referer: "https://takekash.com/stream-clips" }) === "gaming", "stream page = gaming");
-for (const p of ["podcast-clips", "webinar-clips", "keynote-clips", "conference-clips", "course-clips", "events"]) ok(ct({ referer: `https://takekash.com/${p}/` }) === "podcast", `${p} = podcast`);
+for (const p of ["podcast-clips", "webinar-clips", "keynote-clips", "conference-clips", "course-clips", "events", "pros"]) ok(ct({ referer: `https://takekash.com/${p}/` }) === "podcast", `${p} = podcast`);
 ok(ct({ referer: "https://takekash.com/" }) === null, "homepage: engine decides from the link");
 ok(ct({ referer: "not a url" }) === null && ct({}) === null, "no referer: engine decides");
 const { privateKey } = crypto.generateKeyPairSync("ed25519");
