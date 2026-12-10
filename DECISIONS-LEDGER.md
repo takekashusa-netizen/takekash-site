@@ -73,3 +73,9 @@ Final decisions only, newest first. One line each: date, decision, why.
 - Off-machine copy: every Sunday the owner gets the not-yet-emailed days as CSV by email, so Gmail holds a full copy even if the Mac disk fails (the encrypted backups only keep about 30 days).
 - Export: `GET /api/archive?format=csv` (owner sign-in) gives the whole history as a spreadsheet; `from`/`to` narrow it.
 - Outreach, reply and funding stats live in the Drive outreach log; the daily reply-triage task adds a dated stats block there.
+
+## 2026-12-10 — 5 posts a day, lead with the winner, year-over-year tracking
+- Autopilot posts 5 times a day per account (was 3). Every topic has 5 default times (Central); times proven by real views replace defaults once a time has 3+ measured posts.
+- Lead with the winner: the topic with the best average views gets the earliest open slots, and the weekly summary reports the single top post (topic, hook line, hour, hashtags) as the template to copy. Hooks already favor the proven best one, with 20% exploration so new hooks still get tested.
+- Schedule horizon stays 6 days: clip links from storage expire after 7 days, so the queue refills continuously instead of booking months ahead. Booking months ahead needs permanent clip links (a Mac pipeline change) — next step when the Mac is linked.
+- Analytics archive adds year over year: `/api/archive?compare=yoy` (default last 7 days vs the same dates last year), and the Sunday email includes the comparison. Real comparisons start once the archive is a year old (Dec 2027); until then it says so.

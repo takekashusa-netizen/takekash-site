@@ -33,4 +33,13 @@ const fn = fs.readFileSync(new URL("../netlify/functions/archive.mjs", import.me
 ok(/isOwner/.test(fn) && /401/.test(fn), "export endpoint is owner only");
 ok(/schedule: "17 6 \* \* \*"/.test(fs.readFileSync(new URL("../netlify/functions/archive-run.mjs", import.meta.url), "utf8")), "archive runs daily");
 ok(!fs.readFileSync(new URL("../lib/archive.cjs", import.meta.url), "utf8").includes(".delete("), "archive never deletes");
+const ys = mem();
+await ys.setJSON("day:2025-12-01", { day: "2025-12-01", funnel: { page_home: 10, purchase: 1 }, youtube: { "@gtaxzombies": { videos: 15, views: 1000 } } });
+await ys.setJSON("day:2026-12-01", { day: "2026-12-01", funnel: { page_home: 15, clip_request: 2 }, youtube: { "@gtaxzombies": { videos: 15, views: 1500 } } });
+const Y = await archive.yoy(ys, "2026-12-01", "2026-12-07");
+ok(Y.lastYearRange.from === "2025-12-01" && Y.days.thisYear === 1 && Y.days.lastYear === 1, "year over year uses the same dates one year earlier");
+ok(Y.metrics["funnel.page_home"].change === 50 && Y.metrics["funnel.purchase"].change === -100 && Y.metrics["funnel.clip_request"].change === null, "percent change per metric; new metrics marked null");
+ok(Y.metrics["youtube.@gtaxzombies.views"].change === 50, "YouTube views compared year over year");
+let badR = false; try { await archive.yoy(ys, "x", "2026-12-07"); } catch { badR = true; } ok(badR, "bad range refused");
+ok(/compare.*yoy/.test(fn) && /yoyHtml/.test(fs.readFileSync(new URL("../netlify/functions/archive-run.mjs", import.meta.url), "utf8")), "endpoint and weekly email include year over year");
 console.log(`archive: ${pass} checks passed`);
