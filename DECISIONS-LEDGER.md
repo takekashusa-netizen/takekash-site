@@ -67,3 +67,9 @@ Final decisions only, newest first. One line each: date, decision, why.
 - **Ad strip** shows only on Gear deals, Watch, Learn and /brands, as before; never on business pages.
 - **Tracking:** eco_{section}_to_{section} now covers creators/business/learn; page_creators and page_business added.
 - **Safeguard:** tests/sections.test.mjs fails if a sitemap page belongs to no section (or two), isn't linked from the homepage or a hub, or the homepage nav grows past 7 items. New pages must be added to a section to ship.
+
+## 2026-12-10 — Permanent analytics archive
+- Decision: keep every day of analytics forever for long-range research. New `lib/archive.cjs` + `archive-run` (daily 06:17 UTC) roll each finished day's site funnel counters and YouTube view totals into the `archive` store; past days are final and the archive never deletes. The first run backfills every day the funnel store already has.
+- Off-machine copy: every Sunday the owner gets the not-yet-emailed days as CSV by email, so Gmail holds a full copy even if the Mac disk fails (the encrypted backups only keep about 30 days).
+- Export: `GET /api/archive?format=csv` (owner sign-in) gives the whole history as a spreadsheet; `from`/`to` narrow it.
+- Outreach, reply and funding stats live in the Drive outreach log; the daily reply-triage task adds a dated stats block there.
