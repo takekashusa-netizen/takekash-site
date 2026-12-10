@@ -27,14 +27,20 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 // Keep in sync with HOST_RE in autoclip-pipeline worker/actions_customer_job.py (same list, same order).
 const VIDEO_HOSTS = /^(www\.|m\.|clips\.|player\.|web\.|[a-z0-9-]+\.)?(twitch\.tv|kick\.com|youtube\.com|youtu\.be|vimeo\.com|facebook\.com|fb\.watch|instagram\.com|tiktok\.com|x\.com|twitter\.com|rumble\.com|dailymotion\.com|linkedin\.com|loom\.com|zoom\.us|streamable\.com|drive\.google\.com|dropbox\.com|dl\.dropboxusercontent\.com)$/i;
 
+// Professional leads (takekash.com/pros) are high-value: the order is tagged so delivery and follow-up speak to them.
+export function isPro({ seg, referer } = {}) {
+  if (seg === "pro") return true;
+  try { return /^\/pros(\/|$)/.test(new URL(String(referer || "")).pathname); } catch { return false; }
+}
+
 const sendEmail = (env, to, subject, html, replyTo) => mail.send(env, { to, subject, html, replyTo });   // one mail layer
 
 export default async (req, context) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
   if (req.method !== "POST") return json(req, 405, { error: "Method not allowed" });
   await access.ensureSigningSecret(getStore("keys"));   // self-made key when no env secret is set
-  let url, email, ut, src, acct, ref, kind;
-  try { ({ url, email, ut, src, acct, ref, kind } = await req.json()); } catch { return json(req, 400, { error: "Invalid request." }); }
+  let url, email, ut, src, acct, ref, kind, seg;
+  try { ({ url, email, ut, src, acct, ref, kind, seg } = await req.json()); } catch { return json(req, 400, { error: "Invalid request." }); }
   email = String(email || "").trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254) return json(req, 400, { error: "Enter a valid email." });
   if (String(url || "").startsWith("upload://")) {           // their own uploaded file (instant service)
@@ -66,7 +72,9 @@ export default async (req, context) => {
   let partner = null;
   try { partner = ref ? await partners.credit(getStore("partners"), ref, { id, email }) : null; } catch (e) { console.error("partner credit failed", e); }
   const ct = D.contentTypeFor({ kind, referer: req.headers.get("referer") });
-  await store.setJSON(`req:${id}`, T.step({ id, url, email, at: new Date().toISOString(), status: "awaiting_confirm", ...(source ? { source } : {}), ...(ct ? { ct } : {}),
+  const pro = isPro({ seg, referer: req.headers.get("referer") });   // came from /pros: busy professionals get a personal follow-up
+  if (pro) await funnel.track(getStore("funnel"), "pros_request");
+  await store.setJSON(`req:${id}`, T.step({ id, url, email, at: new Date().toISOString(), status: "awaiting_confirm", ...(source ? { source } : {}), ...(ct ? { ct } : {}), ...(pro ? { seg: "pro" } : {}),
     ...(/^[a-z0-9-]{2,60}$/.test(String(acct || "")) ? { acct } : {}), ...(partner ? { partner: partner.code } : {}) }, "requested"));
   try { await portal.indexJob(store, email, id); } catch (e) { console.error("portal index failed", e); }   // customer portal: jobs per email
   const origin = ORIGINS.has(req.headers.get("origin")) ? req.headers.get("origin") : (process.env.SITE_URL || "https://takekash.netlify.app");
@@ -81,6 +89,11 @@ export default async (req, context) => {
   } catch (e) {
     console.error("confirm email failed", e);
     return json(req, 502, { error: "We couldn't email you right now." });
+  }
+  if (pro) {   // owner hears about every professional lead right away (never blocks the customer)
+    try { await sendEmail(env, access.ownerEmail(env), `PRO LEAD: free sample requested by ${email}`,
+      `<p>A professional asked for 3 free clips from /pros.</p><p>Email: ${esc(email)}<br>Video: ${url.startsWith("upload://") ? "uploaded file" : `<a href="${esc(url)}">${esc(url)}</a>`}${source ? `<br>Source: ${esc(source)}` : ""}</p><p>Their clips start once they confirm from their inbox. You'll get another email when the clips are delivered, so you can follow up personally.</p>`); }
+    catch (e) { console.error("pro lead alert failed", e); }
   }
   return json(req, 200, { ok: true, message: "Check your email and tap Confirm to start your clips." });
 };

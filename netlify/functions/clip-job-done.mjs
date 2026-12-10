@@ -10,6 +10,15 @@ import D from "../../lib/seo/delivery.cjs";
 
 const json = (s, b) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// Delivery email for professionals (takekash.com/pros): approval-first, no creator upsells, one clear next step.
+export function proDeliveryHtml({ delivered, url, download, site = "https://takekash.com" }) {
+  const from = String(url).startsWith("upload://") ? "your video" : `<a href="${esc(url)}">your video</a>`;
+  return `<p>Your ${delivered} free clip${delivered === 1 ? " is" : "s are"} ready from ${from}. Each one was checked by a person before it reached you:</p>` +
+    `<p><a href="${esc(download)}"><b>Review your clips →</b></a></p><p>The link works for 7 days. Nothing has been posted anywhere. They're yours to approve, share with your compliance reviewer, or post.</p>` +
+    `<p>Want this for every video you record? The Clip Agent turns each new video into clips on a steady schedule, sent to you to approve first. It's $100 a month, set up within 72 hours, cancel anytime:</p>` +
+    `<p><a href="${site}/pros#plan"><b>Start the Clip Agent →</b></a></p><p>Questions, or want the clips cut differently? Just reply to this email.</p><p>GtaxZombies, TakeKash</p>`;
+}
+
 const sendEmail = (env, to, subject, html) => mail.send(env, { to, subject, html });   // one mail layer: own relay | Resend | log
 
 export default async (req) => {
@@ -43,7 +52,14 @@ export default async (req) => {
   await funnel.track(getStore("funnel"), r.status === "delivered" ? "clip_delivered" : "clip_failed");
 
   try {
-    if (r.status === "delivered") {
+    if (r.status === "delivered" && r.seg === "pro") {   // professionals: approval-first wording and the next step
+      const site = (process.env.SITE_URL && !/netlify\.app/.test(process.env.SITE_URL) ? process.env.SITE_URL : "https://takekash.com").replace(/\/$/, "");
+      await sendEmail(env, r.email, `Your ${delivered} free clip${delivered === 1 ? "" : "s"} are ready to review`, proDeliveryHtml({ delivered, url: r.url, download: p.download, site }));
+      await funnel.track(getStore("funnel"), "pros_delivered");
+      try { await sendEmail(env, access.ownerEmail(env), `PRO LEAD: clips delivered to ${r.email}`,
+        `<p>${delivered} free clip(s) were delivered to ${esc(r.email)} from <a href="${esc(r.url)}">${esc(r.url)}</a>.</p><p>Follow up personally in 2 days if they haven't replied or started the Clip Agent ($100/mo). They came from /pros${r.source ? ` via ${esc(r.source)}` : ""}.</p>`); }
+      catch (e) { console.error("pro delivered alert failed", e); }
+    } else if (r.status === "delivered") {
       await sendEmail(env, r.email, `Your ${delivered} clip${delivered === 1 ? "" : "s"} are ready`,
         `<p>Your clips from ${String(r.url).startsWith("upload://") ? "your video" : `<a href="${esc(r.url)}">this stream</a>`} are ready:</p><p><a href="${esc(p.download)}"><b>Download your clips →</b></a></p><p>The link works for 7 days. Need titles, captions and hashtags? Use <a href="${process.env.SITE_URL || "https://takekash.netlify.app"}/seo">SEO Studio</a> or the <a href="${process.env.SITE_URL || "https://takekash.netlify.app"}/kit">Upload Kit</a>.</p><p>Know a creator who needs clips? Get your link at <a href="${process.env.SITE_URL || "https://takekash.netlify.app"}/partners?ref=email">takekash.com/partners</a>: you both get 3 extra clips.</p><p>— TakeKash</p>`);
     } else {
