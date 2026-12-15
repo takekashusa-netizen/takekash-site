@@ -8,7 +8,7 @@ const read = (f) => fs.readFileSync(path.join(root, f), "utf8");
 // Sections as eco.js defines them (key, hub link, page pattern).
 const eco = read("eco.js");
 const sections = [...eco.matchAll(/\{ k: "([a-z]+)", href: "([^"]+)", label: "([^"]+)"[\s\S]*?m: (\/[^\n]*?\/) \}/g)].map((m) => ({ k: m[1], href: m[2], label: m[3], re: new RegExp(m[4].slice(1, -1)) }));
-ok(sections.map((s) => s.label).join(",") === "Creators,Business,Shop,Gear deals,Watch,Learn", "six sections: Creators, Business, Shop, Gear deals, Watch, Learn");
+ok(sections.map((s) => s.label).join(",") === "Creators,Business,Shop,Watch,Learn", "five sections: Creators, Business, Shop, Watch, Learn");
 for (const s of sections) ok(fs.existsSync(path.join(root, s.href.slice(1), "index.html")), `${s.label} has a hub page at ${s.href}`);
 
 // Everything linked from the homepage and the hubs.
