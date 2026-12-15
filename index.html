@@ -11,7 +11,6 @@
   <meta property="og:title" content="TakeKash — Long Videos Into Short, High-Impact Clips"/>
   <meta property="og:description" content="Streams, podcasts and YouTube videos cut into ready-to-post Shorts, Reels and TikToks. First 3 clips free."/>
   <meta property="og:image" content="https://takekash.com/og/home.png"/><meta name="twitter:card" content="summary_large_image"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="https://takekash.com/og/home.png">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root{--bg:#080808;--bg2:#0f0f0f;--bg3:#1a1a1a;--gold:#f5a623;--gold2:#e8940f;--green:#00ff88;--text:#f0f0f0;--muted:#666;--border:#1e1e1e;--r:6px}
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -173,8 +172,8 @@
     <canvas id="hero-canvas"></canvas>
     <div class="hero-content">
       <div class="hero-badge">FOR STREAMERS, PODCASTS &amp; YOUTUBERS</div>
-      <h1>Your long videos, <em>cut into short, high-impact clips.</em></h1>
-      <p>Upload your long video or send a link. We find the moments worth watching, the plays, reactions and quotable lines, cut the dead time, and send back short, high-impact vertical clips with captions, titles and hashtags for TikTok, Reels and Shorts.</p>
+      <h1>Services engineered to run flawlessly, <em>fixed in a few clicks.</em></h1>
+      <p>We optimize the problems that slow your content down and automate the workflow around them. Start with clips: upload a long video or send a link, and we send back short, high-impact vertical clips with captions, titles and hashtags for TikTok, Reels and Shorts.</p>
       <form class="url-form stack" id="clip-form" onsubmit="return requestClips(event)">
         <div class="src-tabs" role="tablist" id="src-tabs" hidden><button type="button" class="src-tab on" data-src="file">Upload a file <small>fastest</small></button><button type="button" class="src-tab" data-src="link">Paste a link</button></div>
         <label class="file-drop" id="file-drop" hidden><input type="file" id="hero-file" accept="video/mp4,video/quicktime,video/x-matroska,video/webm,video/x-m4v"/><span id="file-label">Tap to choose your video (MP4, MOV, up to 5 GB)</span></label>
@@ -321,41 +320,58 @@
 </div>
 
 <script>
-// THREE.JS PARTICLE FIELD
+// 4D HERO: a tesseract turning through four dimensions in the site colours.
+// Always moving, follows the pointer, no external library.
 (function(){
   const c=document.getElementById('hero-canvas');
-  if(!c||typeof THREE==='undefined')return;
-  const r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});
-  r.setPixelRatio(Math.min(devicePixelRatio,2));
-  r.setSize(innerWidth,innerHeight);
-  const s=new THREE.Scene();
-  const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.1,100);
-  cam.position.z=3;
-  const N=900,geo=new THREE.BufferGeometry();
-  const pos=new Float32Array(N*3),col=new Float32Array(N*3);
-  for(let i=0;i<N;i++){
-    pos[i*3]=(Math.random()-.5)*14;pos[i*3+1]=(Math.random()-.5)*9;pos[i*3+2]=(Math.random()-.5)*7;
-    const g=Math.random()>.65;
-    col[i*3]=g?.96:.05;col[i*3+1]=g?.65:.85;col[i*3+2]=g?.14:.35;
-  }
-  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
-  geo.setAttribute('color',new THREE.BufferAttribute(col,3));
-  const pts=new THREE.Points(geo,new THREE.PointsMaterial({size:.035,vertexColors:true,transparent:true,opacity:.65}));
-  s.add(pts);
-  let mx=0,my=0;
-  document.addEventListener('mousemove',e=>{mx=(e.clientX/innerWidth-.5)*.25;my=(e.clientY/innerHeight-.5)*.15;});
-  let f=0,running=true;
-  function tick(){
+  if(!c)return;
+  const ctx=c.getContext('2d');
+  let W=0,H=0;
+  function size(){const d=Math.min(devicePixelRatio||1,2);W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;ctx.setTransform(d,0,0,d,0,0);}
+  size();addEventListener('resize',size);
+  const V=[];for(let i=0;i<16;i++)V.push([i&1?1:-1,i&2?1:-1,i&4?1:-1,i&8?1:-1]);
+  const E=[];for(let i=0;i<16;i++)for(let j=i+1;j<16;j++){let d=0;for(let k=0;k<4;k++)if(V[i][k]!==V[j][k])d++;if(d===1)E.push([i,j]);}
+  function rot(p,i,j,t){const co=Math.cos(t),si=Math.sin(t),q=p.slice();q[i]=p[i]*co-p[j]*si;q[j]=p[i]*si+p[j]*co;return q;}
+  let mx=0,my=0,tx=0,ty=0;
+  const host=c.parentElement;
+  host.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();tx=(e.clientX-r.left)/r.width-.5;ty=(e.clientY-r.top)/r.height-.5;});
+  host.addEventListener('pointerleave',()=>{tx=0;ty=0;});
+  let T=0,last=performance.now(),running=true;
+  function frame(now){
     if(!running)return;
     if(!document.getElementById('page-home').classList.contains('active')){running=false;return;}
-    requestAnimationFrame(tick);f++;
-    pts.rotation.y+=.0003+mx*.008;pts.rotation.x+=.0001+my*.008;
-    pts.rotation.z=Math.sin(f*.001)*.04;
-    r.render(s,cam);
+    requestAnimationFrame(frame);
+    const dt=Math.min((now-last)/1000,.05);last=now;T+=dt;
+    mx+=(tx-mx)*.05;my+=(ty-my)*.05;
+    const aXW=T*.45+mx*2.2,aYZ=T*.3+my*2.2,aZW=T*.21,aXY=T*.12;
+    ctx.clearRect(0,0,W,H);
+    const cx=W/2,cy=H/2,R=Math.min(W,H)*.42;
+    const P=V.map(v=>{
+      let p=rot(v,0,3,aXW);p=rot(p,1,2,aYZ);p=rot(p,2,3,aZW);p=rot(p,0,1,aXY);
+      const f=1/(2.6-p[3]);
+      const x=p[0]*f,y=p[1]*f,z=p[2]*f;
+      const g=1/(3.2-z);
+      return{x:cx+x*g*R*2.2,y:cy+y*g*R*2.2,z:z};
+    });
+    ctx.lineWidth=1.2;
+    E.forEach(([a,b],idx)=>{
+      const A=P[a],B=P[b],depth=(A.z+B.z+2)/4;
+      ctx.strokeStyle='rgba(245,166,35,'+(.25+.55*depth).toFixed(3)+')';
+      ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke();
+      const k=(T*.35+idx*.11)%1,px=A.x+(B.x-A.x)*k,py=A.y+(B.y-A.y)*k;
+      ctx.fillStyle='rgba(0,255,136,'+(.5+.4*depth).toFixed(3)+')';
+      ctx.beginPath();ctx.arc(px,py,2,0,Math.PI*2);ctx.fill();
+    });
+    P.forEach(q=>{
+      const depth=(q.z+1)/2;
+      ctx.fillStyle='rgba(0,255,136,'+(.12+.1*depth).toFixed(3)+')';
+      ctx.beginPath();ctx.arc(q.x,q.y,9+3*depth,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='rgba(0,255,136,'+(.7+.3*depth).toFixed(3)+')';
+      ctx.beginPath();ctx.arc(q.x,q.y,2.6+1.2*depth,0,Math.PI*2);ctx.fill();
+    });
   }
-  tick();
-  window.addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setSize(innerWidth,innerHeight);});
-  window._startParticles=()=>{if(!running){running=true;tick();}};
+  requestAnimationFrame(frame);
+  window._startParticles=()=>{if(!running){running=true;last=performance.now();requestAnimationFrame(frame);}};
 })();
 
 // SCROLL REVEAL
