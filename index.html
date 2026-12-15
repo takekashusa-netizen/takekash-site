@@ -237,6 +237,78 @@
     </div>
   </section>
 
+  <section class="tk-flow" id="services" aria-labelledby="tf-h">
+    <style>
+    .tk-flow{max-width:1100px;margin:0 auto;padding:80px 24px}
+    .tk-flow h2{font-size:clamp(26px,3.6vw,40px);font-weight:800;letter-spacing:-1px;line-height:1.1;margin:8px 0 12px;text-align:center}
+    .tk-flow .lede{color:var(--muted);text-align:center;max-width:640px;margin:0 auto 28px;line-height:1.7}
+    .tk-board{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;background:rgba(255,255,255,.02);border:1px solid rgba(245,166,35,.18);border-radius:14px;padding:14px}
+    .tk-col h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:2px 4px 10px;font-weight:700}
+    .tk-col.ask h3{color:var(--gold)}.tk-col.done h3{color:var(--green)}
+    .tk-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:13px;line-height:1.4}
+    .tk-card small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+    .tk-card.ask{border-color:var(--gold)}.tk-card.done{border-color:rgba(0,255,136,.45)}
+    .tk-note{color:var(--muted);font-size:12px;text-align:center;margin:10px 0 0}
+    .tk-feats{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:32px 0 26px}
+    .tk-feats li{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:16px;font-size:14px;line-height:1.55;color:var(--muted)}
+    .tk-feats b{display:block;color:var(--text);font-size:16px;margin-bottom:4px}
+    .tk-cta{text-align:center}
+    .tk-cta a{display:inline-block;padding:12px 22px;border-radius:var(--r);font-weight:700;text-decoration:none;background:var(--gold);color:#000}
+    @media (max-width:760px){.tk-board{grid-template-columns:1fr 1fr}}
+    </style>
+    <div class="section-label reveal">HOW IT WORKS</div>
+    <h2 id="tf-h" class="reveal">Send the work once. We handle every step.</h2>
+    <p class="lede reveal">Every job is engineered to run the same way every time: the problem is optimized, the workflow is automated, and you get the finished result back without chasing it.</p>
+    <div class="tk-board reveal" id="tk-board" aria-label="Example TakeKash job board">
+      <div class="tk-col" data-stage="0"><h3>Received</h3></div>
+      <div class="tk-col" data-stage="1"><h3>Processing</h3></div>
+      <div class="tk-col ask" data-stage="2"><h3>Needs you</h3></div>
+      <div class="tk-col done" data-stage="3"><h3>Ready</h3></div>
+    </div>
+    <p class="tk-note">Example jobs shown for illustration.</p>
+    <ul class="tk-feats reveal">
+      <li><b>Automated from start to finish</b>Upload a file or send a link. Cutting, captions, titles and hashtags run without you touching a timeline.</li>
+      <li><b>Fixed in a few clicks</b>Pick the outcome you want and we apply the optimized setup for it, so there is no trial and error.</li>
+      <li><b>Asks before it guesses</b>If something is unclear, you get one clear question with options instead of a wrong result.</li>
+      <li><b>Finished work in one place</b>Clips, titles and files arrive together, ready to post.</li>
+      <li><b>Track every job</b>See each job move from received to ready, with nothing left hanging.</li>
+      <li><b>Nothing to install</b>Send the work from your browser. Your own computer does not have to stay on.</li>
+    </ul>
+    <div class="tk-cta reveal"><a href="#get-clips">Start with your video</a></div>
+    <script>
+    (function(){
+      const board=document.getElementById('tk-board');
+      if(!board)return;
+      const jobs=['Stream VOD: 5 best moments','Titles and captions','Brief: which tone for this clip?','Vertical 1080×1920 cuts','Hashtags for each platform','Bundle ready to post'];
+      const state=jobs.map((n,i)=>({n,s:i%4}));
+      const cols=[...board.querySelectorAll('.tk-col')];
+      function render(){
+        cols.forEach((col,ci)=>{
+          col.querySelectorAll('.tk-card').forEach(el=>el.remove());
+          state.filter(t=>t.s===ci).forEach(t=>{
+            const el=document.createElement('div');
+            el.className='tk-card'+(ci===2?' ask':'')+(ci===3?' done':'');
+            el.textContent=t.n;
+            const sm=document.createElement('small');
+            sm.textContent=['Received','Processing','Your answer','Ready'][ci];
+            el.appendChild(sm);
+            col.appendChild(el);
+          });
+        });
+      }
+      let k=0;
+      render();
+      setInterval(function(){
+        if(document.hidden)return;
+        const t=state[k%state.length];
+        t.s=(t.s+1)%4;
+        k++;
+        render();
+      },2200);
+    })();
+    </script>
+  </section>
+
   <section class="pricing-section">
     <div class="section-label reveal">PRICING</div>
     <h2 class="section-title reveal reveal-delay-1">Try it free. Upgrade when you're posting a lot.</h2>
@@ -260,7 +332,7 @@
   <div class="glow-divider"></div>
   <footer>
     <div class="footer-links"><a href="#how" onclick="goHome('how')">The 3-step process</a><a href="/#pricing" onclick="showPage('pricing');return false">Plans</a><a href="/seo">SEO tools</a><a href="/kit">Creator kit</a><a href="/ebooks">Prompt pack ebooks</a><a href="/blog">Creator blog</a><a href="/privacy-policy">Privacy</a><a href="/terms-of-service">Terms</a></div>
-    <div class="footer-links tk-s7"><span class="tk-s8">Sections:</span><a href="/creators">Creators</a><a href="/business">Business</a><a href="/pros">For professionals</a><a href="/shop">Shop</a><a href="/deals">Gear deals</a><a href="/watch">Watch</a><a href="/guides">Guides</a><a href="/blog">Blog</a><a href="/brands">Brand deals</a><a href="/starnet">StarNet</a><a href="/contact">Contact</a></div>
+    <div class="footer-links tk-s7"><span class="tk-s8">Sections:</span><a href="/creators">Creators</a><a href="/business">Business</a><a href="/pros">For professionals</a><a href="/shop">Shop</a><a href="/deals">Gear deals</a><a href="/watch">Watch</a><a href="/guides">Guides</a><a href="/blog">Blog</a><a href="/brands">Brand deals</a><a href="/contact">Contact</a></div>
     <p>© 2026 TakeKash. All rights reserved.</p>
   </footer>
 </div>
