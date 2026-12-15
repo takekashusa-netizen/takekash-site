@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StarNet: a local-first AI agent station | TakeKash</title>
+<meta name="description" content="StarNet is a local-first desktop app where you create AI agents, place them in a pixel-art station, and watch them do real work with real models and tools. Open source under MIT.">
+<link rel="canonical" href="https://takekash.com/starnet">
+<link rel="icon" href="/favicon.ico">
+<meta property="og:title" content="StarNet: a local-first AI agent station">
+<meta property="og:description" content="Create AI agents, place them in a pixel-art station, and watch them do real work on your own machine.">
+<meta property="og:image" content="https://takekash.com/og/clip-studio.png">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0E1114;--panel:#171C20;--line:#2A3137;--red:#E8452F;--ink:#F4F5F2;--mut:#9AA3A9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse 70% 40% at 100% 0%,rgba(232,69,47,.18),transparent 70%),var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1140px;margin:0 auto;padding:clamp(24px,4vw,56px) max(5vw,16px)}
+a{color:var(--ink)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-size:20px;font-weight:300;text-decoration:none}.brand span{color:var(--red);font-weight:700}
+.btn{display:inline-block;background:var(--red);color:var(--ink);text-decoration:none;font-weight:700;border-radius:10px;padding:12px 18px;font:700 15px Poppins,sans-serif}
+.btn.alt{background:transparent;border:1px solid var(--red);color:var(--red)}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.02;letter-spacing:-.03em;font-weight:800;margin:30px 0 10px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--red)}
+.lede{color:var(--mut);max-width:62ch;font-size:17px}
+h2{font-size:clamp(24px,3vw,32px);margin:44px 0 6px}
+.note{color:var(--mut);font-size:14px;margin:0 0 14px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px}
+.c{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.c h3{margin:0;font-size:18px}
+.c p{color:#cfd4d6;font-size:14px;margin:8px 0 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-size:12px;letter-spacing:.12em}
+.scroll{overflow-x:auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:14px}
+.panel p{color:#cfd4d6;margin:0 0 10px}
+footer{color:var(--mut);font-size:13px;border-top:1px solid var(--line);margin-top:40px;padding-top:16px}
+footer a{color:var(--mut);margin-right:14px}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+</style></head>
+<body><div class="w">
+
+<header>
+  <a class="brand" href="/">Take<span>Kash</span></a>
+  <a class="btn alt" href="/">Back to TakeKash</a>
+</header>
+
+<h1>Your AI crew, in a station <em>you can see.</em></h1>
+<p class="lede">StarNet is a local-first desktop app. You create AI agents, organize them into a pixel-art station, and watch them do real work with real models and tools. The station shows live runtime state, not an animation.</p>
+<p><a class="btn" href="https://github.com/androoAGI/starnet-releases/releases/latest">Download StarNet</a></p>
+
+<h2>What it does</h2>
+<p class="note">Each agent gets its own workspace, transcript, memory and permissions.</p>
+<div class="g">
+  <div class="c"><h3>A crew, not a chatbot</h3><p>Create agents with distinct classes, personas and loadouts. Run several at once, each in its own bounded run.</p></div>
+  <div class="c"><h3>Bring your own models</h3><p>Paste an OpenRouter key, or sign in with supported provider accounts. Keys live in the OS keychain, never in the frontend.</p></div>
+  <div class="c"><h3>Message it from anywhere</h3><p>Connect agents to Telegram, Discord, Slack, Signal or Matrix and talk to your station away from the desk.</p></div>
+  <div class="c"><h3>Night Shift</h3><p>Leave the station running inside an adjustable leash. Every away-action is logged and reviewable.</p></div>
+  <div class="c"><h3>Asks before it guesses</h3><p>Task Briefs turn ambiguity into one concrete question with options, instead of a silent wrong guess.</p></div>
+  <div class="c"><h3>Finished work has a front door</h3><p>Deliverables land in the OUTBOX as real files you open, not chat scrollback.</p></div>
+  <div class="c"><h3>MCP connectors</h3><p>Attach Model Context Protocol servers to extend what agents can touch.</p></div>
+  <div class="c"><h3>Real ledgers</h3><p>Spend, budgets and run history persist on disk and are shown as they are.</p></div>
+</div>
+
+<h2>Download</h2>
+<p class="note">Desktop builds are published on the StarNet releases page. Install guide: <a href="https://github.com/androoAGI/starnet/blob/main/INSTALL.md">INSTALL.md</a>.</p>
+<div class="scroll">
+<table>
+  <tr><th>PLATFORM</th><th>FILE</th><th>GET IT</th></tr>
+  <tr><td>Windows 10/11, 64-bit</td><td>StarNet_&lt;version&gt;_x64-setup.exe</td><td><a href="https://github.com/androoAGI/starnet-releases/releases/latest">Releases page</a></td></tr>
+  <tr><td>macOS, Apple Silicon (M1 or later)</td><td>StarNet_&lt;version&gt;_aarch64.dmg</td><td><a href="https://github.com/androoAGI/starnet-releases/releases/latest">Releases page</a></td></tr>
+  <tr><td>macOS, Intel</td><td>StarNet_&lt;version&gt;_x64.dmg</td><td><a href="https://github.com/androoAGI/starnet-releases/releases/latest">Releases page</a></td></tr>
+</table>
+</div>
+<div class="panel">
+  <p><strong>Apple Silicon:</strong> use the aarch64 build. The Intel build runs under Rosetta 2 on those Macs rather than natively.</p>
+  <p>Linux packages are internal build artifacts only and are not a public release target.</p>
+</div>
+
+<h2>Local first</h2>
+<div class="panel">
+  <p>Model calls stream through a local Node sidecar. Agent memory, transcripts, spend records, tasks and schedules persist on your machine. The app does not simulate revenue, completed work, model activity or spend.</p>
+  <p>Read the <a href="https://github.com/androoAGI/starnet/blob/main/PRIVACY.md">privacy notes</a> before you connect a provider.</p>
+</div>
+
+<h2>Open source</h2>
+<div class="panel">
+  <p>StarNet is released under the MIT license. Source code: <a href="https://github.com/androoAGI/starnet">github.com/androoAGI/starnet</a>. Official site: <a href="https://starnetos.com">starnetos.com</a>.</p>
+</div>
+
+<footer>
+  <a href="/">TakeKash home</a><a href="/clip-studio">Clip Studio</a><a href="/editflow-app/">EditFlow Pro</a><a href="/agents">AI agents</a><a href="/privacy-policy">Privacy</a><a href="/terms-of-service">Terms</a>
+  <p>&copy; 2026 TakeKash. StarNet is a separate product, shown here for reference.</p>
+</footer>
+
+</div></body></html>
