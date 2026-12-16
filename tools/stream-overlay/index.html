@@ -1,13 +1,15 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <title>Free stream overlay maker for OBS: drag, drop and download | TakeKash</title>
 <meta name="description" content="Free stream overlay maker. Drag webcam, chat, alert and text boxes onto a 1920x1080 canvas, pick a scene, then download one HTML file to add in OBS as a Browser Source. Nothing is uploaded.">
 <link rel="canonical" href="https://takekash.com/tools/stream-overlay"><link rel="icon" href="/favicon.ico">
 <style>
 :root{--bg:#0b0d0c;--panel:#131715;--panel2:#1a1f1c;--line:#26302b;--ink:#eef3ef;--mute:#93a39a;--kash:#2fe07c;--r:12px}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif}
+.brand{font:700 18px 'Space Grotesk',sans-serif;letter-spacing:-.02em;color:var(--ink);text-decoration:none}.brand b{color:var(--kash)}
 .wrap{max-width:1200px;margin:0 auto;padding:18px 14px 60px}
-h1{font:700 28px/1.15 system-ui,sans-serif;margin:6px 0 8px}h1 em{font-style:normal;color:var(--kash)}
+h1{font:700 28px/1.15 'Space Grotesk',system-ui,sans-serif;letter-spacing:-.02em;margin:6px 0 8px}h1 em{font-style:normal;color:var(--kash)}
 .lede{color:var(--mute);margin:0 0 16px;max-width:680px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 13px;font:inherit;cursor:pointer}
@@ -30,7 +32,8 @@ input[type=color]{height:36px;padding:2px}
 .tip{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:12px;font-size:13px;color:var(--mute)}
 </style></head>
 <body><div class="wrap">
-<a href="/tools" style="color:var(--mute);font-size:13px;text-decoration:none">&larr; All free tools</a>
+<a href="/" class="brand">Take<b>Kash</b></a>
+<div style="margin:6px 0 4px"><a href="/tools" style="color:var(--mute);font-size:13px;text-decoration:none">&larr; All free tools</a></div>
 <h1>Free stream overlay maker <em>for OBS</em></h1>
 <p class="lede">Drag your webcam, chat, alert and text boxes onto the canvas, choose your colors, then download one HTML file. In OBS, add a Browser Source, tick "Local file," and choose the download. Nothing is uploaded: the layout lives in your browser.</p>
 
