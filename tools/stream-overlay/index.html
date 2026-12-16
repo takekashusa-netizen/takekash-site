@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free stream overlay maker for OBS: drag, drop and download | TakeKash</title>
+<meta name="description" content="Free stream overlay maker. Drag webcam, chat, alert and text boxes onto a 1920x1080 canvas, pick a scene, then download one HTML file to add in OBS as a Browser Source. Nothing is uploaded.">
+<link rel="canonical" href="https://takekash.com/tools/stream-overlay"><link rel="icon" href="/favicon.ico">
+<style>
+:root{--bg:#0b0d0c;--panel:#131715;--panel2:#1a1f1c;--line:#26302b;--ink:#eef3ef;--mute:#93a39a;--kash:#2fe07c;--r:12px}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:18px 14px 60px}
+h1{font:700 28px/1.15 system-ui,sans-serif;margin:6px 0 8px}h1 em{font-style:normal;color:var(--kash)}
+.lede{color:var(--mute);margin:0 0 16px;max-width:680px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 13px;font:inherit;cursor:pointer}
+button.primary{background:var(--kash);color:#04140b;border-color:var(--kash);font-weight:700}
+button:hover{border-color:var(--kash)}
+.layout{display:grid;grid-template-columns:1fr 280px;gap:14px}
+@media (max-width:860px){.layout{grid-template-columns:1fr}}
+.stage{position:relative;width:100%;aspect-ratio:16/9;background:#000 repeating-conic-gradient(#0f1311 0 25%,#0b0e0d 0 50%) 50%/24px 24px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;user-select:none}
+.el{position:absolute;display:flex;align-items:center;justify-content:center;border:2px dashed transparent;overflow:hidden;cursor:move;box-sizing:border-box}
+.el.sel{border-color:var(--kash)}
+.el .handle{position:absolute;right:0;bottom:0;width:16px;height:16px;background:var(--kash);cursor:nwse-resize}
+.el .inner{width:100%;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;word-break:break-word;overflow:hidden}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.panel h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+label{display:block;font-size:12px;color:var(--mute);margin:10px 0 4px}
+input,select,textarea{width:100%;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
+input[type=color]{height:36px;padding:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.note{font-size:12px;color:var(--mute);margin-top:12px}
+.tip{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:12px;font-size:13px;color:var(--mute)}
+</style></head>
+<body><div class="wrap">
+<a href="/tools" style="color:var(--mute);font-size:13px;text-decoration:none">&larr; All free tools</a>
+<h1>Free stream overlay maker <em>for OBS</em></h1>
+<p class="lede">Drag your webcam, chat, alert and text boxes onto the canvas, choose your colors, then download one HTML file. In OBS, add a Browser Source, tick "Local file," and choose the download. Nothing is uploaded: the layout lives in your browser.</p>
+
+<div class="bar">
+  <button data-scene="gaming">Gaming scene</button>
+  <button data-scene="talk">Talk scene</button>
+  <button data-scene="chat">Just chatting</button>
+  <button id="add-webcam">+ Webcam</button>
+  <button id="add-chat">+ Chat</button>
+  <button id="add-alert">+ Alert</button>
+  <button id="add-text">+ Text</button>
+  <button id="del">Delete selected</button>
+  <button class="primary" id="dl">Download overlay (.html)</button>
+</div>
+
+<div class="layout">
+  <div class="stage" id="stage"></div>
+  <div class="panel" id="props">
+    <h3>Selected element</h3>
+    <div id="none" class="note">Click a box on the canvas to edit it.</div>
+    <div id="form" style="display:none">
+      <label>Label or text</label><input id="p-text">
+      <label>Background</label><input id="p-bg" type="color">
+      <label>Text color</label><input id="p-fg" type="color">
+      <label>Border radius (px)</label><input id="p-radius" type="number" min="0" max="200" step="2">
+      <label>Font size (px)</label><input id="p-font" type="number" min="8" max="200" step="2">
+    </div>
+    <h3 style="margin-top:18px">Canvas</h3>
+    <label>Accent color</label><input id="accent" type="color" value="#2fe07c">
+    <div class="tip">Works in OBS at 1920x1080. Webcam and chat are placeholders here. In OBS, capture your real webcam and chat as separate sources, then place the overlay above them.</div>
+  </div>
+</div>
+</div>
+
+<script>
+(function () {
+  var stage = document.getElementById('stage');
+  var selected = null, els = [], uid = 0;
+  var scenes = {
+    gaming: [
+      { kind: 'webcam', x: 74, y: 70, w: 24, h: 28, bg: '#1a1f1c', fg: '#93a39a', text: 'Webcam', radius: 14, font: 18 },
+      { kind: 'alert', x: 3, y: 4, w: 40, h: 9, bg: '#2fe07c', fg: '#04140b', text: 'New follower!', radius: 12, font: 28 },
+      { kind: 'text', x: 3, y: 92, w: 60, h: 6, bg: 'rgba(0,0,0,.55)', fg: '#eef3ef', text: 'Now playing: your game', radius: 8, font: 22 }
+    ],
+    talk: [
+      { kind: 'webcam', x: 35, y: 12, w: 30, h: 60, bg: '#1a1f1c', fg: '#93a39a', text: 'Webcam', radius: 18, font: 20 },
+      { kind: 'text', x: 10, y: 80, w: 80, h: 10, bg: 'rgba(0,0,0,.55)', fg: '#eef3ef', text: 'Welcome to the stream', radius: 10, font: 30 }
+    ],
+    chat: [
+      { kind: 'webcam', x: 3, y: 60, w: 26, h: 36, bg: '#1a1f1c', fg: '#93a39a', text: 'Webcam', radius: 14, font: 18 },
+      { kind: 'chat', x: 72, y: 8, w: 25, h: 84, bg: 'rgba(0,0,0,.6)', fg: '#eef3ef', text: 'Chat', radius: 14, font: 18 }
+    ]
+  };
+
+  function newEl(kind, props) {
+    var base = { id: ++uid, kind: kind, x: 30, y: 30, w: 30, h: 16, bg: 'rgba(0,0,0,.55)', fg: '#eef3ef', text: kind[0].toUpperCase() + kind.slice(1), radius: 12, font: 22 };
+    return Object.assign(base, props || {});
+  }
+  function render() {
+    stage.innerHTML = '';
+    els.forEach(function (e) {
+      var d = document.createElement('div');
+      d.className = 'el' + (e === selected ? ' sel' : '');
+      d.style.left = e.x + '%'; d.style.top = e.y + '%'; d.style.width = e.w + '%'; d.style.height = e.h + '%';
+      d.style.background = e.bg; d.style.color = e.fg; d.style.borderRadius = e.radius + 'px';
+      d.style.fontSize = (e.font / 1080 * 100) + 'cqh';
+      d.style.containerType = 'size';
+      var inner = document.createElement('div'); inner.className = 'inner'; inner.textContent = e.text;
+      inner.style.fontSize = 'min(' + (e.font / 1080 * 100) + 'cqh, ' + e.font + 'px)';
+      d.appendChild(inner);
+      var h = document.createElement('div'); h.className = 'handle'; d.appendChild(h);
+      d.addEventListener('pointerdown', function (ev) { select(e); startDrag(ev, e, ev.target === h); });
+      stage.appendChild(d);
+    });
+    syncForm();
+  }
+  function select(e) { selected = e; render(); }
+  function startDrag(ev, e, resize) {
+    ev.preventDefault();
+    var r = stage.getBoundingClientRect(), sx = ev.clientX, sy = ev.clientY, ox = e.x, oy = e.y, ow = e.w, oh = e.h;
+    function move(m) {
+      var dx = (m.clientX - sx) / r.width * 100, dy = (m.clientY - sy) / r.height * 100;
+      if (resize) { e.w = Math.max(4, Math.min(100 - e.x, ow + dx)); e.h = Math.max(4, Math.min(100 - e.y, oh + dy)); }
+      else { e.x = Math.max(0, Math.min(100 - e.w, ox + dx)); e.y = Math.max(0, Math.min(100 - e.h, oy + dy)); }
+      render();
+    }
+    function up() { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); }
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+  }
+  function syncForm() {
+    var f = document.getElementById('form'), n = document.getElementById('none');
+    if (!selected) { f.style.display = 'none'; n.style.display = 'block'; return; }
+    f.style.display = 'block'; n.style.display = 'none';
+    document.getElementById('p-text').value = selected.text;
+    document.getElementById('p-bg').value = toHex(selected.bg);
+    document.getElementById('p-fg').value = toHex(selected.fg);
+    document.getElementById('p-radius').value = selected.radius;
+    document.getElementById('p-font').value = selected.font;
+  }
+  function toHex(c) { return /^#[0-9a-f]{6}$/i.test(c) ? c : '#000000'; }
+  ['text', 'bg', 'fg', 'radius', 'font'].forEach(function (k) {
+    var id = 'p-' + k;
+    document.getElementById(id).addEventListener('input', function (ev) {
+      if (!selected) return;
+      var v = ev.target.value;
+      if (k === 'radius' || k === 'font') v = Number(v);
+      selected[k === 'bg' ? 'bg' : k === 'fg' ? 'fg' : k] = v;
+      render();
+    });
+  });
+  document.getElementById('accent').addEventListener('input', function (ev) {
+    document.documentElement.style.setProperty('--kash', ev.target.value);
+  });
+  function loadScene(name) { els = scenes[name].map(function (p) { return newEl(p.kind, p); }); selected = null; render(); }
+  document.querySelectorAll('[data-scene]').forEach(function (b) { b.addEventListener('click', function () { loadScene(b.dataset.scene); }); });
+  document.getElementById('add-webcam').onclick = function () { els.push(newEl('webcam', { text: 'Webcam', bg: '#1a1f1c', fg: '#93a39a' })); select(els[els.length - 1]); };
+  document.getElementById('add-chat').onclick = function () { els.push(newEl('chat', { text: 'Chat', w: 25, h: 60 })); select(els[els.length - 1]); };
+  document.getElementById('add-alert').onclick = function () { els.push(newEl('alert', { text: 'New follower!', bg: '#2fe07c', fg: '#04140b', font: 28 })); select(els[els.length - 1]); };
+  document.getElementById('add-text').onclick = function () { els.push(newEl('text', { text: 'Your text here' })); select(els[els.length - 1]); };
+  document.getElementById('del').onclick = function () { if (!selected) return; els = els.filter(function (e) { return e !== selected; }); selected = null; render(); };
+
+  document.getElementById('dl').onclick = function () {
+    var items = els.map(function (e) {
+      return '<div class="el" style="left:' + e.x + '%;top:' + e.y + '%;width:' + e.w + '%;height:' + e.h + '%;background:' + e.bg + ';color:' + e.fg + ';border-radius:' + e.radius + 'px">' +
+        '<div class="in" style="font-size:' + e.font + 'px">' + esc(e.text) + '</div></div>';
+    }).join('\n');
+    var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Stream overlay</title><style>' +
+      'html,body{margin:0;width:1920px;height:1080px;background:transparent;overflow:hidden}' +
+      '.el{position:absolute;display:flex;align-items:center;justify-content:center;box-sizing:border-box;overflow:hidden}' +
+      '.in{padding:12px;text-align:center;word-break:break-word;font-family:Inter,system-ui,sans-serif;font-weight:600}' +
+      '</style></head><body>\n' + items + '\n</body></html>';
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    a.download = 'takekash-overlay.html';
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  loadScene('gaming');
+})();
+</script>
+</body></html>
