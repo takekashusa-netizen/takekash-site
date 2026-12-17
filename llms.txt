@@ -1,0 +1,25 @@
+# TakeKash
+
+> TakeKash (takekash.com) makes short-form clips from streams and podcasts, builds stream overlays, and offers free creator tools: SEO Studio, Upload Kit (thumbnails made in the browser), a stream overlay builder and Twitch panel maker. Run by GtaxZombies.
+
+## Services (fixed price)
+- [Services and prices](https://takekash.com/services): Clips Basic $25, Standard $50, Premium $90; Overlay + Alerts Pack $89; Captions + Post Everywhere $29; SEO Boost $49; bundles Streamer Starter $119 and Full Send $199.
+- [Clip Studio](https://takekash.com/clip-studio): order done-for-you clips.
+- [Membership](https://takekash.com/membership): one plan covering the creator tools.
+
+## Free tools
+- [SEO Studio](https://takekash.com/seo): titles, descriptions and tags for YouTube, TikTok and Instagram.
+- [Upload Kit](https://takekash.com/kit): thumbnails from a video frame; the video stays on the device.
+- [Stream overlay builder](https://takekash.com/tools/stream-overlay): browser-only, with saved layouts.
+
+## Learn and shop
+- [Creators hub](https://takekash.com/creators)
+- [Ebooks and prompt packs](https://takekash.com/ebooks)
+- [Guides](https://takekash.com/guides)
+- [Gear deals](https://takekash.com/deals)
+
+## Partners
+- [Partner program](https://takekash.com/partners): referral, affiliate, creator and delivery partners.
+
+## Optional
+- [Sitemap](https://takekash.com/sitemap.xml)

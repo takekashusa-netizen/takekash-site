@@ -8,4 +8,20 @@ Disallow: /confirm
 Disallow: /api/
 Disallow: /ebooks/upload
 Disallow: /ebooks/thanks
+# AI search and answer engines may read public pages (private paths stay blocked above)
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: PerplexityBot
+User-agent: Google-Extended
+Allow: /
+Disallow: /go/
+Disallow: /admin.html
+Disallow: /admin/
+Disallow: /portal
+Disallow: /store/thanks
+Disallow: /confirm
+Disallow: /api/
+Disallow: /ebooks/upload
+Disallow: /ebooks/thanks
+
 Sitemap: https://takekash.com/sitemap.xml
