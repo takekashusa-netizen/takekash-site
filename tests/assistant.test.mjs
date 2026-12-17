@@ -59,3 +59,10 @@ test("indexes every public page but never private areas", () => {
 test("membership questions find the membership page", () => {
   assert.equal(A.search(IX, "how much is the membership yearly")[0].url, "/membership");
 });
+
+test("publish queue groups repeat unanswered questions", () => {
+  const now = new Date("2026-12-05T15:00:00Z"), at = now.toISOString();
+  const log = [1, 2, 3].map(() => ({ at, q: "do you make zzqx widgets?", url: null, score: 0, ai: false })).concat([{ at, q: "yyvw gadgets", url: null, score: 1, ai: false }]);
+  const s = A.insights(log, now);
+  assert.equal(s.ideas[0].n, 3); assert.match(s.ideas[0].title, /^Do you make/); assert.equal(s.ideas.length, 2);
+});
