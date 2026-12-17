@@ -28,6 +28,7 @@ export default async (req, context) => {
   const link = `https://takekash.com/?r=${p.code}`;
   const pct = Number(process.env.PARTNER_COMMISSION_PCT) || null;
   const terms = p.kind === "referral" ? "When someone orders clips through your link, you both get 3 extra clips."
+    : p.kind === "operator" ? "Thanks for applying as a delivery partner. We'll email you the terms and onboarding steps before any client work starts."
     : pct ? `You earn ${pct}% of every paid clip package ordered through your link.` : "We'll email you the commission terms for paid packages ordered through your link.";
   try { await mail.send(process.env, { to: p.email, subject: "Your TakeKash partner link", html: `<p>Your link: <a href="${esc(link)}">${esc(link)}</a></p><p>${esc(terms)}</p><p>Share it anywhere: your bio, a video description, a message to a creator friend.</p><p>— TakeKash</p>` }); }
   catch (e) { console.error("partner email failed", e); }

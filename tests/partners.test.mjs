@@ -26,3 +26,8 @@ const fstore = getStore("funnel"); await funnel.track(fstore, "src_youtube"); aw
 const rep = await funnel.report(fstore, 7);
 ok(rep.tree.content.visits === 1 && rep.tree.influencer_affiliate_referral.orders === 1 && "seo" in rep.tree && "sem" in rep.tree, "growth tree rolls sources into branches");
 console.log(`partners: ${pass} passed`); await srv.stop(); process.exit(0);
+{
+  const ps = getStore("partners-operator");
+  const op = await P.join(ps, { email: "ed@agency.co", name: "Ed", kind: "operator" });
+  ok(op.kind === "operator", "delivery partner kind is kept");
+}

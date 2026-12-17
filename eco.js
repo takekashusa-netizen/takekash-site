@@ -6,7 +6,7 @@
      Keep in sync with tests/sections.test.mjs (it fails if a page in the sitemap isn't reachable from a section). */
   var P = [
     { k: "creators", href: "/creators", label: "Creators", t: "For creators & streamers", d: "Clip Club from $5 a month, free stream clips, SEO Studio, the Upload Kit and free tools.",
-      m: /^\/(creators|clip-studio|stream-clips|tools|seo|kit|growth-kit|post|partners|editflow-app|membership)(\/|$)/ },
+      m: /^\/(creators|clip-studio|stream-clips|tools|seo|kit|growth-kit|post|partners|editflow-app|membership|services)(\/|$)/ },
     { k: "business", href: "/business", label: "Business", t: "For businesses & professionals", d: "Clips for professionals, churches, public meetings, webinars and events, plus AI agents from $100 a month.",
       m: /^\/(business|pros|agents|keynote-clips|webinar-clips|podcast-clips|conference-clips|course-clips|meeting-clips|sermon-clips|events|build|brands|press|contact)(\/|$)/ },
     { k: "shop", href: "/shop", label: "Shop", t: "Shop TakeKash", d: "Clips, overlays, SEO tools, prompt packs and AI agents, all in one place.", m: /^\/(shop|store|ebooks|deals)(\/|$)/ },
