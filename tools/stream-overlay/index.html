@@ -49,6 +49,15 @@ input[type=color]{height:36px;padding:2px}
   <button class="primary" id="dl">Download overlay (.html)</button>
 </div>
 
+<div class="bar" id="saved-bar" aria-label="Saved layouts">
+  <input id="lay-name" type="text" maxlength="40" placeholder="Name this layout" aria-label="Layout name" style="flex:1;min-width:140px;max-width:240px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit">
+  <button id="lay-save">Save layout</button>
+  <select id="lay-list" aria-label="Saved layouts" style="background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit"><option value="">My saved layouts</option></select>
+  <button id="lay-load">Load</button>
+  <button id="lay-del">Remove</button>
+  <span id="lay-msg" class="note" style="align-self:center" role="status"></span>
+</div>
+
 <div class="layout">
   <div class="stage" id="stage"></div>
   <div class="panel" id="props">
@@ -171,6 +180,39 @@ input[type=color]{height:36px;padding:2px}
     document.body.appendChild(a); a.click(); a.remove();
   };
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  /* Saved layouts: stored only in this browser (localStorage), never uploaded. */
+  var KEY = 'takekash.overlay.layouts.v1';
+  function readLayouts() { try { var v = JSON.parse(localStorage.getItem(KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
+  function writeLayouts(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function layMsg(t) { var m = document.getElementById('lay-msg'); m.textContent = t; setTimeout(function () { if (m.textContent === t) m.textContent = ''; }, 3500); }
+  function refreshLayouts(pick) {
+    var sel = document.getElementById('lay-list'), all = readLayouts();
+    sel.innerHTML = '<option value="">My saved layouts</option>';
+    Object.keys(all).sort().forEach(function (n) { var o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o); });
+    if (pick) sel.value = pick;
+  }
+  document.getElementById('lay-save').onclick = function () {
+    var n = document.getElementById('lay-name').value.trim();
+    if (!n) { layMsg('Type a name first.'); return; }
+    var all = readLayouts();
+    all[n] = { els: els, accent: document.getElementById('accent').value };
+    if (!writeLayouts(all)) { layMsg('This browser blocked saving.'); return; }
+    refreshLayouts(n); layMsg('Saved "' + n + '".');
+  };
+  document.getElementById('lay-load').onclick = function () {
+    var n = document.getElementById('lay-list').value, d = readLayouts()[n];
+    if (!d || !Array.isArray(d.els)) { layMsg('Pick a saved layout.'); return; }
+    els = d.els.map(function (p) { return newEl(p.kind, p); }); selected = null;
+    if (/^#[0-9a-f]{6}$/i.test(d.accent || '')) { document.getElementById('accent').value = d.accent; document.documentElement.style.setProperty('--kash', d.accent); }
+    document.getElementById('lay-name').value = n; render(); layMsg('Loaded "' + n + '".');
+  };
+  document.getElementById('lay-del').onclick = function () {
+    var n = document.getElementById('lay-list').value, all = readLayouts();
+    if (!n || !(n in all)) { layMsg('Pick a saved layout.'); return; }
+    delete all[n]; writeLayouts(all); refreshLayouts(); layMsg('Removed "' + n + '".');
+  };
+  refreshLayouts();
 
   loadScene('gaming');
 })();
