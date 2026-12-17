@@ -79,3 +79,9 @@ Final decisions only, newest first. One line each: date, decision, why.
 - Lead with the winner: the topic with the best average views gets the earliest open slots, and the weekly summary reports the single top post (topic, hook line, hour, hashtags) as the template to copy. Hooks already favor the proven best one, with 20% exploration so new hooks still get tested.
 - Schedule horizon stays 6 days: clip links from storage expire after 7 days, so the queue refills continuously instead of booking months ahead. Booking months ahead needs permanent clip links (a Mac pipeline change) — next step when the Mac is linked.
 - Analytics archive adds year over year: `/api/archive?compare=yoy` (default last 7 days vs the same dates last year), and the Sunday email includes the comparison. Real comparisons start once the archive is a year old (Dec 2027); until then it says so.
+
+## 2026-12-17: Unattended posting
+- Decision (owner): clips post on schedule with no per-post approval. 5 posts a day is the cap for now.
+- Already true in code: lib/autopost.cjs schedules clips from the engine into 5 daily slots per account, and the social bridge posts them to TikTok and YouTube Shorts. The owner can still edit or cancel any post in Admin Hub, but nothing waits for a yes.
+- Kept on purpose: clips whose title names someone's legal trouble are held for review (views-engine LEGAL_RE) and skipped, so the queue never stalls on them.
+- Limits outside our control: TikTok posts stay private until the TikTok app passes audit; YouTube uploads stay private until the Google project passes audit.
