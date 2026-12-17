@@ -173,7 +173,7 @@ input[type=color]{height:36px;padding:2px}
       'html,body{margin:0;width:1920px;height:1080px;background:transparent;overflow:hidden}' +
       '.el{position:absolute;display:flex;align-items:center;justify-content:center;box-sizing:border-box;overflow:hidden}' +
       '.in{padding:12px;text-align:center;word-break:break-word;font-family:Inter,system-ui,sans-serif;font-weight:600}' +
-      '</style></head><body>\n' + items + '\n</body></html>';
+      '</style></head><body>\n' + items + '\n<script src="/chat-widget.js" defer></script></body></html>';
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
     a.download = 'takekash-overlay.html';

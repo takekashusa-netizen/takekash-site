@@ -55,3 +55,7 @@ test("indexes every public page but never private areas", () => {
   for (const u of urls) assert.doesNotMatch(u, /^\/(admin|portal|client|confirm|unsubscribe)/);
   assert.match(A.SYSTEM, /general questions/);
 });
+
+test("membership questions find the membership page", () => {
+  assert.equal(A.search(IX, "how much is the membership yearly")[0].url, "/membership");
+});
