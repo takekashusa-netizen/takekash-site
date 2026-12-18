@@ -23,4 +23,11 @@ ok(["engine-stale", "queue-old", "sender-stale"].every((id) => p.some((x) => x.i
 ok((await H.due(hs, p, now)).length === 3, "first check alerts");
 ok((await H.due(hs, p, now + 60e3)).length === 0, "same problems don't re-alert within 6 hours");
 ok((await H.due(hs, p, now + 7 * 3600e3)).length === 3, "they re-alert after 6 hours");
+// Mac uploader heartbeat: silent for 3+ hours is flagged and emailed; never seen or recent is not
+p = await H.check({ requests, outbox, macAt: new Date(now - 30 * 60e3).toISOString() }, now);
+ok(!p.some((x) => x.id === "mac-silent"), "a Mac that checked in 30 minutes ago is fine");
+p = await H.check({ requests, outbox }, now);
+ok(!p.some((x) => x.id === "mac-silent"), "a Mac never seen is not flagged");
+p = await H.check({ requests, outbox, macAt: new Date(now - 4 * 3600e3).toISOString() }, now);
+ok(p.some((x) => x.id === "mac-silent" && x.severity === "alert"), "a Mac silent for 4 hours is flagged as an alert");
 console.log(`health: ${pass} passed`); await srv.stop(); process.exit(0);

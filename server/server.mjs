@@ -112,10 +112,12 @@ function pruneClips() {
 }
 // Run before anything else writes at boot, so a full volume can never keep the site in a crash loop.
 try { pruneClips(); console.log(`clips: ${clipList().length} kept, ${Math.round(freeBytes() / 1048576)} MB free`); } catch (e) { console.error("clip prune failed", e); }
+function macBeat() { try { fs.writeFileSync(path.join(process.env.DATA_DIR || "/data", "mac-heartbeat.json"), JSON.stringify({ at: new Date().toISOString() })); } catch {} }   // the Mac uploader's hourly call = proof it is awake
 async function handleClip(req, res, url) {
   const host = `https://${req.headers.host || "takekash.com"}`;
   if (url.pathname === "/clips/" || url.pathname === "/clips") {
     if (req.method !== "GET" || !clipAuth(req)) { res.writeHead(401, SECURITY); return res.end(); }
+    macBeat();
     const list = clipList().sort((a, b) => b.mtime - a.mtime).map((f) => ({ ...f, url: `${host}/clips/${f.name}` }));
     res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store", ...SECURITY }); return res.end(JSON.stringify(list));
   }
