@@ -69,3 +69,16 @@ test("at most 2 posts per 5-minute check", async () => {
   assert.equal((await Q.runDue(s, { f, env, now: at("2026-12-18T18:01:00Z") })).posted, 2);
   assert.equal((await Q.runDue(s, { f, env, now: at("2026-12-18T18:06:00Z") })).posted, 2);
 });
+
+test("owner can add, fix, cancel and restore posts; sent posts cannot change", async () => {
+  const mk = () => { const m = new Map(); return { get: async (k) => m.get(k) ?? null, setJSON: async (k, v) => void m.set(k, JSON.parse(JSON.stringify(v))), list: async ({ prefix }) => ({ blobs: [...m.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })) }) }; };
+  const Q = (await import("node:module")).createRequire(import.meta.url)("../lib/xqueue.cjs");
+  const st = mk();
+  await assert.rejects(() => Q.add(st, { text: "x".repeat(300), at: "2027-01-01T18:00:00Z" }), /characters/);
+  const p = await Q.add(st, { text: "hello", at: "2027-01-01T18:00:00Z" });
+  assert.equal((await Q.edit(st, p.id, { cancel: true })).status, "cancelled");
+  const back = await Q.edit(st, p.id, { at: "2027-01-02T18:00:00Z" });
+  assert.equal(back.status, "scheduled"); assert.match(back.at, /2027-01-02/);
+  back.status = "posted"; await st.setJSON(`xq:${p.id}`, back);
+  await assert.rejects(() => Q.edit(st, p.id, { cancel: true }), /posted/);
+});

@@ -100,3 +100,7 @@ Final decisions only, newest first. One line each: date, decision, why.
 ## 2026-12-17: Own hosting kit (Railway replacement, ready not switched)
 - `selfhost/` runs the same container with automatic HTTPS, health-checked deploys with rollback, and nightly data backups, on a VPS or behind a Cloudflare Tunnel (home IP never exposed).
 - Railway stays live until the new server has run a full day. Credits stay reserved for the takekash project.
+
+## 2026-12-17: Own post scheduler replaces Typefully (X now; LinkedIn and Threads next)
+- Admin Hub > Social now has an X queue card: add, cancel and restore posts, see failures and the real reason, connection status. No monthly cap, no per-post approval.
+- LinkedIn and Threads are not built yet: LinkedIn needs a LinkedIn developer app (LINKEDIN_CLIENT_ID/SECRET), Threads needs the Meta Threads API enabled on the Meta app.

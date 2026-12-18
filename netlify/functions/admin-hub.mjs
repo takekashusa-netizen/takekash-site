@@ -15,6 +15,7 @@ import partners from "../../lib/partners.cjs";
 import social from "../../lib/social.cjs";
 import analytics from "../../lib/analytics.cjs";
 import agentlab from "../../lib/agentlab.cjs";
+import xq from "../../lib/xqueue.cjs";
 const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 const json = (s, b) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -88,6 +89,7 @@ async function overview() {
       .sort((a, b) => String(b.paidAt).localeCompare(String(a.paidAt))),
     social: { posts: social.attachStats(await social.list(getStore("social")), await analytics.report(getStore("analytics"))), platforms: social.PLATFORMS, limits: social.LIMITS, auto: social.AUTO },
     agentlab: agentlab.catalog(),
+    xqueue: { auth: await xq.authStatus(getStore("social"), process.env), status: await getStore("social").get("xq-status", { type: "json" }), posts: (await xq.list(getStore("social"))).slice(-80).map(({ id, label, text, at, status, error, url, tries }) => ({ id, label, text, at, status, error, url, tries })) },
     stepLabels: T.LABELS,
   };
 }
@@ -133,6 +135,8 @@ async function act(b) {
       const f = await box.get(`failed:${b.id}`, { type: "json" }); if (!f) return { error: "no such email" };
       await box.delete(`failed:${b.id}`); await box.setJSON(`msg:${b.id}`, { ...f, tries: 0 }); return { ok: true };
     }
+    case "xqAdd": return { ok: true, post: await xq.add(getStore("social"), b) };
+    case "xqEdit": return { ok: true, post: await xq.edit(getStore("social"), b.id, b) };
     case "callBrief": return { ok: true, ...(await agentlab.callBrief(b)) };
     case "upsertList": return { ok: true, list: await lists.upsertList(m, b.list) };
     case "upsertSequence": return { ok: true, sequence: await lists.upsertSequence(m, b.sequence) };
