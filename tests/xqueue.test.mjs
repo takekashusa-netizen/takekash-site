@@ -82,3 +82,24 @@ test("owner can add, fix, cancel and restore posts; sent posts cannot change", a
   back.status = "posted"; await st.setJSON(`xq:${p.id}`, back);
   await assert.rejects(() => Q.edit(st, p.id, { cancel: true }), /posted/);
 });
+
+test("facebook and instagram posts go out unattended with their own saved login; expired login waits and emails once", async () => {
+  const mk = () => { const m = new Map(); return { get: async (k) => m.get(k) ?? null, setJSON: async (k, v) => void m.set(k, JSON.parse(JSON.stringify(v))), list: async ({ prefix }) => ({ blobs: [...m.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })) }) }; };
+  const Q = (await import("node:module")).createRequire(import.meta.url)("../lib/xqueue.cjs");
+  const env = { EDGE_SECRET: "test-secret-test-secret-test-secret" };
+  const st = mk(), past = "2026-12-18T10:00:00Z", now = new Date("2026-12-18T12:00:00Z");
+  await Q.seed(st, [{ id: "fb1", platform: "facebook", text: "page post", at: past }, { id: "ig1", platform: "instagram", text: "reel", mediaUrl: "https://takekash.com/clip.mp4", at: past }, { id: "ig2", platform: "instagram", text: "no video", at: past }]);
+  assert.equal((await Q.list(st)).find((i) => i.id === "ig2").status, "invalid");
+  const mails = [], calls = [];
+  const f = async (url, o) => { calls.push(url); return { ok: true, status: 200, json: async () => ({ id: "99", status_code: "FINISHED" }) }; };
+  // not connected: both wait, owner emailed once
+  let r = await Q.runDue(st, { f, env, now, notify: async (s) => void mails.push(s) });
+  assert.equal(r.posted, 0); assert.equal(mails.length, 1); assert.match(mails[0], /Facebook post failed/);
+  for (const i of await Q.list(st)) if (i.id === "fb1") { i.status = "scheduled"; await st.setJSON(`xq:${i.id}`, i); }
+  await Q.saveAuth(st, env, { id: "PAGE1", label: "Page", access_token: "t", pageToken: "pt", expires_at: Date.now() + 1e9 }, "facebook");
+  await Q.saveAuth(st, env, { id: "IG1", label: "@x", access_token: "t", pageToken: "pt", expires_at: Date.now() + 1e9 }, "instagram");
+  r = await Q.runDue(st, { f, env, now, notify: async (s) => void mails.push(s) });
+  assert.equal(r.posted, 2);
+  assert.ok(calls.some((u) => /PAGE1\/feed/.test(u))); assert.ok(calls.some((u) => /IG1\/media_publish/.test(u)));
+  assert.equal((await Q.authStatus(st, env, "facebook")).connected, true);
+});

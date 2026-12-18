@@ -47,7 +47,7 @@ export default async (request) => {
       const who = await X.P[pid].account(fetch, tokens.access_token);
       const accounts = { ...s.accounts, [pid]: { ...tokens, ...who } };
       T.put(id, { ...s, pending, accounts });
-      if (pid === "x" && s.owner) await Q.saveAuth(getStore("social"), env(), accounts.x).catch((e) => console.error("x queue login not saved:", e.message));   // the unattended queue uses this copy
+      if (Q.PLAT[pid] && s.owner) await Q.saveAuth(getStore("social"), env(), accounts[pid], pid).catch((e) => console.error(pid, "queue login not saved:", e.message));   // the unattended queue uses this copy
       return back(`?connected=${pid}`);
     }
 
@@ -66,7 +66,7 @@ export default async (request) => {
     if (p === "/api/social/xqueue") {
       if (!s.owner) return json({ errors: ["Owner only"] }, 403);
       const st = getStore("social");
-      return json({ auth: await Q.authStatus(st, env()), status: await st.get("xq-status", { type: "json" }), posts: (await Q.list(st)).map(({ id, label, at, status, error, url, tries }) => ({ id, label, at, status, error, url, tries })) });
+      return json({ auth: await Q.authStatus(st, env()), auths: Object.fromEntries(await Promise.all(Object.keys(Q.PLAT).map(async (k) => [k, await Q.authStatus(st, env(), k)]))), status: await st.get("xq-status", { type: "json" }), posts: (await Q.list(st)).map(({ id, platform, label, at, status, error, url, tries }) => ({ id, platform, label, at, status, error, url, tries })) });
     }
 
     if (p === "/api/social/post" && request.method === "POST") {

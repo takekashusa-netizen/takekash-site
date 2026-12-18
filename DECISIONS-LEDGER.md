@@ -104,3 +104,8 @@ Final decisions only, newest first. One line each: date, decision, why.
 ## 2026-12-17: Own post scheduler replaces Typefully (X now; LinkedIn and Threads next)
 - Admin Hub > Social now has an X queue card: add, cancel and restore posts, see failures and the real reason, connection status. No monthly cap, no per-post approval.
 - LinkedIn and Threads are not built yet: LinkedIn needs a LinkedIn developer app (LINKEDIN_CLIENT_ID/SECRET), Threads needs the Meta Threads API enabled on the Meta app.
+
+## 2026-12-17: Own scheduler now covers Facebook Page and Instagram
+- Same queue as X (claim before send, no double posts, real failure reasons emailed once). Instagram needs a video link; Facebook takes text or video.
+- Each platform keeps its own sealed login, saved when the owner connects at takekash.com/post. Meta logins last about 60 days; an expired one emails the owner and posts wait.
+- TikTok stays on the Mac bridge: until TikTok's audit passes, API posts land as drafts, which no scheduler can change.
