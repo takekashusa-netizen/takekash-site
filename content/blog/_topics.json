@@ -38,7 +38,8 @@
         "clips",
         "growth"
       ],
-      "status": "todo"
+      "status": "done",
+      "slug": "tiktok-vs-youtube-shorts-vs-reels-gaming-clips"
     },
     {
       "title": "Apex Legends stream title ideas",
@@ -145,6 +146,51 @@
       ],
       "status": "done",
       "slug": "make-money-streaming-before-affiliate"
+    },
+    {
+      "title": "How to talk on stream when nobody is chatting",
+      "angle": "filler topics, narrating gameplay, practicing for VOD viewers",
+      "tags": [
+        "growth",
+        "twitch"
+      ],
+      "status": "todo"
+    },
+    {
+      "title": "Best time to stream on Twitch as a small streamer",
+      "angle": "less crowded time slots, consistency, checking your own analytics",
+      "tags": [
+        "twitch",
+        "growth"
+      ],
+      "status": "todo"
+    },
+    {
+      "title": "How to make and download Twitch clips",
+      "angle": "clip button, editing clip length, downloading your own clips; verify current Twitch features on the help site",
+      "tags": [
+        "clips",
+        "twitch"
+      ],
+      "status": "todo"
+    },
+    {
+      "title": "How many days a week should you stream?",
+      "angle": "schedule you can keep, quality vs quantity, off-days for clips",
+      "tags": [
+        "twitch",
+        "growth"
+      ],
+      "status": "todo"
+    },
+    {
+      "title": "How to turn Twitch VODs into YouTube videos",
+      "angle": "highlights, export settings, titles and thumbnails for gaming uploads",
+      "tags": [
+        "clips",
+        "growth"
+      ],
+      "status": "todo"
     }
   ]
 }
