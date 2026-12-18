@@ -85,3 +85,9 @@ Final decisions only, newest first. One line each: date, decision, why.
 - Already true in code: lib/autopost.cjs schedules clips from the engine into 5 daily slots per account, and the social bridge posts them to TikTok and YouTube Shorts. The owner can still edit or cancel any post in Admin Hub, but nothing waits for a yes.
 - Kept on purpose: clips whose title names someone's legal trouble are held for review (views-engine LEGAL_RE) and skipped, so the queue never stalls on them.
 - Limits outside our control: TikTok posts stay private until the TikTok app passes audit; YouTube uploads stay private until the Google project passes audit.
+
+## 2026-12-17: Own X scheduler (replaces Typefully for X)
+- Cause of the 8 errored Typefully posts: the free plan allows 10 publishes a month and the quota hit 0 (API: used 10, remaining 0, resets 2027-01-01). Not a content problem.
+- Decision: X posts go through our own queue (`lib/xqueue.cjs`, runs every 5 minutes, `content/x-queue.json` seeds it). No monthly cap, no per-post approval, 2 posts per check at most.
+- Safeguards: every failure is stored with its reason and emailed to the owner once; a post is claimed before sending and never re-sent if the outcome is unknown; refresh tokens are saved before use; posts over 36 hours late are skipped; status at `/api/social/xqueue` (owner only).
+- LinkedIn and Threads stay on Typefully (10 publishes a month) until their own posting is built.

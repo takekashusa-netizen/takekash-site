@@ -2,7 +2,8 @@
 // Tokens live in server memory with the owner's session (lib/tiktok.cjs). Only the owner's login can post.
 import fs from "fs"; import path from "path"; import { createRequire } from "module";
 const req = createRequire(import.meta.url);
-const T = req("../../lib/tiktok.cjs"), X = req("../../lib/platforms.cjs");
+const T = req("../../lib/tiktok.cjs"), X = req("../../lib/platforms.cjs"), Q = req("../../lib/xqueue.cjs");
+import { getStore } from "@netlify/blobs";
 const json = (o, status = 200, extra = {}) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...extra } });
 const env = () => ({ ...process.env, TIKTOK_CLIENT_KEY: process.env.TIKTOK_CLIENT_KEY || "awmxxmojgt8r931f" });
 const back = (q) => new Response(null, { status: 302, headers: { location: `/post/${q}`, "cache-control": "no-store" } });
@@ -46,6 +47,7 @@ export default async (request) => {
       const who = await X.P[pid].account(fetch, tokens.access_token);
       const accounts = { ...s.accounts, [pid]: { ...tokens, ...who } };
       T.put(id, { ...s, pending, accounts });
+      if (pid === "x" && s.owner) await Q.saveAuth(getStore("social"), env(), accounts.x).catch((e) => console.error("x queue login not saved:", e.message));   // the unattended queue uses this copy
       return back(`?connected=${pid}`);
     }
 
@@ -59,6 +61,12 @@ export default async (request) => {
     if (p === "/api/social/status") {
       const platforms = X.ids().map((pid) => ({ id: pid, name: X.P[pid].name, configured: X.configured(pid, env()), connected: !!s.accounts[pid], label: s.accounts[pid]?.label || null }));
       return json({ owner: !!s.owner, platforms, clips: s.owner ? clipList() : [] });
+    }
+
+    if (p === "/api/social/xqueue") {
+      if (!s.owner) return json({ errors: ["Owner only"] }, 403);
+      const st = getStore("social");
+      return json({ auth: await Q.authStatus(st, env()), status: await st.get("xq-status", { type: "json" }), posts: (await Q.list(st)).map(({ id, label, at, status, error, url, tries }) => ({ id, label, at, status, error, url, tries })) });
     }
 
     if (p === "/api/social/post" && request.method === "POST") {
@@ -99,4 +107,4 @@ export default async (request) => {
     return json({ errors: [e.message || "Request failed"] }, 502);
   }
 };
-export const config = { path: ["/api/social/login", "/api/social/callback", "/api/social/disconnect", "/api/social/status", "/api/social/post"] };
+export const config = { path: ["/api/social/login", "/api/social/callback", "/api/social/disconnect", "/api/social/status", "/api/social/xqueue", "/api/social/post"] };

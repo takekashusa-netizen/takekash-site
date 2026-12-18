@@ -1,0 +1,71 @@
+import test from "node:test"; import assert from "node:assert/strict"; import { createRequire } from "node:module";
+const Q = createRequire(import.meta.url)("../lib/xqueue.cjs");
+const mem = () => { const m = new Map(); return { get: async (k) => m.get(k) ?? null, setJSON: async (k, v) => m.set(k, JSON.parse(JSON.stringify(v))), list: async ({ prefix = "" } = {}) => ({ blobs: [...m.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })) }) }; };
+const env = { EDGE_SECRET: "test-secret-for-queue", X_CLIENT_ID: "id", X_CLIENT_SECRET: "sec" };
+const res = (status, body) => ({ ok: status < 400, status, json: async () => body });
+const at = (iso) => new Date(iso);
+const login = (exp) => ({ access_token: "A1", refresh_token: "R1", expires_at: exp, id: "1", label: "@TakeKashStudios" });
+
+test("seed adds new posts once and never touches existing ones; bad posts are marked invalid", async () => {
+  const s = mem();
+  assert.equal(await Q.seed(s, [{ id: "a", text: "hi", at: "2026-12-18T18:00:00Z" }, { id: "long", text: "x".repeat(300), at: "2026-12-18T18:00:00Z" }]), 2);
+  assert.equal((await s.get("xq:long")).status, "invalid");
+  const a = await s.get("xq:a"); a.status = "posted"; await s.setJSON("xq:a", a);
+  assert.equal(await Q.seed(s, [{ id: "a", text: "changed", at: "2026-12-19T18:00:00Z" }]), 0);
+  assert.equal((await s.get("xq:a")).status, "posted");
+});
+test("links count as 23 characters", () => { assert.equal(Q.weight("a https://takekash.com/very/long/path?utm=1"), 2 + 23); });
+
+test("a due post is sent once, with the saved login", async () => {
+  const s = mem(); await Q.saveAuth(s, env, login(Date.now() + 3600e3));
+  await Q.seed(s, [{ id: "p1", text: "hello", at: "2026-12-18T18:00:00Z" }, { id: "p2", text: "later", at: "2026-12-30T18:00:00Z" }]);
+  const calls = []; const f = async (url, o) => { calls.push([url, o.headers.authorization, JSON.parse(o.body).text]); return res(201, { data: { id: "99" } }); };
+  const r = await Q.runDue(s, { f, env, now: at("2026-12-18T18:01:00Z") });
+  assert.deepEqual([r.posted, r.failed], [1, 0]); assert.deepEqual(calls, [["https://api.x.com/2/tweets", "Bearer A1", "hello"]]);
+  assert.equal((await s.get("xq:p1")).url, "https://x.com/i/web/status/99");
+  await Q.runDue(s, { f, env, now: at("2026-12-18T18:06:00Z") }); assert.equal(calls.length, 1);      // not re-sent
+});
+test("an expired login is refreshed and the NEW refresh token is saved before posting", async () => {
+  const s = mem(); await Q.saveAuth(s, env, login(Date.now() - 1000)); await Q.seed(s, [{ id: "p1", text: "hello", at: "2026-12-18T18:00:00Z" }]);
+  const f = async (url, o) => url.includes("oauth2/token") ? res(200, { access_token: "A2", refresh_token: "R2", expires_in: 7200 }) : res(201, { data: { id: "7" } });
+  await Q.runDue(s, { f, env, now: at("2026-12-18T18:01:00Z") });
+  const saved = await Q.loadAuth(s, env); assert.equal(saved.refresh_token, "R2"); assert.equal(saved.access_token, "A2"); assert.equal((await s.get("xq:p1")).status, "posted");
+});
+test("a failure is recorded with its reason and emailed once; the queue keeps going", async () => {
+  const s = mem(); await Q.saveAuth(s, env, login(Date.now() + 3600e3));
+  await Q.seed(s, [{ id: "dup", text: "same", at: "2026-12-18T18:00:00Z" }, { id: "ok", text: "fine", at: "2026-12-18T18:00:00Z" }]);
+  const mails = []; let n = 0; const f = async () => (n++ === 0 ? res(403, { detail: "You are not allowed to create a Tweet with duplicate content." }) : res(201, { data: { id: "5" } }));
+  const r = await Q.runDue(s, { f, env, now: at("2026-12-18T18:01:00Z"), notify: async (sub, t) => mails.push([sub, t]) });
+  assert.deepEqual([r.posted, r.failed], [1, 1]); assert.match((await s.get("xq:dup")).error, /duplicate content/); assert.equal(mails.length, 1);
+});
+test("rate limits retry on the next run instead of failing", async () => {
+  const s = mem(); await Q.saveAuth(s, env, login(Date.now() + 3600e3)); await Q.seed(s, [{ id: "p", text: "x", at: "2026-12-18T18:00:00Z" }]);
+  let limited = true; const f = async () => (limited ? res(429, { title: "Too Many Requests" }) : res(201, { data: { id: "1" } }));
+  const mails = []; const notify = async (a) => mails.push(a);
+  await Q.runDue(s, { f, env, now: at("2026-12-18T18:01:00Z"), notify }); assert.equal((await s.get("xq:p")).status, "scheduled"); assert.equal(mails.length, 0);
+  limited = false; await Q.runDue(s, { f, env, now: at("2026-12-18T18:06:00Z"), notify }); assert.equal((await s.get("xq:p")).status, "posted");
+});
+test("no login: the owner is told once, posts wait and go out after reconnecting", async () => {
+  const s = mem(); await Q.seed(s, [{ id: "a", text: "1", at: "2026-12-18T18:00:00Z" }, { id: "b", text: "2", at: "2026-12-18T18:00:00Z" }]);
+  const mails = []; const f = async () => res(201, { data: { id: "1" } });
+  const r = await Q.runDue(s, { f, env, now: at("2026-12-18T18:01:00Z"), notify: async (a) => mails.push(a) });
+  assert.equal(mails.length, 1); assert.equal(r.posted, 0);
+  assert.equal((await s.get("xq:b")).status, "scheduled");              // waiting, untouched
+});
+test("posts more than 36 hours late are skipped, not sent", async () => {
+  const s = mem(); await Q.saveAuth(s, env, login(Date.now() + 3600e3)); await Q.seed(s, [{ id: "old", text: "x", at: "2026-12-10T18:00:00Z" }]);
+  let sent = 0; const r = await Q.runDue(s, { f: async () => (sent++, res(201, { data: { id: "1" } })), env, now: at("2026-12-18T18:01:00Z") });
+  assert.equal(sent, 0); assert.equal(r.missed, 1); assert.equal((await s.get("xq:old")).status, "missed");
+});
+test("a post claimed but never finished is never re-sent", async () => {
+  const s = mem(); await Q.saveAuth(s, env, login(Date.now() + 3600e3)); await Q.seed(s, [{ id: "c", text: "x", at: "2026-12-18T18:00:00Z" }]);
+  const it = await s.get("xq:c"); it.status = "posting"; it.claimedAt = "2026-12-18T18:00:00Z"; await s.setJSON("xq:c", it);
+  let sent = 0; await Q.runDue(s, { f: async () => (sent++, res(201, { data: { id: "1" } })), env, now: at("2026-12-18T18:30:00Z") });
+  assert.equal(sent, 0); assert.equal((await s.get("xq:c")).status, "unknown");
+});
+test("at most 2 posts per 5-minute check", async () => {
+  const s = mem(); await Q.saveAuth(s, env, login(Date.now() + 3600e3)); await Q.seed(s, [1, 2, 3, 4].map((i) => ({ id: "m" + i, text: "t" + i, at: "2026-12-18T18:00:00Z" })));
+  const f = async () => res(201, { data: { id: "1" } });
+  assert.equal((await Q.runDue(s, { f, env, now: at("2026-12-18T18:01:00Z") })).posted, 2);
+  assert.equal((await Q.runDue(s, { f, env, now: at("2026-12-18T18:06:00Z") })).posted, 2);
+});
