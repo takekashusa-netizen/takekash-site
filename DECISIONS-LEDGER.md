@@ -96,3 +96,7 @@ Final decisions only, newest first. One line each: date, decision, why.
 - New owner-only tab: call brief writer (nothing is sent), AI agent registry, Prompt Lab, and a toolbox of the tools from the saved posts, each marked Built in / Ready to add / Limited use / Not added.
 - Not added, on purpose: Camofox (hides automation from bot protection) and Magpie (pools plans to get around provider limits). Vibe-Trading is backtests only; BugHunter is for our own sites and invited programs only.
 - Full AI call briefs need ANTHROPIC_API_KEY in Railway; without it the tab shows a template.
+
+## 2026-12-17: Own hosting kit (Railway replacement, ready not switched)
+- `selfhost/` runs the same container with automatic HTTPS, health-checked deploys with rollback, and nightly data backups, on a VPS or behind a Cloudflare Tunnel (home IP never exposed).
+- Railway stays live until the new server has run a full day. Credits stay reserved for the takekash project.

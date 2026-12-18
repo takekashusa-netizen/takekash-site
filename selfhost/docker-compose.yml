@@ -1,0 +1,22 @@
+# TakeKash self-host: the same container Railway runs, on any server you own.
+# Start: cp .env.example .env  (fill values on the server only)  then  ./deploy.sh
+services:
+  site:
+    build: { context: .., dockerfile: Dockerfile }
+    restart: unless-stopped
+    env_file: .env
+    environment: { DATA_DIR: /data, PORT: "8080", HOST: "0.0.0.0" }
+    volumes: [ "site-data:/data" ]
+    expose: [ "8080" ]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  caddy:   # automatic HTTPS for takekash.com
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [ site ]
+    ports: [ "80:80", "443:443" ]
+    volumes: [ "./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy-data:/data" ]
+volumes: { site-data: {}, caddy-data: {} }

@@ -1,0 +1,4 @@
+takekash.com, www.takekash.com {
+	encode gzip
+	reverse_proxy site:8080
+}
