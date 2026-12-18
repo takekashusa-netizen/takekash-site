@@ -61,3 +61,10 @@ test("the brief carries the rules, who owns each step, and the open work", async
   const b = H.brief(await H.list(s), null, [{ step: "Stage", owner: "mac", how: "hourly" }], ["No secrets in chat."], []);
   for (const w of ["No secrets in chat.", "Stage: Your Mac", "Upload clip", "bash ~/x.sh", "claim"]) assert.ok(b.includes(w), w);
 });
+
+test("standing tasks open from the list and close when a line is removed from it", async () => {
+  const s = mem(), st = [{ key: "st:a", title: "Do A", owner: "you", priority: 2 }, { key: "st:b", title: "Do B", owner: "claude" }];
+  const run = (standing, now) => H.sweep(s, { social: s, xq, env, f: async () => ({ ok: true }), standing }, { now });
+  await run(st, T0); assert.equal((await H.list(s)).filter((t) => t.key.startsWith("st:") && t.status === "open").length, 2);
+  await run([st[1]], later(0.25)); assert.equal((await H.list(s)).find((t) => t.key === "st:a").status, "done");
+});

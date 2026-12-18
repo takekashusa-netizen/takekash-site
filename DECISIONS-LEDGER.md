@@ -122,3 +122,7 @@ Final decisions only, newest first. One line each: date, decision, why.
 - Any new Claude session starts from the generated brief (standing rules, who owns each step, open work): Hand-off tab > "Copy brief", or GET /api/handoff/brief. Workers claim, complete or fail tasks through POST /api/handoff.
 - Safeguards: a claim holds a task for 30 minutes then returns it; tasks hold names of variables, never values; no new variable is required (HANDOFF_TOKEN is optional, only for an outside worker).
 - Not automated on purpose: sign-ins, secrets, TikTok audit submission, and anything that sends, posts to new places, or contacts people without approval.
+
+## 2026-12-18: Open work handed to the hand-off board
+- content/handoff-standing.json holds what is still open (clip token, Netlify sign-in, TikTok audit, LinkedIn and Threads, own server, Stripe, first-clips check). Each shows on the board with its owner, and closes when its line is removed from the file.
+- Netlify deletion is approved by the owner; it waits only on a Netlify sign-in in the browser.

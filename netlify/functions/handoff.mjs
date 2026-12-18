@@ -5,11 +5,12 @@
 import { getStore } from "@netlify/blobs"; import fs from "fs"; import path from "path"; import crypto from "crypto"; import { fileURLToPath } from "url";
 import access from "../../lib/seo/access.cjs"; import mail from "../../lib/mail.cjs"; import xq from "../../lib/xqueue.cjs"; import H from "../../lib/handoff.cjs";
 const FLOWS = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../content/handoff-flows.json"), "utf8"));
+const STANDING = (() => { try { return JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../content/handoff-standing.json"), "utf8")); } catch { return []; } })();
 const json = (s, b) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 const esc = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 export const notifyOwner = (env) => (subject, text) => mail.send(env, { to: access.ownerEmail(env), subject: `⚠️ ${subject}`, html: `<pre style="white-space:pre-wrap;font:14px sans-serif">${esc(text)}</pre>` });
-export const runSweep = (env, now = new Date()) => H.sweep(getStore("handoff"), { social: getStore("social"), xq, env, f: fetch }, { now, notify: notifyOwner(env) });
+export const runSweep = (env, now = new Date()) => H.sweep(getStore("handoff"), { social: getStore("social"), xq, env, f: fetch, standing: STANDING }, { now, notify: notifyOwner(env) });
 
 export default async (req) => {
   await access.ensureSigningSecret(getStore("keys"));
