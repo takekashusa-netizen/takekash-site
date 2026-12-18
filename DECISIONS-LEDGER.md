@@ -91,3 +91,8 @@ Final decisions only, newest first. One line each: date, decision, why.
 - Decision: X posts go through our own queue (`lib/xqueue.cjs`, runs every 5 minutes, `content/x-queue.json` seeds it). No monthly cap, no per-post approval, 2 posts per check at most.
 - Safeguards: every failure is stored with its reason and emailed to the owner once; a post is claimed before sending and never re-sent if the outcome is unknown; refresh tokens are saved before use; posts over 36 hours late are skipped; status at `/api/social/xqueue` (owner only).
 - LinkedIn and Threads stay on Typefully (10 publishes a month) until their own posting is built.
+
+## 2026-12-17: Agent Lab in the Admin Hub
+- New owner-only tab: call brief writer (nothing is sent), AI agent registry, Prompt Lab, and a toolbox of the tools from the saved posts, each marked Built in / Ready to add / Limited use / Not added.
+- Not added, on purpose: Camofox (hides automation from bot protection) and Magpie (pools plans to get around provider limits). Vibe-Trading is backtests only; BugHunter is for our own sites and invited programs only.
+- Full AI call briefs need ANTHROPIC_API_KEY in Railway; without it the tab shows a template.

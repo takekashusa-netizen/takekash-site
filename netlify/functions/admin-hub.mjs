@@ -14,6 +14,7 @@ import abm from "../../lib/abm.cjs";
 import partners from "../../lib/partners.cjs";
 import social from "../../lib/social.cjs";
 import analytics from "../../lib/analytics.cjs";
+import agentlab from "../../lib/agentlab.cjs";
 const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 const json = (s, b) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -86,6 +87,7 @@ async function overview() {
     orders: (await crm.listAll(getStore("orders"), "order:", 1000)).map(({ _key, key, ...o }) => ({ ...o, sid: undefined, ref: String(o.sid || "").slice(-10) }))
       .sort((a, b) => String(b.paidAt).localeCompare(String(a.paidAt))),
     social: { posts: social.attachStats(await social.list(getStore("social")), await analytics.report(getStore("analytics"))), platforms: social.PLATFORMS, limits: social.LIMITS, auto: social.AUTO },
+    agentlab: agentlab.catalog(),
     stepLabels: T.LABELS,
   };
 }
@@ -131,6 +133,7 @@ async function act(b) {
       const f = await box.get(`failed:${b.id}`, { type: "json" }); if (!f) return { error: "no such email" };
       await box.delete(`failed:${b.id}`); await box.setJSON(`msg:${b.id}`, { ...f, tries: 0 }); return { ok: true };
     }
+    case "callBrief": return { ok: true, ...(await agentlab.callBrief(b)) };
     case "upsertList": return { ok: true, list: await lists.upsertList(m, b.list) };
     case "upsertSequence": return { ok: true, sequence: await lists.upsertSequence(m, b.sequence) };
     case "broadcast": {
