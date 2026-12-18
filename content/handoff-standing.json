@@ -5,14 +5,15 @@
     "detail": "Record the demo video from the audit pack (PDF in chat), confirm the site URL is verified for the app, and submit the Content Posting API form. Review takes days to two weeks. After approval, tell Claude: the 97 TikTok clips then move onto the site queue.",
     "owner": "you",
     "priority": 2,
-    "url": "https://developers.tiktok.com/"
+    "url": "https://developers.tiktok.com/apps/"
   },
   {
     "key": "st:linkedin-threads",
     "title": "Create the LinkedIn app and enable Threads",
-    "detail": "LinkedIn needs a developer app (then add LINKEDIN_CLIENT_ID and LINKEDIN_CLIENT_SECRET in Railway). Threads needs the Threads API switched on in the Meta app. Claude builds the posting once either exists.",
+    "detail": "LinkedIn needs a developer app (then add LINKEDIN_CLIENT_ID and LINKEDIN_CLIENT_SECRET in Railway). Threads needs the Threads API switched on in the Meta app. Claude builds the posting once either exists. Threads: https://developers.facebook.com/apps/",
     "owner": "you",
-    "priority": 3
+    "priority": 3,
+    "url": "https://www.linkedin.com/developers/apps"
   },
   {
     "key": "st:selfhost",
@@ -24,9 +25,10 @@
   {
     "key": "st:stripe",
     "title": "Stripe: set up products and give write access",
-    "detail": "Products and prices for the services page, and write access for the Stripe connector, so Claude can create them. Keys are entered by you in Railway, never in chat.",
+    "detail": "Reconnect the Stripe connector with write access at https://claude.ai/customize/connectors, or create the two monthly prices yourself and send Claude the price IDs: Creator $19 a month (300 minutes of video editing) and Pro $49 a month (1,200 minutes). Also add the Stripe webhook at https://dashboard.stripe.com/webhooks pointing to https://takekash.com/api/stripe-webhook (events: checkout.session.completed, checkout.session.async_payment_succeeded, customer.subscription.updated, customer.subscription.deleted, charge.refunded). Keys are entered by you in Railway, never in chat.",
     "owner": "you",
-    "priority": 3
+    "priority": 3,
+    "url": "https://dashboard.stripe.com/products"
   },
   {
     "key": "st:first-clips",
