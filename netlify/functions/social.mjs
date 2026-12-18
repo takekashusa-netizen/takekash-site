@@ -63,6 +63,16 @@ export default async (request) => {
       return json({ owner: !!s.owner, platforms, clips: s.owner ? clipList() : [] });
     }
 
+    if (p === "/api/social/queue-link" && request.method === "POST") {   // owner only: copy this browser's connected X/Facebook/Instagram logins into the unattended queue
+      if (!s.owner) return json({ errors: ["Owner only"] }, 403);
+      const done = [], skipped = [];
+      for (const pid of Object.keys(Q.PLAT)) {
+        if (!s.accounts[pid]) { skipped.push(pid); continue; }
+        try { await Q.saveAuth(getStore("social"), env(), await freshToken(id, s, pid), pid); done.push(pid); } catch (e) { skipped.push(`${pid}: ${e.message}`); }
+      }
+      return json({ ok: true, linked: done, skipped });
+    }
+
     if (p === "/api/social/xqueue") {
       if (!s.owner) return json({ errors: ["Owner only"] }, 403);
       const st = getStore("social");
@@ -107,4 +117,4 @@ export default async (request) => {
     return json({ errors: [e.message || "Request failed"] }, 502);
   }
 };
-export const config = { path: ["/api/social/login", "/api/social/callback", "/api/social/disconnect", "/api/social/status", "/api/social/xqueue", "/api/social/post"] };
+export const config = { path: ["/api/social/login", "/api/social/callback", "/api/social/disconnect", "/api/social/status", "/api/social/xqueue", "/api/social/queue-link", "/api/social/post"] };
