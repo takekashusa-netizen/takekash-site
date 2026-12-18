@@ -1,0 +1,24 @@
+{
+  "rules": [
+    "Never name rival clipping tools. Call them competitors.",
+    "No dollar revenue targets in any document or plan.",
+    "Deliver documents as PDF or another openable file.",
+    "Never ask for or store passwords, bank or ID numbers. Sign-ins and secrets are entered by the owner in the provider's own page.",
+    "Never expose the owner's home IP, Wi-Fi or network in anything built.",
+    "Do not send, post, publish, delete or contact anyone without explicit approval in chat. Approval is per action. Clips on the queue post on schedule with no per-post approval, 5 a day for now.",
+    "Funder and microloan outreach is paused until an LLC exists.",
+    "Code changes for the Mac come as ONE paste-in Terminal command that saves its own copy in the repo's patches/ folder and is safe to re-run.",
+    "Railway credits are reserved for the takekash project. Keep tests and checks to pennies.",
+    "Act first; ask only when blocked. When something breaks, fix it and add a safeguard so it cannot repeat. Log final decisions in DECISIONS-LEDGER.md."
+  ],
+  "flows": [
+    { "step": "Make clips", "owner": "mac", "how": "The Mac engine (autoclip-pipeline) cuts and titles clips into labeled folders." },
+    { "step": "Stage clips", "owner": "mac", "how": "clip_stage.sh runs hourly and uploads each clip about 28 hours before it posts. Probe: clipsStaged." },
+    { "step": "Queue posts", "owner": "site", "how": "content/x-queue.json and content/clip-queue.json seed the queue every 5 minutes. Probe: runway." },
+    { "step": "Post to X, Facebook, Instagram", "owner": "site", "how": "The post queue sends on time, retries safely, and emails once per failure. Probes: queueFailures, logins." },
+    { "step": "Post to TikTok", "owner": "mac", "how": "Old Mac scheduler until the TikTok audit passes. The audit submission is the owner's." },
+    { "step": "Watch and repair", "owner": "site", "how": "The hand-off sweep runs every 15 minutes, opens tasks for problems, and closes them when they clear." },
+    { "step": "Build and fix", "owner": "claude", "how": "A Claude session reads this brief, claims tasks, ships fixes, and records them here." },
+    { "step": "Secrets, sign-ins, approvals", "owner": "you", "how": "Only what no one else is allowed to do. Each item arrives with the exact link or command." }
+  ]
+}

@@ -51,9 +51,9 @@ label{display:block;font-size:11px;font-weight:600;color:var(--mute);text-transf
   <nav class="tabs" role="tablist">
     <button data-t="command" aria-selected="true">Command Center</button><button data-t="overview">Overview</button><button data-t="jobs">Clip jobs</button><button data-t="crew">Clip Crew</button>
     <button data-t="inbox">Inbox</button><button data-t="contacts">Customers</button><button data-t="leads">Outreach</button>
-    <button data-t="orders">Orders</button><button data-t="streams">Streams</button><button data-t="stats">Stats</button><button data-t="social">Social</button><button data-t="email">Email</button><button data-t="agentlab">Agent Lab</button><button data-t="system">System</button>
+    <button data-t="orders">Orders</button><button data-t="streams">Streams</button><button data-t="stats">Stats</button><button data-t="social">Social</button><button data-t="email">Email</button><button data-t="handoff">Hand-off</button><button data-t="agentlab">Agent Lab</button><button data-t="system">System</button>
   </nav>
-  <div id="v-command"></div><div id="v-overview" hidden></div><div id="v-jobs" hidden></div><div id="v-crew" hidden></div><div id="v-inbox" hidden></div><div id="v-contacts" hidden></div><div id="v-leads" hidden></div><div id="v-orders" hidden></div><div id="v-streams" hidden></div><div id="v-stats" hidden></div><div id="v-social" hidden></div><div id="v-email" hidden></div><div id="v-agentlab" hidden></div><div id="v-system" hidden></div>
+  <div id="v-command"></div><div id="v-overview" hidden></div><div id="v-jobs" hidden></div><div id="v-crew" hidden></div><div id="v-inbox" hidden></div><div id="v-contacts" hidden></div><div id="v-leads" hidden></div><div id="v-orders" hidden></div><div id="v-streams" hidden></div><div id="v-stats" hidden></div><div id="v-social" hidden></div><div id="v-email" hidden></div><div id="v-handoff" hidden></div><div id="v-agentlab" hidden></div><div id="v-system" hidden></div>
 </section>
 </div>
 <div class="dlg" id="dlg" hidden><div class="card" id="dlgc"></div></div>
@@ -64,7 +64,7 @@ label{display:block;font-size:11px;font-weight:600;color:var(--mute);text-transf
   const ago = (iso) => { if (!iso) return "never"; const s = (Date.now() - Date.parse(iso)) / 1000; return s < 90 ? `${Math.round(s)}s ago` : s < 5400 ? `${Math.round(s / 60)} min ago` : s < 172800 ? `${Math.round(s / 3600)} h ago` : new Date(iso).toLocaleDateString(); };
   const when = (iso) => iso ? new Date(iso).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit" }) : "";
   let token = null, data = null;
-  const TABS = ["command", "overview", "jobs", "crew", "inbox", "contacts", "leads", "orders", "streams", "stats", "social", "email", "agentlab", "system"];
+  const TABS = ["command", "overview", "jobs", "crew", "inbox", "contacts", "leads", "orders", "streams", "stats", "social", "email", "handoff", "agentlab", "system"];
   try { token = localStorage.getItem("tk_admin"); } catch {}
   const q = new URLSearchParams(location.search).get("t");
   if (q) { token = q; try { localStorage.setItem("tk_admin", q); } catch {} history.replaceState(null, "", "/admin/hub"); }
@@ -407,6 +407,31 @@ label{display:block;font-size:11px;font-weight:600;color:var(--mute);text-transf
     $("pe").onclick = () => { window.__post = p; $("dlg").hidden = true; render(); };
     $("pcx").onclick = () => confirm("Cancel this post?") && (doAct({ action: "postStatus", id, status: "cancelled" }), $("dlg").hidden = true);
   }
+  // ---------- Hand-off board: who owns each step, what needs you, what the machines are doing
+  async function hoLoad(msg) {
+    const box = $("v-handoff"); if (!box.innerHTML) box.innerHTML = '<div class="card"><p class="mute">Loading…</p></div>';
+    const call = async (method, body) => (await fetch("/api/handoff", { method, headers: { Authorization: `Bearer ${token}`, ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined })).json();
+    const d = await call("GET"); if (d.error) { box.innerHTML = `<div class="card"><p class="bad">${esc(d.error)}</p></div>`; return; }
+    const live = d.tasks.filter((t) => ["open", "claimed", "snoozed"].includes(t.status)), you = live.filter((t) => t.owner === "you" && t.status === "open"), rest = live.filter((t) => !(t.owner === "you" && t.status === "open"));
+    const row = (t, mine) => `<tr><td><b>${esc(t.title)}</b><div class="mute small">${esc(t.detail.split("\n")[0])}</div>${t.cmd ? `<div class="small"><code>${esc(t.cmd)}</code></div>` : ""}</td><td class="small">${esc(d.owners[t.owner])}<div class="mute">${esc(t.status === "claimed" ? "working: " + (t.claimedBy || "") : t.status)}${t.due ? " · due " + esc(when(t.due)) : ""}</div></td><td class="small">${t.url ? `<a class="btn" href="${esc(t.url)}" target="_blank" rel="noopener">Open</a> ` : ""}${t.cmd ? `<button class="btn" data-hcp="${esc(t.id)}">Copy command</button> ` : ""}<button class="btn" data-hdone="${esc(t.id)}">Done</button> <button class="btn" data-hsnz="${esc(t.id)}">Snooze 1 day</button>${mine ? "" : ` <button class="btn" data-hme="${esc(t.id)}">Take it</button>`}</td></tr>`;
+    const st = d.status;
+    box.innerHTML = `<div class="card"><h2>Hand-off board</h2><p class="small">${st ? `Checked ${esc(when(st.at))}. <b>${you.length}</b> need you, <b>${rest.length}</b> being handled. ${st.broken.length ? `<span class="bad">Broken checks: ${esc(st.broken.join(", "))}</span>` : ""}` : "Not checked yet."} ${msg ? `<span class="ok">${esc(msg)}</span>` : ""}</p>
+      <div class="row"><button class="btn" id="ho-sweep">Check everything now</button><button class="btn" id="ho-brief">Copy brief for a new Claude session</button></div></div>
+      <div class="card"><h2>Needs you (${you.length})</h2>${you.length ? `<table>${you.map((t) => row(t, true)).join("")}</table>` : '<p class="ok">Nothing is waiting on you.</p>'}</div>
+      <div class="card"><h2>Being handled (${rest.length})</h2>${rest.length ? `<table>${rest.map((t) => row(t, false)).join("")}</table>` : '<p class="mute">Nothing open. The checks run every 15 minutes.</p>'}</div>
+      <div class="card"><h2>Who owns each step</h2><table>${d.flows.map((s) => `<tr><td><b>${esc(s.step)}</b></td><td class="small">${esc(d.owners[s.owner])}</td><td class="small mute">${esc(s.how)}</td></tr>`).join("")}</table></div>
+      <div class="card"><h2>Add a task</h2><label>What needs doing</label><input id="ho-t"><label>Who owns it</label><select id="ho-o">${Object.entries(d.owners).map(([k, v]) => `<option value="${k}"${k === "claude" ? " selected" : ""}>${esc(v)}</option>`).join("")}</select><label>Details</label><textarea id="ho-d"></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn" id="ho-add">Add</button></div></div>
+      <div class="card"><h2>Recent changes</h2>${d.log.length ? `<table>${d.log.slice(0, 20).map((l) => `<tr><td class="small mute">${esc(when(l.at))}</td><td class="small">${esc(l.msg)}</td></tr>`).join("")}</table>` : '<p class="mute">Nothing yet.</p>'}</div>`;
+    const act = async (body, okmsg) => { const r = await call("POST", body); if (r.error) { alert(r.error); return; } hoLoad(okmsg); };
+    $("ho-sweep").onclick = async (e) => { e.target.disabled = true; e.target.textContent = "Checking…"; await act({ action: "sweep" }, "Checked just now."); };
+    $("ho-brief").onclick = async (e) => { const r = await fetch("/api/handoff/brief", { headers: { Authorization: `Bearer ${token}` } }); await navigator.clipboard.writeText(await r.text()); e.target.textContent = "Copied. Paste it into a new Claude chat."; };
+    $("ho-add").onclick = () => $("ho-t").value.trim() && act({ action: "add", title: $("ho-t").value, owner: $("ho-o").value, detail: $("ho-d").value }, "Added.");
+    box.querySelectorAll("[data-hdone]").forEach((b) => b.onclick = () => act({ action: "complete", id: b.dataset.hdone, note: "marked done by owner" }, "Done."));
+    box.querySelectorAll("[data-hsnz]").forEach((b) => b.onclick = () => act({ action: "snooze", id: b.dataset.hsnz, hours: 24 }, "Snoozed for a day."));
+    box.querySelectorAll("[data-hme]").forEach((b) => b.onclick = () => act({ action: "reassign", id: b.dataset.hme, owner: "you" }, "Moved to you."));
+    box.querySelectorAll("[data-hcp]").forEach((b) => b.onclick = async () => { await navigator.clipboard.writeText(d.tasks.find((t) => t.id === b.dataset.hcp).cmd); b.textContent = "Copied"; });
+  }
   async function doAct(body, reopen) {
     const r = await (await api("POST", body)).json();
     if (r.error) { alert(r.error); return; }
@@ -416,6 +441,7 @@ label{display:block;font-size:11px;font-weight:600;color:var(--mute);text-transf
     document.querySelectorAll("nav.tabs button").forEach((x) => x.setAttribute("aria-selected", x === b));
     TABS.forEach((t) => $(`v-${t}`).hidden = t !== b.dataset.t);
     if (b.dataset.t === "crew") crewLoad();
+    if (b.dataset.t === "handoff") hoLoad();
   });
   $("sf").onsubmit = async (e) => { e.preventDefault(); $("sm").textContent = "Sending…";
     const r = await (await fetch("/api/admin-hub/signin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: $("se").value }) })).json();

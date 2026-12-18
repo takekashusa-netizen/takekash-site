@@ -114,3 +114,11 @@ Final decisions only, newest first. One line each: date, decision, why.
 - 97 clips, each posted once to Instagram and once to the Facebook Page from Dec 19 to Jan 7 (9:00, 12:00, 3:00, 6:00, 8:30 PM Central; Facebook 15 minutes after Instagram). Titles and tags come from the old Mac schedule unchanged.
 - Videos are uploaded by the Mac about 28 hours ahead (the clip host holds about 420 MB). A post whose video is not up yet waits instead of failing.
 - The 96 old Instagram entries on the Mac are marked moved so nothing posts twice. TikTok stays on the Mac until TikTok's audit passes (unaudited apps can only create drafts).
+
+## 2026-12-18: Own hand-off system (Admin Hub > Hand-off)
+- Every step of the business has one owner at a time: the site, the Mac, Claude, or the owner. The board shows only what needs the owner; everything else is handled and logged.
+- A check runs every 15 minutes (login connections, failed posts, clips not uploaded in time, queue running low, missing Railway variables). Each problem becomes a task; when the problem clears by itself, the task closes by itself.
+- A task that fails 3 times, or that a machine owner leaves 6 hours past its due time, moves to the owner with the real reason. The owner is emailed once per task, in one message.
+- Any new Claude session starts from the generated brief (standing rules, who owns each step, open work): Hand-off tab > "Copy brief", or GET /api/handoff/brief. Workers claim, complete or fail tasks through POST /api/handoff.
+- Safeguards: a claim holds a task for 30 minutes then returns it; tasks hold names of variables, never values; no new variable is required (HANDOFF_TOKEN is optional, only for an outside worker).
+- Not automated on purpose: sign-ins, secrets, TikTok audit submission, and anything that sends, posts to new places, or contacts people without approval.

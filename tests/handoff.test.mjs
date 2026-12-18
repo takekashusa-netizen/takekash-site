@@ -1,0 +1,63 @@
+import test from "node:test"; import assert from "node:assert/strict"; import { createRequire } from "node:module";
+const req = createRequire(import.meta.url), H = req("../lib/handoff.cjs"), xq = req("../lib/xqueue.cjs");
+const mem = () => { const m = new Map(); return { get: async (k) => (m.has(k) ? JSON.parse(JSON.stringify(m.get(k))) : null), setJSON: async (k, v) => m.set(k, JSON.parse(JSON.stringify(v))), delete: async (k) => m.delete(k), list: async ({ prefix = "" } = {}) => ({ blobs: [...m.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })) }) }; };
+const T0 = new Date("2026-12-18T12:00:00Z"), later = (h) => new Date(T0.getTime() + h * 3600e3);
+const env = { EDGE_SECRET: "test-secret-for-handoff", SITE_URL: "https://takekash.com" };
+
+test("a task with the same key is never doubled; a claim holds it until the lease runs out", async () => {
+  const s = mem(); const a = await H.add(s, { title: "Upload clip", owner: "mac", key: "clip:a" }, { now: T0 });
+  assert.equal((await H.add(s, { title: "Upload clip", owner: "mac", key: "clip:a" }, { now: T0 })).existed, true);
+  assert.equal((await H.list(s)).length, 1);
+  await H.claim(s, a.id, "mac-job", { now: T0 });
+  await assert.rejects(H.claim(s, a.id, "someone-else", { now: later(0.1) }), /Already being worked/);
+  assert.equal((await H.tidy(s, { now: later(1) })).reopened, 1);
+  assert.equal((await H.get(s, a.id)).status, "open");
+});
+
+test("three failures hand the task to the owner with the real reason, and flag it to be emailed", async () => {
+  const s = mem(); const a = await H.add(s, { title: "Refill queue", owner: "claude" }, { now: T0 });
+  await H.fail(s, a.id, "no token", { now: T0 }); await H.fail(s, a.id, "no token", { now: T0 });
+  assert.equal((await H.get(s, a.id)).owner, "claude");
+  const t = await H.fail(s, a.id, "still no token", { now: T0 });
+  assert.equal(t.owner, "you"); assert.equal(t.notified, false); assert.match(t.detail, /still no token/);
+});
+
+test("a machine-owned task that is 6+ hours overdue goes to the owner; one that is not overdue stays", async () => {
+  const s = mem(); await H.add(s, { title: "late", owner: "mac", due: T0.toISOString() }, { now: T0 }); await H.add(s, { title: "fine", owner: "mac", due: later(10).toISOString() }, { now: T0 });
+  assert.equal((await H.tidy(s, { now: later(7) })).escalated, 1);
+  assert.deepEqual((await H.list(s)).map((t) => [t.title, t.owner]).sort(), [["fine", "mac"], ["late", "you"]]);
+});
+
+test("sweep opens a task for a missing variable, emails once, and closes it when the variable appears", async () => {
+  const s = mem(), mails = []; const notify = async (subj, body) => mails.push([subj, body]);
+  const ctx = (e) => ({ social: s, xq, env: e, f: async () => ({ ok: true }) });
+  await H.sweep(s, ctx(env), { now: T0, notify });
+  assert.ok((await H.list(s)).find((t) => t.key === "vars" && t.owner === "you"));
+  const n1 = mails.length; assert.equal(n1, 1); assert.match(mails[0][1], /STRIPE_SECRET_KEY/);
+  await H.sweep(s, ctx(env), { now: later(0.25), notify }); assert.equal(mails.length, 1, "no repeat email");
+  const full = { ...env, STRIPE_SECRET_KEY: "x", STRIPE_WEBHOOK_SECRET: "x", ANTHROPIC_API_KEY: "x", GITHUB_DISPATCH_TOKEN: "x" };
+  await H.sweep(s, ctx(full), { now: later(0.5), notify });
+  assert.equal((await H.list(s)).find((t) => t.key === "vars").status, "done");
+});
+
+test("a clip that posts in 2 hours and is not uploaded becomes a Mac task with the exact command, then closes once it is up", async () => {
+  const s = mem(); await xq.seed(s, [{ id: "ig-1", platform: "instagram", text: "c", mediaUrl: "https://takekash.com/clips/a.mp4", at: later(2).toISOString() }]);
+  let up = false; const f = async () => ({ ok: up });
+  await H.sweep(s, { social: s, xq, env, f }, { now: T0 });
+  const t = (await H.list(s)).find((x) => x.key === "clip:a.mp4"); assert.equal(t.owner, "mac"); assert.match(t.cmd, /clip_stage\.sh/);
+  up = true; await H.sweep(s, { social: s, xq, env, f }, { now: later(0.25) });
+  assert.equal((await H.get(s, t.id)).status, "done");
+});
+
+test("a failed post caused by login goes to the owner; other failures go to Claude", async () => {
+  const s = mem(); await xq.seed(s, [{ id: "a", text: "x", at: later(-1).toISOString() }, { id: "b", text: "y", at: later(-1).toISOString() }]);
+  for (const [id, error] of [["a", "Facebook is not connected for the queue"], ["b", "Graph API error 500"]]) { const p = await s.get(`xq:${id}`); p.status = "failed"; p.error = error; await s.setJSON(`xq:${id}`, p); }
+  await H.sweep(s, { social: s, xq, env, f: async () => ({ ok: true }) }, { now: T0 });
+  const owners = Object.fromEntries((await H.list(s)).filter((t) => t.key.startsWith("post:")).map((t) => [t.key.split(":")[1], t.owner])); assert.deepEqual(owners, { a: "you", b: "claude" });
+});
+
+test("the brief carries the rules, who owns each step, and the open work", async () => {
+  const s = mem(); await H.add(s, { title: "Upload clip", owner: "mac", cmd: "bash ~/x.sh", priority: 1 }, { now: T0 });
+  const b = H.brief(await H.list(s), null, [{ step: "Stage", owner: "mac", how: "hourly" }], ["No secrets in chat."], []);
+  for (const w of ["No secrets in chat.", "Stage: Your Mac", "Upload clip", "bash ~/x.sh", "claim"]) assert.ok(b.includes(w), w);
+});
