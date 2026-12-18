@@ -136,3 +136,12 @@ Final decisions only, newest first. One line each: date, decision, why.
 - How: new owner "agent" on the board; API action "next" hands out the most urgent job in that lane; a worker token (HANDOFF_TOKEN, set by the owner in Railway) can only add, take, finish or fail tasks in the agent lane, never sees the shell command on any task, cannot read the brief or other lanes, and cannot reassign, snooze or sweep.
 - Files: lib/handoff.cjs, netlify/functions/handoff.mjs, content/handoff-flows.json, tools/agent/handoff_worker.py, tools/agent/AGENT.md, tests/handoff.test.mjs.
 - Still needed from the owner: a machine that can run an agent app (the work Mac on macOS 10.14 is too old for most; the 2016 MacBook Pro on Monterey is the candidate), HANDOFF_TOKEN added in Railway, and the token saved on that machine.
+
+## 2026-12-18: Free tier is 30 minutes of video editing a month
+- Free covers the first 30 minutes of video edited each month (resets on the 1st). After that, paid minute plans: Creator 300 minutes and Pro 1,200 minutes a month, on two Stripe prices that still have to be created (they do not exist in the live account yet). Billing works like other editing tools: a monthly plan with a minute allowance, cancel any time.
+- The stream-tool membership tiers (Free, Member, Premium) stay as they are.
+- Open: enforcing the 30-minute meter and plan allowances in the clip request flow, and checkout needs the Stripe secret key and webhook secret in Railway.
+
+## 2026-12-18: Link watcher removed
+- The Mac link watcher (link_inbox.sh) is deleted. A stale copy kept re-downloading the same 13 GB video every ~5 minutes. Source videos are now clipped by one direct run of clip_pipeline.sh on a finished download. A copy of the script is kept in patches/backups/ on the Mac.
+- Fastest first-payment path: the live Stripe payment links on /clip-studio. Orders are fulfilled by hand from Stripe receipt emails until STRIPE_WEBHOOK_SECRET and STRIPE_SECRET_KEY are set in Railway.
