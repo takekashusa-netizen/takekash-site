@@ -103,3 +103,18 @@ test("facebook and instagram posts go out unattended with their own saved login;
   assert.ok(calls.some((u) => /PAGE1\/feed/.test(u))); assert.ok(calls.some((u) => /IG1\/media_publish/.test(u)));
   assert.equal((await Q.authStatus(st, env, "facebook")).connected, true);
 });
+
+test("a video post waits (no error, no email) until its video link answers, then posts", async () => {
+  const mk = () => { const m = new Map(); return { get: async (k) => m.get(k) ?? null, setJSON: async (k, v) => void m.set(k, JSON.parse(JSON.stringify(v))), list: async ({ prefix }) => ({ blobs: [...m.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })) }) }; };
+  const Q = (await import("node:module")).createRequire(import.meta.url)("../lib/xqueue.cjs");
+  const env = { EDGE_SECRET: "test-secret-test-secret-test-secret" }, st = mk(), now = new Date("2026-12-19T15:05:00Z");
+  await Q.seed(st, [{ id: "ig-a", platform: "instagram", text: "reel", mediaUrl: "https://takekash.com/clip-a.mp4", at: "2026-12-19T15:00:00Z" }]);
+  await Q.saveAuth(st, env, { id: "IG1", label: "@x", access_token: "t", expires_at: Date.now() + 1e9 }, "instagram");
+  let up = false, mails = 0, posts = 0;
+  const f = async (url, o = {}) => { if (o.method === "HEAD") return { ok: up, status: up ? 200 : 404 }; posts++; return { ok: true, status: 200, json: async () => ({ id: "1", status_code: "FINISHED" }) }; };
+  let r = await Q.runDue(st, { f, env, now, notify: async () => void mails++ });
+  assert.equal(r.posted, 0); assert.equal(r.waiting, 1); assert.equal(mails, 0); assert.equal(posts, 0);
+  assert.equal((await Q.list(st))[0].status, "scheduled");
+  up = true; r = await Q.runDue(st, { f, env, now, notify: async () => void mails++ });
+  assert.equal(r.posted, 1);
+});

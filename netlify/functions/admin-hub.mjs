@@ -89,7 +89,7 @@ async function overview() {
       .sort((a, b) => String(b.paidAt).localeCompare(String(a.paidAt))),
     social: { posts: social.attachStats(await social.list(getStore("social")), await analytics.report(getStore("analytics"))), platforms: social.PLATFORMS, limits: social.LIMITS, auto: social.AUTO },
     agentlab: agentlab.catalog(),
-    xqueue: { auth: await xq.authStatus(getStore("social"), process.env), auths: Object.fromEntries(await Promise.all(Object.keys(xq.PLAT).map(async (k) => [k, await xq.authStatus(getStore("social"), process.env, k)]))), status: await getStore("social").get("xq-status", { type: "json" }), posts: (await xq.list(getStore("social"))).slice(-80).map(({ id, platform, label, text, mediaUrl, at, status, error, url, tries }) => ({ id, platform, label, text, mediaUrl, at, status, error, url, tries })) },
+    xqueue: { auth: await xq.authStatus(getStore("social"), process.env), auths: Object.fromEntries(await Promise.all(Object.keys(xq.PLAT).map(async (k) => [k, await xq.authStatus(getStore("social"), process.env, k)]))), status: await getStore("social").get("xq-status", { type: "json" }), posts: (await xq.list(getStore("social"))).slice(0, 160).map(({ id, platform, label, text, mediaUrl, at, status, error, url, tries }) => ({ id, platform, label, text, mediaUrl, at, status, error, url, tries })) },
     stepLabels: T.LABELS,
   };
 }

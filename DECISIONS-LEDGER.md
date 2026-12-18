@@ -109,3 +109,8 @@ Final decisions only, newest first. One line each: date, decision, why.
 - Same queue as X (claim before send, no double posts, real failure reasons emailed once). Instagram needs a video link; Facebook takes text or video.
 - Each platform keeps its own sealed login, saved when the owner connects at takekash.com/post. Meta logins last about 60 days; an expired one emails the owner and posts wait.
 - TikTok stays on the Mac bridge: until TikTok's audit passes, API posts land as drafts, which no scheduler can change.
+
+## 2026-12-17: Old interview clips go out through the site queue (Instagram and Facebook), 5 clips a day
+- 97 clips, each posted once to Instagram and once to the Facebook Page from Dec 19 to Jan 7 (9:00, 12:00, 3:00, 6:00, 8:30 PM Central; Facebook 15 minutes after Instagram). Titles and tags come from the old Mac schedule unchanged.
+- Videos are uploaded by the Mac about 28 hours ahead (the clip host holds about 420 MB). A post whose video is not up yet waits instead of failing.
+- The 96 old Instagram entries on the Mac are marked moved so nothing posts twice. TikTok stays on the Mac until TikTok's audit passes (unaudited apps can only create drafts).
