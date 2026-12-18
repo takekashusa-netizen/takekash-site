@@ -126,3 +126,7 @@ Final decisions only, newest first. One line each: date, decision, why.
 ## 2026-12-18: Open work handed to the hand-off board
 - content/handoff-standing.json holds what is still open (clip token, Netlify sign-in, TikTok audit, LinkedIn and Threads, own server, Stripe, first-clips check). Each shows on the board with its owner, and closes when its line is removed from the file.
 - Netlify deletion is approved by the owner; it waits only on a Netlify sign-in in the browser.
+
+## 2026-12-18: Old Netlify project deleted; clip upload token replaced
+- The takekash Netlify project was deleted with the owner's approval. takekash.com was only an alias there (Netlify could not verify DNS), and the live site runs on Railway.
+- CLIP_UPLOAD_TOKEN on the Railway site service was replaced. The Mac uploader reads it from a git-ignored file in autoclip-pipeline. A test upload was accepted with the new key and refused with a wrong one.
