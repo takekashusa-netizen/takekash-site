@@ -130,3 +130,9 @@ Final decisions only, newest first. One line each: date, decision, why.
 ## 2026-12-18: Old Netlify project deleted; clip upload token replaced
 - The takekash Netlify project was deleted with the owner's approval. takekash.com was only an alias there (Netlify could not verify DNS), and the live site runs on Railway.
 - CLIP_UPLOAD_TOKEN on the Railway site service was replaced. The Mac uploader reads it from a git-ignored file in autoclip-pipeline. A test upload was accepted with the new key and refused with a wrong one.
+
+## 2026-12-18: Helper-agent lane on the hand-off board
+- Decision: any local AI agent app can work for the business through the hand-off board. It takes research and drafting tasks, finishes them with a short note, and never publishes, sends or deletes. No third-party agent product is named or promoted on the site, in docs or in the brief.
+- How: new owner "agent" on the board; API action "next" hands out the most urgent job in that lane; a worker token (HANDOFF_TOKEN, set by the owner in Railway) can only add, take, finish or fail tasks in the agent lane, never sees the shell command on any task, cannot read the brief or other lanes, and cannot reassign, snooze or sweep.
+- Files: lib/handoff.cjs, netlify/functions/handoff.mjs, content/handoff-flows.json, tools/agent/handoff_worker.py, tools/agent/AGENT.md, tests/handoff.test.mjs.
+- Still needed from the owner: a machine that can run an agent app (the work Mac on macOS 10.14 is too old for most; the 2016 MacBook Pro on Monterey is the candidate), HANDOFF_TOKEN added in Railway, and the token saved on that machine.

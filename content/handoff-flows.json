@@ -18,6 +18,7 @@
     { "step": "Post to X, Facebook, Instagram", "owner": "site", "how": "The post queue sends on time, retries safely, and emails once per failure. Probes: queueFailures, logins." },
     { "step": "Post to TikTok", "owner": "mac", "how": "Old Mac scheduler until the TikTok audit passes. The audit submission is the owner's." },
     { "step": "Watch and repair", "owner": "site", "how": "The hand-off sweep runs every 15 minutes, opens tasks for problems, and closes them when they clear." },
+    { "step": "Research and drafts", "owner": "agent", "how": "A local helper agent claims research and drafting tasks from this board with the worker token, hands back a short note, and never publishes, sends or deletes anything." },
     { "step": "Build and fix", "owner": "claude", "how": "A Claude session reads this brief, claims tasks, ships fixes, and records them here." },
     { "step": "Secrets, sign-ins, approvals", "owner": "you", "how": "Only what no one else is allowed to do. Each item arrives with the exact link or command." }
   ]

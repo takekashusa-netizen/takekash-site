@@ -68,3 +68,16 @@ test("standing tasks open from the list and close when a line is removed from it
   await run(st, T0); assert.equal((await H.list(s)).filter((t) => t.key.startsWith("st:") && t.status === "open").length, 2);
   await run([st[1]], later(0.25)); assert.equal((await H.list(s)).find((t) => t.key === "st:a").status, "done");
 });
+
+test("a helper agent gets the most urgent job in its own lane only, never the owner's tasks, and never sees the shell command", async () => {
+  const s = mem();
+  await H.add(s, { title: "low", owner: "agent", priority: 3, cmd: "rm -rf /" }, { now: T0 });
+  const hi = await H.add(s, { title: "urgent", owner: "agent", priority: 1, cmd: "echo hi" }, { now: T0 });
+  await H.add(s, { title: "mine", owner: "you", priority: 1 }, { now: T0 }); await H.add(s, { title: "mac job", owner: "mac", priority: 1 }, { now: T0 });
+  const t = await H.next(s, "agent", "agent", { now: T0 });
+  assert.equal(t.id, hi.id); assert.equal(t.status, "claimed"); assert.equal(H.forWorker(t).cmd, undefined);
+  assert.equal((await H.next(s, "agent", "agent", { now: T0 })).title, "low");
+  assert.equal(await H.next(s, "agent", "agent", { now: later(0.1) }), null);
+  await assert.rejects(H.next(s, "you", "agent"), /Unknown lane/);
+  assert.equal((await H.next(s, "agent", "agent", { now: later(1) })).title, "urgent");
+});
