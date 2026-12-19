@@ -20,3 +20,11 @@ test("each network's length and privacy rules run before any upload", () => {
   assert.deepEqual(X.validate("youtube", { title: "a", text: "a", privacy: "private" }), []);
   assert.match(X.validate("youtube", { title: "a".repeat(101), text: "a", privacy: "public" }).join(), /title is over 100/);
 });
+test("threads logs in with its own app ID on threads.com and asks to publish", () => {
+  const u = new URL(X.P.threads.authUrl({ THREADS_APP_ID: "t" }, "tkweb.threads.s"));
+  assert.equal(u.origin + u.pathname, "https://threads.com/oauth/authorize");
+  assert.equal(u.searchParams.get("client_id"), "t"); assert.equal(u.searchParams.get("redirect_uri"), "https://takekash.com/oauth-callback");
+  assert.match(u.searchParams.get("scope"), /threads_basic.*threads_content_publish/);
+  assert.equal(X.configured("threads", { THREADS_APP_ID: "a" }), false);
+  assert.match(X.validate("threads", { title: "a", text: "a".repeat(501), privacy: "public" }).join(), /over 500/);
+});

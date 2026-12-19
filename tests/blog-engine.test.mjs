@@ -70,3 +70,12 @@ test("posts with a share image use it in og tags", () => {
     assert.match(h, new RegExp(`og:url" content="https://takekash.com/blog/${slug}"`));
   }
 });
+test("announce also queues X, Threads and LinkedIn in our own post queue, only where connected", async () => {
+  const s = mem(), env = { EDGE_SECRET: "test-secret-for-queue" }, xq = (await import("../lib/xqueue.cjs")).default;
+  await xq.saveAuth(s, env, { access_token: "a", expires_at: Date.now() + 864e5, id: "1" }, "threads");
+  const r = await announce.run(s, [{ slug: "z", title: "Z", date: "2026-12-04", tags: ["clips"] }], new Date("2026-12-05T16:00:00Z"), 1, { env });
+  assert.deepEqual(r.queued, ["z"]);
+  const q = [...s.m.entries()].filter(([k]) => k.startsWith("xq:")).map(([, v]) => v);
+  assert.equal(q.length, 1); assert.equal(q[0].platform, "threads"); assert.equal(q[0].status, "scheduled"); assert.match(q[0].text, /utm_source=threads/);
+  assert.equal(q[0].at, "2026-12-05T17:00:00.000Z");
+});

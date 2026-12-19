@@ -145,3 +145,10 @@ Final decisions only, newest first. One line each: date, decision, why.
 ## 2026-12-18: Link watcher removed
 - The Mac link watcher (link_inbox.sh) is deleted. A stale copy kept re-downloading the same 13 GB video every ~5 minutes. Source videos are now clipped by one direct run of clip_pipeline.sh on a finished download. A copy of the script is kept in patches/backups/ on the Mac.
 - Fastest first-payment path: the live Stripe payment links on /clip-studio. Orders are fulfilled by hand from Stripe receipt emails until STRIPE_WEBHOOK_SECRET and STRIPE_SECRET_KEY are set in Railway.
+
+## 2026-12-19: Own post queue now covers Threads and LinkedIn (Typefully no longer needed)
+- Cause: Typefully's free plan (10 publishes a month) ran out again; the owner asked for our own version.
+- Threads: own login on takekash.com/post (Threads app ID, threads.com login), 60-day token refreshed by itself in its last 7 days. Posts publish in two steps; the container id is saved, so a retry never makes a second post.
+- LinkedIn: text posts through the Posts API, reserved characters escaped so posts are not cut short. LinkedIn logins last about 60 days with no refresh; an expired one emails the owner once and posts wait. API version moved from 202506 (retired) to 202611.
+- Blog announcements now go to X, Threads and LinkedIn through the queue by themselves, only for networks that are connected. Facebook keeps the emailed caption.
+- Still needed from the owner: THREADS_APP_ID and THREADS_APP_SECRET, LINKEDIN_CLIENT_ID and LINKEDIN_CLIENT_SECRET in Railway, then connect each once at takekash.com/post (hand-off task st:linkedin-threads).

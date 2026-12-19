@@ -1,4 +1,4 @@
-// /api/social/* — post a TakeKash clip to YouTube, Instagram, Facebook Pages, X and LinkedIn (lib/platforms.cjs).
+// /api/social/* — post a TakeKash clip to YouTube, Instagram, Facebook Pages, X, LinkedIn and Threads (lib/platforms.cjs).
 // Tokens live in server memory with the owner's session (lib/tiktok.cjs). Only the owner's login can post.
 import fs from "fs"; import path from "path"; import { createRequire } from "module";
 const req = createRequire(import.meta.url);
@@ -63,7 +63,7 @@ export default async (request) => {
       return json({ owner: !!s.owner, platforms, clips: s.owner ? clipList() : [] });
     }
 
-    if (p === "/api/social/queue-link" && request.method === "POST") {   // owner only: copy this browser's connected X/Facebook/Instagram logins into the unattended queue
+    if (p === "/api/social/queue-link" && request.method === "POST") {   // owner only: copy this browser's connected X/Threads/LinkedIn/Facebook/Instagram logins into the unattended queue
       if (!s.owner) return json({ errors: ["Owner only"] }, 403);
       const done = [], skipped = [];
       for (const pid of Object.keys(Q.PLAT)) {
