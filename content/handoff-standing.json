@@ -9,11 +9,11 @@
   },
   {
     "key": "st:linkedin-threads",
-    "title": "Create the LinkedIn app and enable Threads",
-    "detail": "LinkedIn needs a developer app (then add LINKEDIN_CLIENT_ID and LINKEDIN_CLIENT_SECRET in Railway). Threads needs the Threads API switched on in the Meta app. Claude builds the posting once either exists. Threads: https://developers.facebook.com/apps/",
+    "title": "Connect Threads and LinkedIn to the post queue",
+    "detail": "Posting is built (queue, refresh, Admin Hub). Threads: in the Meta app add the Threads use case, set the redirect URI to https://takekash.com/oauth-callback, then add THREADS_APP_ID and THREADS_APP_SECRET (the Threads app ID and secret, not the Facebook ones) in Railway. LinkedIn: create a developer app with Share on LinkedIn and Sign In with LinkedIn (OpenID), same redirect URI, then add LINKEDIN_CLIENT_ID and LINKEDIN_CLIENT_SECRET in Railway. Then connect each one at takekash.com/post while signed in as owner.",
     "owner": "you",
     "priority": 3,
-    "url": "https://www.linkedin.com/developers/apps"
+    "url": "https://developers.facebook.com/apps/"
   },
   {
     "key": "st:selfhost",

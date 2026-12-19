@@ -118,3 +118,52 @@ test("a video post waits (no error, no email) until its video link answers, then
   up = true; r = await Q.runDue(st, { f, env, now, notify: async () => void mails++ });
   assert.equal(r.posted, 1);
 });
+
+test("threads: text post makes a container, publishes it once, and counts emoji by bytes", async () => {
+  Q._settle(0);
+  const s = mem(); await Q.saveAuth(s, env, { access_token: "T1", expires_at: Date.now() + 30 * 864e5, issued_at: Date.now() - 864e5, id: "TU", label: "@takekashgaming" }, "threads");
+  await Q.seed(s, [{ id: "t1", platform: "threads", text: "New post: https://takekash.com/blog/x", at: "2026-12-18T18:00:00Z" }]);
+  const calls = []; const f = async (url, o = {}) => { calls.push(url.split("?")[0]);
+    if (url.endsWith("/TU/threads")) return res(200, { id: "C1" });
+    if (url.includes("/C1?")) return res(200, { status: "FINISHED" });
+    if (url.endsWith("/threads_publish")) { assert.match(String(o.body), /creation_id=C1/); return res(200, { id: "M1" }); }
+    return res(404, {}); };
+  const r = await Q.runDue(s, { f, env, now: at("2026-12-18T18:01:00Z") });
+  assert.equal(r.posted, 1); assert.equal((await s.get("xq:t1")).status, "posted");
+  assert.deepEqual(calls.map((u) => u.replace("https://graph.threads.com/v1.0/", "")), ["TU/threads", "C1", "TU/threads_publish"]);
+  assert.equal(Q.threadsWeight("ab😀"), 2 + 4);
+  assert.equal(Q.check({ platform: "threads", text: "x".repeat(501), at: "2026-12-18T18:00:00Z" }).length, 1);
+});
+test("threads: a container still processing waits for the next check and reuses the same container", async () => {
+  Q._settle(0);
+  const s = mem(); await Q.saveAuth(s, env, { access_token: "T1", expires_at: Date.now() + 30 * 864e5, issued_at: Date.now(), id: "TU" }, "threads");
+  await Q.seed(s, [{ id: "t2", platform: "threads", text: "hi", at: "2026-12-18T18:00:00Z" }]);
+  let ready = false, made = 0; const mails = [];
+  const f = async (url) => url.endsWith("/TU/threads") ? (made++, res(200, { id: "C9" })) : url.includes("/C9?") ? res(200, { status: ready ? "FINISHED" : "IN_PROGRESS" }) : res(200, { id: "M9" });
+  await Q.runDue(s, { f, env, now: at("2026-12-18T18:01:00Z"), notify: async (a) => mails.push(a) });
+  assert.equal((await s.get("xq:t2")).status, "scheduled"); assert.equal((await s.get("xq:t2")).containerId, "C9"); assert.equal(mails.length, 0);
+  ready = true; await Q.runDue(s, { f, env, now: at("2026-12-18T18:06:00Z") });
+  assert.equal((await s.get("xq:t2")).status, "posted"); assert.equal(made, 1);
+});
+test("threads: a login near its 60 days is refreshed and saved before posting", async () => {
+  Q._settle(0);
+  const s = mem(); await Q.saveAuth(s, env, { access_token: "OLD", expires_at: Date.now() + 2 * 864e5, issued_at: Date.now() - 58 * 864e5, id: "TU" }, "threads");
+  await Q.seed(s, [{ id: "t3", platform: "threads", text: "hi", at: "2026-12-18T18:00:00Z" }]);
+  const tokens = []; const f = async (url) => { const tok = new URL(url).searchParams.get("access_token"); if (tok) tokens.push(tok);
+    if (url.includes("refresh_access_token")) return res(200, { access_token: "NEW", expires_in: 5184000 });
+    return url.endsWith("/TU/threads") ? res(200, { id: "C" }) : url.includes("/C?") ? res(200, { status: "FINISHED" }) : res(200, { id: "M" }); };
+  await Q.runDue(s, { f, env, now: at("2026-12-18T18:01:00Z") });
+  assert.equal((await Q.loadAuth(s, env, "threads")).access_token, "NEW"); assert.deepEqual(tokens.slice(0, 2), ["OLD", "NEW"]);
+});
+test("linkedin: text posts go to the Posts API with reserved characters escaped; an expired login emails once", async () => {
+  const s = mem(); await Q.saveAuth(s, env, { access_token: "L1", expires_at: Date.now() + 864e5, id: "P1" }, "linkedin");
+  await Q.seed(s, [{ id: "l1", platform: "linkedin", text: "Clips (free) #streaming", at: "2026-12-18T18:00:00Z" }]);
+  let body, headers; const f = async (url, o) => { body = JSON.parse(o.body); headers = o.headers; return { ok: true, status: 201, json: async () => ({}), headers: new Map([["x-restli-id", "urn:li:share:7"]]) }; };
+  await Q.runDue(s, { f, env, now: at("2026-12-18T18:01:00Z") });
+  assert.equal(body.author, "urn:li:person:P1"); assert.equal(body.commentary, "Clips \\(free\\) \\#streaming"); assert.equal(headers["X-Restli-Protocol-Version"], "2.0.0");
+  assert.equal((await s.get("xq:l1")).url, "https://www.linkedin.com/feed/update/urn:li:share:7/");
+  const s2 = mem(); await Q.saveAuth(s2, env, { access_token: "L1", expires_at: Date.now() - 1, id: "P1" }, "linkedin");
+  await Q.seed(s2, [{ id: "a", platform: "linkedin", text: "1", at: "2026-12-18T18:00:00Z" }, { id: "b", platform: "linkedin", text: "2", at: "2026-12-18T18:00:00Z" }]);
+  const mails = []; await Q.runDue(s2, { f, env, now: at("2026-12-18T18:01:00Z"), notify: async (sub) => mails.push(sub) });
+  assert.equal(mails.length, 1); assert.equal((await s2.get("xq:b")).status, "scheduled");
+});
