@@ -94,3 +94,12 @@ test("Kash Bots: each one reports its job and steps; online only if seen in the 
   await assert.rejects(B.report(s, { who: "  " }), /who is reporting/);
   assert.match(B.briefLines(stale).join("\n"), /offline/);
 });
+
+test("Kash Bots: a bot that reports every 3 hours stays online for about 4 hours, a 15-minute one does not", async () => {
+  const B = req("../lib/kashbots.cjs"), s = mem();
+  await B.report(s, { who: "Site Fixer", everyMin: 180, job: "j", status: "idle" }, { now: T0 });
+  await B.report(s, { who: "Auto Poster", job: "j", status: "idle" }, { now: T0 });
+  const l = await B.list(s, { now: later(3) });
+  assert.deepEqual(l.map((b) => [b.who, b.online]), [["Site Fixer", true], ["Auto Poster", false]]);
+  assert.ok(!(await B.list(s, { now: later(5) })).find((b) => b.who === "Site Fixer").online);
+});

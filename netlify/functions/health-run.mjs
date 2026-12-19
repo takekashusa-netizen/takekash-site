@@ -1,4 +1,4 @@
-// Every 15 minutes: check the clip engine, job queue and email sender; email the owner about new problems.
+// Every 3 hours: check the clip engine, job queue and email sender; email the owner about new problems.
 // The latest result also shows in Admin Hub → System.
 import { getStore } from "@netlify/blobs";
 import health from "../../lib/health.cjs";
@@ -27,4 +27,4 @@ export default async () => {
   }
   console.log("[health-run]", problems.map((p) => p.id).join(",") || "ok");
 };
-export const config = { schedule: "*/15 * * * *" };
+export const config = { schedule: "37 */3 * * *" };
