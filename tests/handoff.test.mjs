@@ -81,3 +81,16 @@ test("a helper agent gets the most urgent job in its own lane only, never the ow
   await assert.rejects(H.next(s, "you", "agent"), /Unknown lane/);
   assert.equal((await H.next(s, "agent", "agent", { now: later(1) })).title, "urgent");
 });
+
+test("Kash Bots: each one reports its job and steps; online only if seen in the last 15 minutes; trail keeps the newest", async () => {
+  const B = req("../lib/kashbots.cjs"), s = mem();
+  await B.report(s, { who: "Clip Cutter", job: "Cuts and files the clips", status: "working", doing: "rendering segment 3", step: "got the video" }, { now: T0 });
+  await B.report(s, { who: "Clip Cutter", step: "rendered 3 parts" }, { now: later(0.1) });
+  await B.report(s, { who: "Site Fixer", job: "Ships site fixes", status: "idle" }, { now: later(0.05) });
+  const now = await B.list(s, { now: later(0.2) });
+  assert.deepEqual(now.map((b) => [b.who, b.online]), [["Clip Cutter", true], ["Site Fixer", true]]);
+  assert.equal(now[0].job, "Cuts and files the clips"); assert.equal(now[0].trail[0].msg, "rendered 3 parts"); assert.equal(now[0].doing, "rendering segment 3");
+  const stale = await B.list(s, { now: later(1) }); assert.ok(stale.every((b) => !b.online));
+  await assert.rejects(B.report(s, { who: "  " }), /who is reporting/);
+  assert.match(B.briefLines(stale).join("\n"), /offline/);
+});

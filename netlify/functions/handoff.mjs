@@ -3,7 +3,7 @@
 //   GET  /api/handoff/brief    -> text/markdown brief for a new Claude session
 //   POST /api/handoff {action} -> add | claim | complete | fail | snooze | reassign | sweep
 import { getStore } from "@netlify/blobs"; import fs from "fs"; import path from "path"; import crypto from "crypto"; import { fileURLToPath } from "url";
-import access from "../../lib/seo/access.cjs"; import mail from "../../lib/mail.cjs"; import xq from "../../lib/xqueue.cjs"; import H from "../../lib/handoff.cjs";
+import access from "../../lib/seo/access.cjs"; import mail from "../../lib/mail.cjs"; import xq from "../../lib/xqueue.cjs"; import H from "../../lib/handoff.cjs"; import B from "../../lib/kashbots.cjs";
 const FLOWS = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../content/handoff-flows.json"), "utf8"));
 const STANDING = (() => { try { return JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../content/handoff-standing.json"), "utf8")); } catch { return []; } })();
 const json = (s, b) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -21,12 +21,12 @@ export default async (req) => {
   if (req.method === "GET") {
     const tasks = await H.list(s), status = await s.get("ho-status", { type: "json" }), log = (await s.get("ho-log", { type: "json" })) || [];
     if (url.pathname.endsWith("/brief")) { if (!owner) return json(403, { error: "The brief is for the owner and Claude sessions." }); }
-    if (url.pathname.endsWith("/brief")) return new Response(H.brief(tasks, status, FLOWS.flows, FLOWS.rules, log), { status: 200, headers: { "Content-Type": "text/markdown; charset=utf-8", "Cache-Control": "no-store" } });
-    return json(200, { tasks: owner ? tasks : tasks.map(H.forWorker), status, log: owner ? log.slice(0, 40) : [], flows: FLOWS.flows, owners: H.OWNERS });
+    if (url.pathname.endsWith("/brief")) return new Response(H.brief(tasks, status, FLOWS.flows, FLOWS.rules, log, await B.list(s)), { status: 200, headers: { "Content-Type": "text/markdown; charset=utf-8", "Cache-Control": "no-store" } });
+    return json(200, { tasks: owner ? tasks : tasks.map(H.forWorker), status, log: owner ? log.slice(0, 40) : [], flows: FLOWS.flows, owners: H.OWNERS, bots: await B.list(s) });
   }
   if (req.method !== "POST") return json(405, { error: "Method not allowed" });
   let b; try { b = await req.json(); } catch { return json(400, { error: "Invalid request" }); }
-  if (!owner && !["add", "next", "claim", "complete", "fail"].includes(b.action)) return json(403, { error: "A worker token can add, take, finish or fail tasks only." });
+  if (!owner && !["add", "next", "claim", "complete", "fail", "report"].includes(b.action)) return json(403, { error: "A worker token can add, take, finish, fail or report on tasks only." });
   if (!owner && b.action === "add") { delete b.cmd; delete b.url; }
   if (!owner && ["claim", "complete", "fail"].includes(b.action)) { const t0 = await H.get(s, b.id); if (!t0 || t0.owner !== "agent") return json(403, { error: "A worker token only works on tasks in the helper agent lane." }); }
   try {
@@ -38,6 +38,7 @@ export default async (req) => {
       case "fail": return json(200, { ok: true, task: await H.fail(s, b.id, b.reason || "no reason given") });
       case "snooze": return json(200, { ok: true, task: await H.snooze(s, b.id, b.hours) });
       case "reassign": return json(200, { ok: true, task: await H.reassign(s, b.id, b.owner) });
+      case "report": return json(200, { ok: true, bot: await B.report(s, { ...b, who: b.who }) });
       case "sweep": return json(200, { ok: true, status: await runSweep(env) });
       default: return json(400, { error: "unknown action" });
     }
