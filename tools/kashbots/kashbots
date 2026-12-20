@@ -22,6 +22,8 @@ case "${1:-help}" in
   builder) shift; name="$1"; shift
            $RUN /opt/venvs/crew/bin/python -c "import kash,sys; print(kash.builder_build_site.run(project=sys.argv[1], brief=sys.argv[2]))" "$name" "$*" ;;
   ringer)  $DC --profile voice up -d voicebrain ringer
+           echo "Ringer is answering the Talk to us button on https://takekash.com/talk (first time: tap Approve in the email)."
+           echo "For another website, keep this window open:"
            cloudflared tunnel --no-autoupdate --url http://127.0.0.1:8765 2>&1 | while read -r line; do
              url=$(echo "$line" | grep -o 'https://[a-z0-9-]*\.trycloudflare\.com')
              if [ -n "$url" ]; then
@@ -31,8 +33,9 @@ case "${1:-help}" in
                echo "Try it now: $url/talk"
                echo "Phone number (optional): set its voice webhook to $url/voice"; echo; fi
            done
-           $DC --profile voice stop ringer voicebrain ;;
-  check)   $RUN sh -c '/opt/venvs/crew/bin/python kash.py --check && /opt/venvs/crew/bin/python scout.py --check && /opt/venvs/ringer/bin/python ringer.py --check && /opt/venvs/runner/bin/python runner.py --check && cline --version >/dev/null && echo "builder: ok"' ;;
+           ;;
+  ringer-stop) $DC --profile voice stop ringer voicebrain ;;
+  check)   $RUN sh -c '/opt/venvs/crew/bin/python kash.py --check && /opt/venvs/crew/bin/python scout.py --check && /opt/venvs/ringer/bin/python ringer.py --check && /opt/venvs/runner/bin/python runner.py --check && /opt/venvs/ringer/bin/python relay.py --check && cline --version >/dev/null && echo "builder: ok"' ;;
   update)  bash "$KIT/install.sh" ;;
-  *)       echo "kashbots up | down | kash \"mission\" | scout \"query\" [n] | runner \"chore\" | builder NAME \"brief\" | ringer | check | update" ;;
+  *)       echo "kashbots up | down | kash \"mission\" | scout \"query\" [n] | runner \"chore\" | builder NAME \"brief\" | ringer | ringer-stop | check | update" ;;
 esac

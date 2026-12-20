@@ -2,6 +2,7 @@
 import http from "http"; import fs from "fs"; import zlib from "zlib"; import path from "path"; import { fileURLToPath, pathToFileURL } from "url";
 import { createRequire } from "module";
 import { startScheduler } from "./scheduler.mjs";
+import { attachVoiceRelay } from "./voice-relay.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
 { const fixed = require("../lib/env-clean.cjs").clean(); if (fixed.length) console.log(`env: trimmed whitespace from ${fixed.join(", ")}`); }
@@ -194,7 +195,10 @@ const httpServer = http.createServer(async (req, res) => {
     if (!res.headersSent) res.writeHead(500, { "content-type": "application/json", ...SECURITY });
     res.end('{"error":"server error"}');
   }
-}).listen(PORT, HOST, () => {
+});
+// Ringer's web voice line: the owner's Mac dials in and callers on /talk are piped to it (server/voice-relay.mjs)
+try { const { getStore } = await import("@netlify/blobs"); await attachVoiceRelay(httpServer, getStore, { origins: (process.env.VOICE_ORIGINS || "https://takekash.com").split(",") }); } catch (e) { console.error("voice relay failed to start", e); }
+httpServer.listen(PORT, HOST, () => {
   console.log(`site listening on ${HOST}:${PORT} (${routes.size} api routes)`);
   if (process.env.SCHEDULER !== "off") startScheduler(scheduled);
 });

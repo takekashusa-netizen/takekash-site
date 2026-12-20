@@ -32,6 +32,9 @@ Why a container: Intel Macs no longer get ready-made packages for several of the
 `KASHBOTS_BRAIN=local` (the default) runs llama.cpp's server in a container: Qwen 2.5 7B on port 8081 for planning, tools and writing (Kash, Scout's extraction, Oracle, Runner, Builder), and Llama 3.2 3B on port 8082 for fast replies on live conversations (Ringer). Set `KASHBOTS_BRAIN=claude` and add `ANTHROPIC_API_KEY` only for jobs that need a stronger model.
 
 ## Ringer's web voice line
+On takekash.com: `kashbots ringer` also starts our own relay. The Mac dials out to takekash.com (no open port, no tunnel service), and callers on https://takekash.com/talk are piped to Ringer. The first time, the owner gets an "Approve Ringer on your Mac" email: tap Approve and it goes live. `kashbots ringer-stop` turns it off.
+
+On other websites:
 `kashbots ringer` prints a one-line `<script>` tag. Put it on any site and a "Talk to us" button appears. The audio travels through the Cloudflare tunnel's websocket, never peer to peer, so callers never see the Mac's address. `RINGER_SITES` limits which sites may embed it. Every conversation lands in `~/kashbots/data/calls.jsonl`.
 
 ## Optimizations
