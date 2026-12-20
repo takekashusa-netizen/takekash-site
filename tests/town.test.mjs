@@ -59,3 +59,9 @@ test("the story layer: a chapter a day, fading residents, and never a word about
   assert.deepEqual(T.snapshot([bot("A", "idle")], { now }).lore, T.snapshot([bot("A", "idle")], { now }).lore);
   assert.doesNotMatch(JSON.stringify(s), /police|cop\b|officer down/i);
 });
+
+import fs from "fs";
+test("the welcome page is on-brand and clean", () => {
+  const h = fs.readFileSync(new URL("../town/welcome/index.html", import.meta.url), "utf8");
+  assert.match(h, /Made by TakeKash/); assert.doesNotMatch(h, /netlify|starnet|opus|police/i); assert.ok(fs.existsSync(new URL("../town/welcome/preview.png", import.meta.url)));
+});
