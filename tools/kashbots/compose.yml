@@ -1,10 +1,18 @@
 # Oracle (company brain) and Scout's private search. Ports bind to this Mac only.
+# Oracle thinks with the free local model running on the Mac (llama.cpp server on port 8081).
 services:
   oracle:
     image: mintplexlabs/anythingllm:latest
     ports: ["127.0.0.1:3001:3001"]
     environment:
       STORAGE_DIR: /app/server/storage
+      LLM_PROVIDER: generic-openai
+      GENERIC_OPEN_AI_BASE_PATH: http://host.lima.internal:8081/v1
+      GENERIC_OPEN_AI_MODEL_PREF: qwen2.5-7b
+      GENERIC_OPEN_AI_MODEL_TOKEN_LIMIT: "8192"
+      GENERIC_OPEN_AI_API_KEY: local
+      EMBEDDING_ENGINE: native
+      VECTOR_DB: lancedb
     volumes: ["${HOME}/kashbots/oracle:/app/server/storage"]
     cap_add: [SYS_ADMIN]
     restart: unless-stopped
