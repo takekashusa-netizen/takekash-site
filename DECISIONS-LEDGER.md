@@ -202,3 +202,7 @@ Final decisions only, newest first. One line each: date, decision, why.
 - Google Maps photoreal tiles bill money per use, so KashTown keeps our own city built from free OpenStreetMap data and free textures. The Maps key isn't used.
 - Website ads now renew monthly: each paid renewal adds 5,000 views and puts a finished ad back live, once per invoice (lib/site-ads.cjs refill, invoice.paid in the Stripe webhook). The monthly checkout waits on the brand-ad tax category.
 - The 3D town (/kashtown/3d/) now has the Command Center beacon: a light pillar from the HQ crown, gold feed lines, and the Beacon's Seven orbiting as tablets.
+
+## 2026-12-20: Realistic Kash Bot people
+- The free MakeHuman system asset pack (CC0: skins, eyes, hair, eyebrows, clothes, shoes) is installed into MPFB. kashtown/mh_real.py builds rigged, posed, realistic crew members with dark-brown irises and dyed hair, avoiding clothes that carry another brand's logo. The first realistic lineup (Kash, Oracle, Herald, Scout) is on /kashtown/ under "The crew, for real".
+- Stripe now sends invoice.paid to the site webhook, so monthly website ads refill on renewal.
