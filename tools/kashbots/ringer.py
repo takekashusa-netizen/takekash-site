@@ -160,4 +160,5 @@ if __name__ == "__main__":
     if "--check" in sys.argv:
         brain.voice_llm(); WebPCMSerializer(); TOOLS; print("ringer: ok"); sys.exit(0)
     import uvicorn
-    uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("RINGER_PORT", 8765)))   # local only; the tunnel carries calls in
+    # 127.0.0.1 on a bare Mac; 0.0.0.0 inside the container, whose port is published to 127.0.0.1 only. The tunnel carries calls in.
+    uvicorn.run(app, host=os.environ.get("RINGER_HOST", "127.0.0.1"), port=int(os.environ.get("RINGER_PORT", 8765)))

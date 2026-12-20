@@ -13,7 +13,7 @@ from crewai.tools import tool
 HOME = Path(os.environ.get("KASHBOTS_HOME", Path.home() / "kashbots")); DATA = HOME / "data"; DATA.mkdir(parents=True, exist_ok=True)
 KIT = Path(__file__).resolve().parent
 sys.path.insert(0, str(KIT))
-RUNNER_PY = HOME / "venvs" / "runner" / "bin" / "python"
+RUNNER_PY = Path(os.environ.get("RUNNER_PY", HOME / "venvs" / "runner" / "bin" / "python"))
 
 @tool("scout_find_leads")
 def scout_find_leads(query: str, limit: int = 10) -> str:
