@@ -533,6 +533,25 @@ KASHTOWN_CREW = [
          acc=["sword"], shades=STATUS_C["you"], accent=(0.2, 0.2, 0.2)),
 ]
 
+# The Beacon's Seven: the seven Kash Bots that draw their power from the Command Center beacon in the Time Vault
+BEACON_SEVEN = [
+    next(c for c in KASHTOWN_CREW if c["name"] == "ringer"),                       # phone agent
+    dict(name="builder", skin=SKINS[2], build=1.12, height=1.02, pose="work", hair="fade", beard=True,
+         top=("jacket", (0.80, 0.42, 0.08)), bottom=("pants", (0.16, 0.14, 0.12)), shoes=("boot", (0.30, 0.20, 0.10)),
+         acc=["chain"], shades=STATUS_C["build"], accent=(0.95, 0.55, 0.1)),        # website builder
+    dict(name="herald", skin=SKINS[4], build=0.94, pose="raise+stand", hair="puffs",
+         top=("tee", (0.95, 0.20, 0.45)), bottom=("jeans", (0.10, 0.10, 0.14)), shoes=("sneaker", (0.95, 0.95, 0.95)),
+         acc=["headphones"], shades=STATUS_C["live"], accent=(1.0, 0.3, 0.55)),     # social poster
+    dict(name="oracle", skin=SKINS[3], build=1.0, height=1.03, pose="staff", hair="locs", beard=True,
+         top=("coat", (0.10, 0.16, 0.42)), bottom=("pants", (0.06, 0.07, 0.12)), shoes=("boot", (0.06, 0.05, 0.05)),
+         acc=["collar", "staff"], shades=STATUS_C["you"], accent=(0.25, 0.45, 1.0)),  # company brain
+    next(c for c in KASHTOWN_CREW if c["name"] == "kash"),                         # crew boss
+    dict(name="runner", skin=SKINS[1], build=0.96, pose="stand+stride", hair="cornrows",
+         top=("hoodie", (0.05, 0.42, 0.30)), bottom=("joggers", (0.07, 0.07, 0.08)), shoes=("sneaker", (0.30, 0.95, 0.55)),
+         acc=["chain"], shades=STATUS_C["live"], accent=(0.2, 0.9, 0.55)),          # browser autopilot
+    next(c for c in KASHTOWN_CREW if c["name"] == "scout"),                        # lead machine
+]
+
 ANCIENTS_CAST = [   # peoples of c. 1000 BCE — original characters
     dict(name="kushite_archer", skin=SKINS[3], build=1.05, pose="stand", hair="locs", headband=True,
          top=None, bottom=("kilt", (0.86, 0.82, 0.70)), shoes=("sandal", None), acc=["collar", "bow", "armlets"]),

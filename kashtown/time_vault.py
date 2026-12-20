@@ -106,8 +106,66 @@ bpy.ops.mesh.primitive_torus_add(location=(0, 0, 1.3), major_radius=23.5, minor_
 obj_add(bpy.context.active_object, GOLD)
 bpy.ops.mesh.primitive_torus_add(location=(0, 0, 1.3), major_radius=4.0, minor_radius=0.18)
 obj_add(bpy.context.active_object, GLOW)
-cyl(1.1, 14, (0, 0, 8.2), STONE, v=4, r2=0.7, rot=(0, 0, math.pi / 4))     # central gnomon obelisk
-cyl(0.75, 1.6, (0, 0, 16.0), GLOW, v=4, r2=0, rot=(0, 0, math.pi / 4))
+# ---------------- the Command Center: the energy beacon of light at the heart of the Vault ----------------
+# Takekash HQ's control center, as the ancients would build it: a gold-banded obelisk that drinks the light
+# running in along the dial lines and throws one pillar of light into the sky. Seven tablets orbit it,
+# one for each desk of the control center.
+def beacon_mat(name, col, strength):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial"); add = nt.nodes.new("ShaderNodeAddShader")
+    em = nt.nodes.new("ShaderNodeEmission"); em.inputs[0].default_value = (*col, 1); em.inputs[1].default_value = strength
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    lw = nt.nodes.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = 0.35       # soft edges: bright core, faint rim
+    inv = nt.nodes.new("ShaderNodeMath"); inv.operation = "SUBTRACT"; inv.inputs[0].default_value = 1.0
+    mul = nt.nodes.new("ShaderNodeMath"); mul.operation = "MULTIPLY"; mul.inputs[1].default_value = strength
+    nt.links.new(lw.outputs["Facing"], inv.inputs[1]); nt.links.new(inv.outputs[0], mul.inputs[0])
+    nt.links.new(mul.outputs[0], em.inputs[1])
+    nt.links.new(tr.outputs[0], add.inputs[0]); nt.links.new(em.outputs[0], add.inputs[1]); nt.links.new(add.outputs[0], out.inputs[0])
+    try: m.blend_method = "BLEND"
+    except Exception: pass
+    return m
+BEAM = beacon_mat("beacon_beam", (1.0, 0.72, 0.32), 16.0)
+HALO = beacon_mat("beacon_halo", (1.0, 0.66, 0.22), 4.0)
+CORE = pbr("beacon_core", (1.0, 0.85, 0.5), 0.2, 0.0, emit=(1.0, 0.82, 0.45), estr=40.0)
+LINE = pbr("beacon_line", (1.0, 0.7, 0.3), 0.3, 0.0, emit=(1.0, 0.62, 0.2), estr=6.0)
+TAB = pbr("beacon_tablet", (0.10, 0.07, 0.04), 0.5)
+TXT = pbr("beacon_text", (1.0, 0.75, 0.3), 0.3, 0.0, emit=(1.0, 0.7, 0.28), estr=12.0)
+
+cyl(2.6, 1.4, (0, 0, 1.9), STONE_D, v=8, r2=2.2)                                # stepped plinth
+cyl(2.0, 0.6, (0, 0, 2.9), GOLD, v=8, r2=1.7)
+cyl(1.25, 15, (0, 0, 10.7), STONE, v=4, r2=0.8, rot=(0, 0, math.pi / 4))         # the obelisk
+for zb in (5.0, 9.5, 14.0):
+    t = (zb - 3.2) / 15
+    cyl(1.25 - 0.45 * t + 0.08, 0.35, (0, 0, zb), GOLD, v=4, rot=(0, 0, math.pi / 4))   # gold bands
+for k in range(4):                                                               # glowing glyph seams up each face
+    a = k / 4 * math.tau + math.pi / 4 + math.pi / 4
+    box((0.12, 0.06, 13.0), (math.cos(a) * 1.02, math.sin(a) * 1.02, 10.2), LINE, rot=(0, -0.0, a))
+cyl(0.85, 2.2, (0, 0, 19.3), CORE, v=4, r2=0, rot=(0, 0, math.pi / 4))           # crystal pyramidion, white-hot
+cyl(0.7, 380, (0, 0, 210), BEAM, v=32, r2=1.6)                                    # the pillar of light into the sky
+# light runs in along the twelve dial lines to the beacon
+for k in range(12):
+    a = k / 12 * math.tau
+    box((19, 0.09, 0.05), (math.cos(a) * 13.0, math.sin(a) * 13.0, 1.36), LINE, rot=(0, 0, a))
+# seven tablets orbit the beacon, one for each of the Beacon's Seven Kash Bots
+DESKS = ("RINGER\nPHONE", "BUILDER\nSITES", "HERALD\nSOCIAL", "ORACLE\nBRAIN", "KASH\nCREW", "RUNNER\nAUTOPILOT", "SCOUT\nLEADS")
+for i, label in enumerate(DESKS):
+    a = i / len(DESKS) * math.tau + 0.35
+    x, y, z = math.cos(a) * 5.2, math.sin(a) * 5.2, 7.5 + 1.6 * math.sin(i * 1.7)
+    box((2.4, 0.14, 1.5), (x, y, z), TAB, rot=(0, 0, a + math.pi / 2))
+    box((2.5, 0.1, 1.6), (x, y, z), LINE, rot=(0, 0, a + math.pi / 2))
+    for side in (1, -1):   # the name reads from both faces of the tablet
+        bpy.ops.object.text_add(location=(x + side * math.cos(a) * 0.09, y + side * math.sin(a) * 0.09, z + 0.18))
+        t = bpy.context.active_object; t.data.body = label; t.data.align_x = "CENTER"; t.data.size = 0.36 if len(label) < 14 else 0.3
+        t.data.extrude = 0.01; t.data.materials.append(TXT)
+        t.rotation_euler = (math.pi / 2, 0, a + math.pi / 2 + (0 if side == 1 else math.pi))
+    bpy.ops.object.light_add(type="POINT", location=(x * 1.15, y * 1.15, z)); L = bpy.context.active_object
+    L.data.energy = 60; L.data.color = (1, 0.7, 0.3); L.data.shadow_soft_size = 0.8
+bpy.ops.mesh.primitive_torus_add(location=(0, 0, 7.5), major_radius=5.2, minor_radius=0.05)   # their orbit
+obj_add(bpy.context.active_object, LINE)
+bpy.ops.object.light_add(type="POINT", location=(0, 0, 19.3)); L = bpy.context.active_object
+L.data.energy = 9000; L.data.color = (1, 0.78, 0.42); L.data.shadow_soft_size = 1.2
+bpy.ops.object.light_add(type="POINT", location=(0, 0, 4.0)); L = bpy.context.active_object
+L.data.energy = 2500; L.data.color = (1, 0.68, 0.32); L.data.shadow_soft_size = 2.0
 # colonnade: 16 lotus-capital columns, open on the river side
 for k in range(16):
     a = k / 16 * math.tau
@@ -193,6 +251,11 @@ for (sp, (x, y)) in zip(ANCIENTS_CAST, spots):
     c = build_character(sp)
     place_character(c, x, y, math.atan2(-14.5 - y, 5.0 - x) + rnd.uniform(-0.25, 0.25), 1.0, 1.27)
 
+for i, spec in enumerate(BEACON_SEVEN):
+    a = math.radians(-5 + i * (190 / 6)); x, y = math.cos(a) * 6.2, math.sin(a) * 6.2
+    c = build_character(spec)
+    place_character(c, x, y, math.atan2(-14.5 - y, 5.0 - x), 1.0, 1.27)
+
 # ---------------- light: low sun through the colonnade, warm sky ----------------
 world = bpy.data.worlds.new("w"); scene.world = world; world.use_nodes = True
 wn, wl = world.node_tree.nodes, world.node_tree.links
@@ -227,12 +290,15 @@ r.resolution_x, r.resolution_y = W, H; r.use_persistent_data = True; r.image_set
 try: scene.view_settings.view_transform = "AgX"; scene.view_settings.look = "AgX - Punchy"
 except Exception: pass
 scene.view_settings.exposure = -0.2
-for shot in ("crew", "wide"):
+SHOTS = sys.argv[5].split(",") if len(sys.argv) > 5 else ["crew", "wide", "beacon"]
+for shot in SHOTS:
     cam.data.dof.use_dof = False
     if shot == "crew":
         look((5.0, -14.5, 1.75), (-1.0, 40.0, 8.0), 30)
         cam.data.dof.use_dof = True; cam.data.dof.focus_distance = 7.5; cam.data.dof.aperture_fstop = 4
+    elif shot == "beacon":
+        look((4.5, -11.5, 2.4), (-0.5, 3.0, 7.6), 20)
     else:
-        look((70, -85, 48), (0, 40, 8), 28)
+        look((70, -85, 48), (0, 40, 30), 24)
     r.filepath = f"{OUTP}_{shot}.png"
     bpy.ops.render.render(write_still=True); print("RENDERED", r.filepath, flush=True)

@@ -1,0 +1,26 @@
+#!/bin/bash
+# kashbots: start, stop and run the seven Kash Bots.
+K="$HOME/kashbots"; KIT="$K/kit"; export PATH="$K/bin:$K/node/bin:$HOME/.local/bin:$PATH"
+set -a; [ -f "$K/.env" ] && . "$K/.env"; set +a; cd "$KIT"
+case "${1:-help}" in
+  up)      colima status >/dev/null 2>&1 || colima start
+           docker compose -f compose.yml -p kashbots up -d
+           (cd "$K/scout-engine" && docker compose -p scout up -d)
+           (cd "$K/herald-engine" && docker compose -p herald up -d postiz)
+           echo "Oracle  http://127.0.0.1:3001   (company brain: upload documents, make a workspace named takekash)"
+           echo "Herald  http://127.0.0.1:4007   (social desk: connect channels, make a Public API key)"
+           echo "Scout   http://127.0.0.1:3002   (crawler) + private search on 8888" ;;
+  down)    docker compose -f compose.yml -p kashbots down; (cd "$K/scout-engine" && docker compose -p scout down)
+           (cd "$K/herald-engine" && docker compose -p herald down); colima stop ;;
+  kash)    shift; "$K/venvs/crew/bin/python" kash.py "$*" ;;
+  scout)   shift; "$K/venvs/crew/bin/python" scout.py "$@" ;;
+  runner)  shift; "$K/venvs/runner/bin/python" runner.py "$*" ;;
+  builder) shift; name="$1"; shift; "$K/venvs/crew/bin/python" -c "import kash,sys; print(kash.builder_build_site.run(project=sys.argv[1], brief=sys.argv[2]))" "$name" "$*" ;;
+  ringer)  "$K/venvs/ringer/bin/python" ringer.py & RP=$!
+           echo "Ringer is listening. Copy the https://…trycloudflare.com address below and set your number's voice webhook to it + /voice"
+           cloudflared tunnel --no-autoupdate --url http://127.0.0.1:${RINGER_PORT:-8765}; kill $RP ;;
+  check)   for b in kash scout; do "$K/venvs/crew/bin/python" $b.py --check; done
+           "$K/venvs/ringer/bin/python" ringer.py --check; "$K/venvs/runner/bin/python" runner.py --check ;;
+  update)  bash "$KIT/install.sh" ;;
+  *)       echo "kashbots up | down | kash \"mission\" | scout \"query\" [n] | runner \"chore\" | builder NAME \"brief\" | ringer | check | update" ;;
+esac
