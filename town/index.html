@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>KashTown | Made by TakeKash</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#000;color:#eee;font:14px/1.45 -apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:baseline;padding:14px 18px;border-bottom:1px solid #1c1c1c}
+h1{margin:0;font-size:20px;letter-spacing:.14em}h1 b{color:#f5a623}.sub{color:#8a8a8a}.pill{border:1px solid #2a2a2a;border-radius:99px;padding:2px 10px;color:#f5a623}
+#demo{display:none;color:#00ff88}main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+#wrap{position:relative;border-right:1px solid #1c1c1c}canvas{display:block;width:100%;background:#000;cursor:pointer}
+#tip{position:absolute;pointer-events:none;background:#0b0b0b;border:1px solid #f5a623;border-radius:6px;padding:4px 8px;font-size:12px;display:none;white-space:nowrap}
+aside{padding:14px 16px;max-height:calc(100vh - 60px);overflow:auto}h2{font-size:12px;letter-spacing:.16em;color:#f5a623;margin:16px 0 6px}h2:first-child{margin-top:0}
+.card{border:1px solid #1f1f1f;border-radius:8px;padding:10px 12px;background:#050505}.card b{color:#fff}.m{color:#8a8a8a;font-size:12px}
+.row{display:flex;gap:8px;align-items:center;padding:5px 6px;border-radius:6px;cursor:pointer}.row:hover,.row.on{background:#101010}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}.log{border-left:2px solid #1f1f1f;padding:2px 0 2px 10px;margin:0 0 6px;color:#cfcfcf;font-size:13px}
+#empty{padding:30px;color:#8a8a8a}a{color:#f5a623}
+</style></head><body>
+<header><h1>KASH<b>TOWN</b></h1><span class="sub">Every Kash Bot lives here. Real work moves the town.</span><span class="pill" id="clock">...</span><span class="sub" id="wx"></span><span id="demo">Preview town. Sign in at <a href="/admin/hub">the Admin Hub</a> to see the live one.</span></header>
+<main><div id="wrap"><canvas id="cv"></canvas><div id="tip"></div></div>
+<aside><h2>TOWN</h2><div class="card m" id="stats"></div><h2>RESIDENT</h2><div class="card" id="who"><span class="m">Click a house or a resident.</span></div><h2>RESIDENTS</h2><div id="list"></div><h2>AROUND TOWN</h2><div id="log"></div></aside></main>
+<script>
+const cv=document.getElementById("cv"),g=cv.getContext("2d"),$=id=>document.getElementById(id);
+const COL={working:"#f5a623",idle:"#ffffff",blocked:"#ff4d4d",done:"#00ff88",offline:"#555"};
+let S=null,R=new Map(),sel=null,scale=1,t0=performance.now();
+function token(){try{return localStorage.getItem("tk_admin")}catch{return null}}
+async function load(){let s=null,live=false;const tk=token();
+  if(tk){try{const r=await fetch("/api/town",{headers:{Authorization:"Bearer "+tk}});if(r.ok){s=await r.json();live=true}}catch{}}
+  if(!s){try{s=await (await fetch("/town/demo.json")).json()}catch{}}
+  if(!s)return;S=s;$("demo").style.display=live?"none":"inline";
+  $("clock").textContent=`${s.clock.day} ${s.clock.label}`;$("wx").textContent=s.weather+(s.event?` · ${s.event.name}`:"");
+  $("stats").innerHTML=`<b>${s.stats.population}</b> residents · <b>${s.stats.online}</b> awake and online · <b>${s.stats.working}</b> on the clock · <b>${s.stats.blocked}</b> waiting at the Garage · <b>${s.stats.vacant}</b> empty lots for the next Kash Bots<br><span style="color:${s.taskForce.contained?"#00ff88":"#ff4d4d"}">Task Force: ${s.taskForce.wave} zombies at the edge of town, ${s.taskForce.threat}${s.taskForce.contained&&s.taskForce.wave?", outbreak contained":""}</span> · ${s.taskForce.kills} kills · ${s.taskForce.squads.length} squads`;
+  for(const r of s.residents){let a=R.get(r.id);if(!a){a={x:r.home.x,y:r.home.y+3};R.set(r.id,a)}a.tx=r.x;a.ty=r.y}
+  $("list").innerHTML=s.residents.length?s.residents.map(r=>`<div class="row${sel===r.id?" on":""}" data-id="${r.id}"><span class="dot" style="background:${COL[r.status]};box-shadow:0 0 8px ${COL[r.status]}"></span><span><b>${esc(r.rank)} ${esc(r.first)}</b> <span class="m">${esc(r.title)}</span><br><span class="m">${esc(r.activity)}</span></span></div>`).join(""):'<div id="empty">Nobody lives here yet. The first Kash Bot to report in moves into a house.</div>';
+  $("log").innerHTML=s.log.length?s.log.map(l=>`<div class="log">${esc(l.text)}</div>`).join(""):'<span class="m">A quiet street.</span>';
+  document.querySelectorAll(".row").forEach(e=>e.onclick=()=>pick(e.dataset.id));showWho()}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function pick(id){sel=id;showWho();document.querySelectorAll(".row").forEach(e=>e.classList.toggle("on",e.dataset.id===id))}
+function showWho(){const r=S&&S.residents.find(x=>x.id===sel);if(!r){return}
+  $("who").innerHTML=`<b>${esc(r.first)}</b> <span class="m">· ${esc(r.title)}</span><br><span class="m">${esc(r.rank)} · ${r.kills} kills · ${esc(r.address)} · ${esc(r.trait)}</span><p style="margin:8px 0">${esc(r.quirk)}</p><div class="m">Assignment</div>${esc(r.assignment)}<div class="m" style="margin-top:6px">Right now</div>${esc(r.activity)} <span class="m">(${esc(r.place)})</span><div class="m" style="margin-top:6px">On their mind</div>${esc(r.thought)}${r.latest?`<div class="m" style="margin-top:6px">Last thing done</div>${esc(r.latest)}`:""}<div class="m" style="margin-top:6px">Job</div>${esc(r.job||"No job set")}<div class="m" style="margin-top:6px">Mood ${esc(r.moodLabel)} · energy ${r.energy}%</div>`}
+function fit(){const w=cv.parentElement.clientWidth,d=window.devicePixelRatio||1;scale=w/120;cv.width=w*d;cv.height=92*scale*d;cv.style.height=92*scale+"px";g.setTransform(d*scale,0,0,d*scale,0,0)}
+function glow(x,y,r,c,a){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,c);gr.addColorStop(1,"rgba(0,0,0,0)");g.globalAlpha=a;g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.globalAlpha=1}
+function house(l,r,night){const x=l.x,y=l.y;g.strokeStyle=r?"#3a3a3a":"#161616";g.lineWidth=.22;g.strokeRect(x-3.2,y-2,6.4,4.4);g.beginPath();g.moveTo(x-3.8,y-2);g.lineTo(x,y-5);g.lineTo(x+3.8,y-2);g.stroke();
+  let w="#1a1a1a";if(r){if(r.status==="offline")w="#1a1a1a";else if(r.status==="blocked")w="#ff4d4d";else if(r.at==="home"&&r.phase==="sleep")w="#2a2a2a";else w="#f5a623"}
+  g.fillStyle=w;g.fillRect(x-2,y-.6,1.6,1.6);g.fillRect(x+.6,y-.6,1.6,1.6);if(r&&w==="#f5a623"&&night)glow(x,y+.2,6,"#f5a623",.35);
+  g.fillStyle="#555";g.font="1.5px sans-serif";g.textAlign="center";g.fillText(String(l.n),x,y+5.4)}
+function draw(ts){if(!S){requestAnimationFrame(draw);return}const night=S.clock.night;g.clearRect(0,0,120,92);
+  g.fillStyle="#000";g.fillRect(0,0,120,92);
+  for(let i=0;i<60;i++){const a=(i*97)%120,b=(i*53)%92,tw=.2+.2*Math.sin(ts/900+i);if(night){g.fillStyle=`rgba(255,255,255,${tw})`;g.fillRect(a,b,.18,.18)}}
+  g.strokeStyle="#141414";g.lineWidth=3.2;for(const y of [40,71]){g.beginPath();g.moveTo(0,y);g.lineTo(120,y);g.stroke()}g.beginPath();g.moveTo(60,0);g.lineTo(60,92);g.stroke();
+  g.strokeStyle="#f5a62355";g.lineWidth=.16;g.setLineDash([1.4,1.6]);for(const y of [40,71]){g.beginPath();g.moveTo(0,y);g.lineTo(120,y);g.stroke()}g.beginPath();g.moveTo(60,0);g.lineTo(60,92);g.stroke();g.setLineDash([]);
+  const byLot={};S.residents.forEach(r=>byLot[r.lot]=r);S.lots.forEach(l=>house(l,byLot[l.n],night));
+  for(const p of S.places){const live=S.residents.some(r=>r.at===p.id);g.strokeStyle=live?"#f5a623":"#3a3a3a";g.lineWidth=.3;g.strokeRect(p.x-5.5,p.y-3.5,11,7);if(live)glow(p.x,p.y,10,"#f5a623",.22);
+    g.fillStyle=live?"#f5a623":"#777";g.font="1.7px sans-serif";g.textAlign="center";g.fillText(p.name.toUpperCase(),p.x,p.y+.5)}
+  g.strokeStyle="#00ff8866";g.lineWidth=.2;for(const [tx,ty] of [[62,66],[74,66],[70,68],[64,58],[75,58]]){g.beginPath();g.arc(tx,ty,1.3,0,7);g.stroke()}
+  const Z=S.taskForce.zombies,sh=ts/1000;const zp=Z.map(z=>{const k=Math.min(1,.25+(z.seed%40)/100),w=Math.sin(sh*1.3+z.seed)*.8;return[z.x+(60-z.x)*k+w,z.y+(40-z.y)*k+Math.cos(sh+z.seed)*.6]});
+  for(const [zx,zy] of zp){glow(zx,zy,2.6,"#00ff88",.18);g.fillStyle="#ff4d4d";g.beginPath();g.arc(zx,zy,.7,0,7);g.fill()}
+  for(const r of S.residents){if(r.status!=="working"||!zp.length)continue;const a=R.get(r.id);if(!a||a.px===undefined)continue;let bz=null,bd=1e9;for(const z of zp){const d=Math.hypot(z[0]-a.px,z[1]-a.py);if(d<bd){bd=d;bz=z}}
+    if(Math.floor(ts/320+r.lot)%3===0){g.strokeStyle="#ffe08a";g.lineWidth=.16;g.beginPath();g.moveTo(a.px,a.py);g.lineTo(a.px+(bz[0]-a.px)*.45,a.py+(bz[1]-a.py)*.45);g.stroke();glow(a.px,a.py,2,"#fff",.5)}}
+  const dt=Math.min(.05,(ts-t0)/1000);t0=ts;
+  for(const r of S.residents){const a=R.get(r.id);if(!a)continue;const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy);if(d>.05){const sp=Math.min(d,14*dt);a.x+=dx/d*sp;a.y+=dy/d*sp}
+    const c=COL[r.status],moving=d>.3,bob=r.status==="offline"?0:Math.sin(ts/260+r.lot)*(moving?.35:.1),px=a.x,py=a.y+bob;
+    if(r.status!=="offline"||r.at!=="home")glow(px,py,3.6,c,r.status==="offline"?.1:.6);g.fillStyle=c;g.beginPath();g.arc(px,py,.95,0,7);g.fill();
+    if(sel===r.id){g.strokeStyle="#fff";g.lineWidth=.2;g.beginPath();g.arc(px,py,2.2,0,7);g.stroke();g.fillStyle="#fff";g.font="1.8px sans-serif";g.textAlign="center";g.fillText(r.first,px,py-3)}a.px=px;a.py=py}
+  requestAnimationFrame(draw)}
+function at(e){const b=cv.getBoundingClientRect();return[(e.clientX-b.left)/scale,(e.clientY-b.top)/scale]}
+cv.addEventListener("click",e=>{if(!S)return;const[x,y]=at(e);let best=null,bd=3;for(const r of S.residents){const a=R.get(r.id);const d=Math.hypot(x-a.px,y-a.py);if(d<bd){bd=d;best=r}}
+  if(!best)for(const r of S.residents)if(Math.hypot(x-r.home.x,y-r.home.y)<4.5)best=r;if(best)pick(best.id)});
+cv.addEventListener("mousemove",e=>{if(!S)return;const[x,y]=at(e),tip=$("tip");let s="";for(const r of S.residents){const a=R.get(r.id);if(Math.hypot(x-a.px,y-a.py)<2.4)s=`${r.first} · ${r.title}: ${r.activity}`}
+  if(!s)for(const p of S.places)if(Math.abs(x-p.x)<5.5&&Math.abs(y-p.y)<3.5)s=`${p.name}: ${p.blurb}`;if(!s)for(const l of S.lots)if(Math.hypot(x-l.x,y-l.y)<4){const r=S.residents.find(q=>q.lot===l.n);s=r?`${l.address}: ${r.first}'s house`:`${l.address}: empty lot`}
+  tip.style.display=s?"block":"none";tip.textContent=s;tip.style.left=Math.min(e.offsetX+12,cv.clientWidth-280)+"px";tip.style.top=e.offsetY+12+"px"});
+addEventListener("resize",fit);fit();load();setInterval(load,30000);requestAnimationFrame(draw);
+</script></body></html>

@@ -5,7 +5,7 @@ import mail from "../../lib/mail.cjs";
 import access from "../../lib/seo/access.cjs";
 import funnel from "../../lib/seo/funnel.cjs";
 
-const ORIGINS = new Set(["https://takekash.com", "https://www.takekash.com", "https://takekash.netlify.app", ...(process.env.SITE_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean)]);
+const ORIGINS = new Set(["https://takekash.com", "https://www.takekash.com", "https://takekash.com", ...(process.env.SITE_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean)]);
 const cors = (req) => {
   const o = req.headers.get("origin");
   return ORIGINS.has(o) ? { "Access-Control-Allow-Origin": o, "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Allow-Methods": "POST, OPTIONS", Vary: "Origin" } : {};
@@ -34,7 +34,7 @@ export default async (req) => {
 
   if (!access.isOwner(email, env) && !(await access.isPaid(store, email))) return json(req, 200, SAME);
 
-  const origin = ORIGINS.has(req.headers.get("origin")) ? req.headers.get("origin") : (env.SITE_URL || "https://takekash.netlify.app");
+  const origin = ORIGINS.has(req.headers.get("origin")) ? req.headers.get("origin") : (env.SITE_URL || "https://takekash.com");
   const link = `${origin}/seo?t=${encodeURIComponent(access.signToken(email, env))}`;
   try {
     await mail.send(env, { to: email, subject: "Your TakeKash SEO Studio sign-in link",

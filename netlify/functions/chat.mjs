@@ -11,7 +11,7 @@ import access from "../../lib/seo/access.cjs";
 
 const json = (s, b) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const site = (env) => env.SITE_URL || "https://takekash.netlify.app";
+const site = (env) => env.SITE_URL || "https://takekash.com";
 
 async function notifyOwner(env, conv, text) {
   await mail.send(env, {

@@ -6,7 +6,7 @@ import access from "../../lib/seo/access.cjs";
 import portal from "../../lib/portal.cjs";
 import mail from "../../lib/mail.cjs";
 
-const ORIGINS = new Set(["https://takekash.com", "https://www.takekash.com", "https://takekash.netlify.app", ...(process.env.SITE_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean)]);
+const ORIGINS = new Set(["https://takekash.com", "https://www.takekash.com", "https://takekash.com", ...(process.env.SITE_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean)]);
 const cors = (req) => { const o = req.headers.get("origin"); return ORIGINS.has(o) ? { "Access-Control-Allow-Origin": o, "Access-Control-Allow-Headers": "Content-Type, Authorization", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", Vary: "Origin" } : {}; };
 const json = (req, status, body) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...cors(req) } });
 const SAME = { ok: true, message: "If that email has TakeKash clips or a plan, a sign-in link is on its way. Check your inbox." };
@@ -37,7 +37,7 @@ export default async (req) => {
 
     const known = access.isOwner(email, env) || (await portal.hasJobs(stores.requests, email)) || (await access.isPaid(stores.access, email));
     if (!known) return json(req, 200, SAME);
-    const origin = ORIGINS.has(req.headers.get("origin")) ? req.headers.get("origin") : (env.SITE_URL || "https://takekash.netlify.app");
+    const origin = ORIGINS.has(req.headers.get("origin")) ? req.headers.get("origin") : (env.SITE_URL || "https://takekash.com");
     const link = `${origin}/portal?t=${encodeURIComponent(access.signToken(email, env))}`;
     try {
       await mail.send(env, { to: email, subject: "Your TakeKash clips portal",

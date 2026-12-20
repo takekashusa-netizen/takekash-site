@@ -22,7 +22,7 @@ export default async () => {
   const env = process.env, problems = [...await health.check({ requests: getStore("clip-requests"), outbox: getStore("mail-outbox"), macAt: macSeen() }), ...health.autoUpdateProblems(autoUpdateState()), ...backupStatus.problems(backupState()), ...disk.problems(disk.read()), ...await behind.check(getStore("health"), { served: env.SITE_VERSION, main: await behind.mainSha() })];
   const now = await health.due(getStore("health"), problems);
   if (now.length) {
-    try { await mail.send(env, { to: access.ownerEmail(env), subject: `⚠️ TakeKash needs attention (${now.length})`, html: `<ul>${now.map((p) => `<li>${esc(p.text)}</li>`).join("")}</ul><p><a href="${env.SITE_URL || "https://takekash.netlify.app"}/admin/hub">Open the Admin Hub →</a></p>` }); await notify.telegram(env, `TakeKash needs attention:\n${now.map((p) => "- " + p.text).join("\n")}`); }
+    try { await mail.send(env, { to: access.ownerEmail(env), subject: `⚠️ TakeKash needs attention (${now.length})`, html: `<ul>${now.map((p) => `<li>${esc(p.text)}</li>`).join("")}</ul><p><a href="${env.SITE_URL || "https://takekash.com"}/admin/hub">Open the Admin Hub →</a></p>` }); await notify.telegram(env, `TakeKash needs attention:\n${now.map((p) => "- " + p.text).join("\n")}`); }
     catch (e) { console.error("health alert email failed", e); }
   }
   console.log("[health-run]", problems.map((p) => p.id).join(",") || "ok");

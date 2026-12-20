@@ -1,0 +1,9 @@
+# Own git server (Forgejo). After it is up, KashFlow's github_file action works against it:
+# GIT_API=https://git.takekash.com/api/v1  GIT_TOKEN=<token made in Forgejo>  KASHFLOW_HOSTS=git.takekash.com
+services:
+  forgejo:
+    image: codeberg.org/forgejo/forgejo:11
+    restart: unless-stopped
+    environment: { USER_UID: "1000", USER_GID: "1000", FORGEJO__server__ROOT_URL: "https://git.takekash.com/", FORGEJO__service__DISABLE_REGISTRATION: "true" }
+    volumes: [ "./data:/data" ]
+    ports: [ "127.0.0.1:3000:3000", "127.0.0.1:2222:22" ]

@@ -1,0 +1,30 @@
+# Own mail relay for takekash.com (Postal, MIT license). Run on a server with a fixed IP and ports 25/587 open.
+# 1) cp .env.example .env  2) docker compose run --rm postal postal initialize && postal make-user
+# 3) docker compose up -d   4) add the DNS records in DNS-CHECKLIST.md   5) set MAIL_RELAY_URL / MAIL_RELAY_TOKEN on the site
+services:
+  mariadb:
+    image: mariadb:11
+    restart: unless-stopped
+    environment: { MARIADB_ROOT_PASSWORD: "${DB_ROOT_PASSWORD}", MARIADB_DATABASE: postal }
+    volumes: [ "./data/db:/var/lib/mysql" ]
+  postal:
+    image: ghcr.io/postalserver/postal:latest
+    command: postal web-server
+    restart: unless-stopped
+    depends_on: [ mariadb ]
+    ports: [ "127.0.0.1:5000:5000" ]
+    volumes: [ "./config:/config" ]
+    environment: { POSTAL_CONFIG_ROOT: /config }
+  smtp:
+    image: ghcr.io/postalserver/postal:latest
+    command: postal smtp-server
+    restart: unless-stopped
+    depends_on: [ mariadb ]
+    ports: [ "25:25", "587:587" ]
+    volumes: [ "./config:/config" ]
+  worker:
+    image: ghcr.io/postalserver/postal:latest
+    command: postal worker
+    restart: unless-stopped
+    depends_on: [ mariadb ]
+    volumes: [ "./config:/config" ]

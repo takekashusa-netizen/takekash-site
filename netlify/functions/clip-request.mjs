@@ -19,7 +19,7 @@ export function confirmToken(id) {
 }
 
 import { validUpload } from "./upload-start.mjs";
-const ORIGINS = new Set(["https://takekash.com", "https://www.takekash.com", "https://takekash.netlify.app", ...(process.env.SITE_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean)]);
+const ORIGINS = new Set(["https://takekash.com", "https://www.takekash.com", "https://takekash.com", ...(process.env.SITE_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean)]);
 const cors = (req) => { const o = req.headers.get("origin"); return ORIGINS.has(o) ? { "Access-Control-Allow-Origin": o, "Access-Control-Allow-Headers": "Content-Type", Vary: "Origin" } : {}; };
 const json = (req, status, body) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...cors(req) } });
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -77,7 +77,7 @@ export default async (req, context) => {
   await store.setJSON(`req:${id}`, T.step({ id, url, email, at: new Date().toISOString(), status: "awaiting_confirm", ...(source ? { source } : {}), ...(ct ? { ct } : {}), ...(pro ? { seg: "pro" } : {}),
     ...(/^[a-z0-9-]{2,60}$/.test(String(acct || "")) ? { acct } : {}), ...(partner ? { partner: partner.code } : {}) }, "requested"));
   try { await portal.indexJob(store, email, id); } catch (e) { console.error("portal index failed", e); }   // customer portal: jobs per email
-  const origin = ORIGINS.has(req.headers.get("origin")) ? req.headers.get("origin") : (process.env.SITE_URL || "https://takekash.netlify.app");
+  const origin = ORIGINS.has(req.headers.get("origin")) ? req.headers.get("origin") : (process.env.SITE_URL || "https://takekash.com");
   let link;
   try { link = `${origin}/confirm?id=${id}&t=${confirmToken(id)}`; }
   catch (e) { console.error(e); return json(req, 503, { error: "Requests are paused for a moment." }); }

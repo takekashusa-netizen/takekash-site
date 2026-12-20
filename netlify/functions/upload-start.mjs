@@ -6,7 +6,7 @@ import crypto from "crypto";
 import access from "../../lib/seo/access.cjs";
 import S3 from "../../lib/s3.cjs";
 
-export const UPLOAD_ORIGINS = ["https://takekash.com", "https://www.takekash.com", "https://takekash.netlify.app"];
+export const UPLOAD_ORIGINS = ["https://takekash.com", "https://www.takekash.com", "https://takekash.com"];
 const ORIGINS = new Set([...UPLOAD_ORIGINS, ...(process.env.SITE_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean)]);
 const cors = (req) => { const o = req.headers.get("origin"); return ORIGINS.has(o) ? { "Access-Control-Allow-Origin": o, "Access-Control-Allow-Headers": "Content-Type", Vary: "Origin" } : {}; };
 const json = (req, s, b) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...cors(req) } });

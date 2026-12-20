@@ -5,7 +5,7 @@
 // Netlify env vars:
 //   STRIPE_SECRET_KEY   a *restricted* live key (rk_live_...) with ONLY "Checkout Sessions: Write"
 //                       (a full sk_live_ key also works, but a restricted one limits the damage if it ever leaks)
-//   SITE_URL            (optional) where Stripe sends buyers back; default https://takekash.netlify.app
+//   SITE_URL            (optional) where Stripe sends buyers back; default https://takekash.com
 
 // Only these prices can be sold through this endpoint. Anything else is rejected.
 const ALLOWED_PRICES = new Set([
@@ -15,7 +15,7 @@ const ALLOWED_PRICES = new Set([
 
 // Buyers are only ever sent back to one of our own sites.
 const ALLOWED_ORIGINS = new Set([
-  "https://takekash.netlify.app",
+  "https://takekash.com",
   "https://takekash.com",
   "https://www.takekash.com",
   ...(process.env.SITE_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean),
@@ -51,7 +51,7 @@ exports.handler = async (event) => {
   }
 
   const origin = (event.headers && (event.headers.origin || event.headers.Origin)) || "";
-  const base = ALLOWED_ORIGINS.has(origin) ? origin : (process.env.SITE_URL || "https://takekash.netlify.app");
+  const base = ALLOWED_ORIGINS.has(origin) ? origin : (process.env.SITE_URL || "https://takekash.com");
 
   const form = new URLSearchParams({
     mode: "subscription",

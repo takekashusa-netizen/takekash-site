@@ -2,6 +2,17 @@
 
 Final decisions only, newest first. One line each: date, decision, why.
 
+## 2026-12-21: KashTown, the Kash Bots' neighborhood
+- **Decision (owner):** build our own town where each AI agent lives like a person in an American neighborhood, all-black look, set in Rancho Cucamonga, CA. Assignments are Task Force missions: the officers squad up, lace up and deploy until the task is complete, and the zombies (the GtaxZombies tie-in) get through only when work is blocked.
+- **Built:** lib/kashtown.cjs (deterministic town from the bots' real reports: houses, jobs, daily routine on Pacific time, ranks from finished steps, squads, zombie waves, outbreak contained), /api/town (owner sign-in or worker token only), /town page with a preview roster until you sign in, 9 tests, link from the Admin Hub's Kash Bots card.
+- **Not used:** the "cracker killers" slogan (a racial slur). Not on the site, the code or the docs.
+
+## 2026-12-20: Everything runs off Kash Bots and takekash.com
+- **Decision (owner):** run everything off the Kash Bots, with no other services or companies except takekash.com. Replace outside tools with our own wherever they can be replaced.
+- **Built:** KashFlow, the site's own workflow engine (lib/kashflow.cjs, /api/kashflow, a 5-minute runner that reports as the Workflow Runner Kash Bot, 8 tests); kits in selfhost/ for an own mail relay (Postal), an own git server (Forgejo) and a local model (Ollama). Every fallback address that pointed at the old Netlify address now points at takekash.com. Typefully is already gone from the code; posts go through the own queue.
+- **Still outside, to switch off once the kits are running:** Metricool, Resend, Zapier, the Netlify folder and config, Supermetrics, GitHub itself.
+- **Cannot be replaced, only used (set by others):** the social networks' posting approval, the card payment itself (Stripe), and Twitch as the source of VODs.
+
 ## 2026-12-05
 - **TikTok portal updated (6:06 PM).** Description now "Turns your streams into captioned vertical clips and posts them to your TikTok with your own title and privacy." (no podcasts); app-review text says any creator posts their own content and tokens are encrypted. The podcast demo clip stays attached only because TikTok refuses to save a draft with no video; it gets replaced by the real Sandbox recording before submitting. takekash.com verified for PULL_FROM_URL by URL-prefix signature file (DNS is locked in the old DNSimple account); set TIKTOK_PULL_FROM_URL=1 once verified.
 - **TikTok posting opened to every connected creator (PR, handoff phase 2).** Owner-only posting removed: TikTok rejects "team upload utilities for accounts you manage", so takekash.com/tiktok is now a Clip Studio customer feature and the owner accounts use it like any customer (they still get the clip library). Tokens moved from memory-only to an AES-256-GCM encrypted store in DATA_DIR (key derived from TIKTOK_CLIENT_SECRET, or TIKTOK_TOKEN_KEY if set), so restarts no longer log creators out. PULL_FROM_URL from takekash.com/clips switches on with TIKTOK_PULL_FROM_URL=1 after the domain is verified in the portal; FILE_UPLOAD until then. takekash.com/clip-studio/connect forwards to /tiktok instead of a second posting page.

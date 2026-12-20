@@ -118,7 +118,7 @@ async function act(b) {
       if (link.protocol !== "https:") return { error: "Paste a full https link to the clips" };
       Object.assign(r, { status: "delivered", download: link.toString(), delivered: Number(b.clips) || r.reserved || 0, deliveredAt: new Date().toISOString() });
       T.step(r, "delivered", "by owner"); await req.delete(`queue:${r.id}`); await req.setJSON(`req:${r.id}`, r);
-      const site = process.env.SITE_URL || "https://takekash.netlify.app";
+      const site = process.env.SITE_URL || "https://takekash.com";
       await mail.send(process.env, { to: r.email, subject: "Your TakeKash clips are ready", html: `<p>Your clips are ready:</p><p><a href="${escH(link.toString())}"><b>Download your clips →</b></a></p><p>You can also see every job at <a href="${site}/portal">My clips</a>. Reply to this email with any questions.</p><p>— TakeKash</p>` });
       T.step(r, "delivery_email"); await req.setJSON(`req:${r.id}`, r);
       return { ok: true };
@@ -147,7 +147,7 @@ async function act(b) {
     case "reply": {
       const c = await crm.getConv(getStore("crm"), b.id); if (!c) return { error: "no such conversation" };
       await crm.addMessage(getStore("crm"), c, "owner", b.text);
-      const link = `${process.env.SITE_URL || "https://takekash.netlify.app"}/contact?c=${c.id}&k=${encodeURIComponent(c.key)}`;
+      const link = `${process.env.SITE_URL || "https://takekash.com"}/contact?c=${c.id}&k=${encodeURIComponent(c.key)}`;
       await mail.send(process.env, { to: c.email, subject: "TakeKash replied to your message",
         html: `<p>${esc(String(b.text)).replace(/\n/g, "<br>")}</p><p style="color:#666">— TakeKash</p><p><a href="${link}">Reply in the chat →</a> or just reply to this email.</p>` });
       return { ok: true };
@@ -183,7 +183,7 @@ export default async (req) => {
     if (now - v.start > 3600e3) { v.start = now; v.n = 0; }
     if (v.n >= 5) return json(200, SAME);
     v.n += 1; await rl.setJSON(k, v);
-    const link = `${env.SITE_URL || "https://takekash.netlify.app"}/admin/hub?t=${encodeURIComponent(access.signToken(email, env))}`;
+    const link = `${env.SITE_URL || "https://takekash.com"}/admin/hub?t=${encodeURIComponent(access.signToken(email, env))}`;
     await mail.send(env, { to: email, subject: "TakeKash Admin Hub sign-in", html: `<p><a href="${link}"><b>Open the Admin Hub →</b></a></p><p>Works for 30 days on this device. Didn't ask? Ignore this email.</p>` });
     return json(200, SAME);
   }

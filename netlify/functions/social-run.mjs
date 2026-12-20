@@ -6,7 +6,7 @@ import access from "../../lib/seo/access.cjs";
 import kashbots from "../../lib/kashbots.cjs";
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export default async () => {
-  const env = process.env, site = env.SITE_URL || "https://takekash.netlify.app";
+  const env = process.env, site = env.SITE_URL || "https://takekash.com";
   const r = await social.runDue(getStore("social"), (p) => mail.send(env, {
     to: access.ownerEmail(env), subject: `📣 Time to post: ${(p.title || p.caption).slice(0, 60)}`,
     html: `<p><b>Post now on:</b> ${p.platforms.map(esc).join(", ")}${p.account ? ` (${esc(p.account)})` : ""}</p>${p.title ? `<p><b>Title:</b> ${esc(p.title)}</p>` : ""}<p><b>Caption (copy this):</b></p><pre style="white-space:pre-wrap;font:14px sans-serif;background:#f3f5f4;padding:10px;border-radius:8px">${esc(p.caption)}</pre>${p.mediaUrl ? `<p><a href="${esc(p.mediaUrl)}">Download the video →</a></p>` : ""}<p><a href="${site}/admin/hub#social">Mark it posted in the Admin Hub →</a></p>`,
