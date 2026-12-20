@@ -1,13 +1,52 @@
-# Oracle (company brain) and Scout's private search. Ports bind to this Mac only.
-# Oracle thinks with the free local model running on the Mac (llama.cpp server on port 8081).
+# The Kash Bots stack. Every port binds to this Mac only (127.0.0.1); calls reach Ringer through a Cloudflare tunnel.
+# Run it with the `kashbots` command, not by hand.
+x-host: &host
+  extra_hosts: ["host.lima.internal:host-gateway"]
 services:
-  oracle:
+  brain:            # free local model for planning, tools and writing (Qwen 2.5 7B)
+    image: ghcr.io/ggml-org/llama.cpp:server
+    command: ["-hf", "bartowski/Qwen2.5-7B-Instruct-GGUF:Q4_K_M", "--alias", "qwen2.5-7b", "--jinja", "-c", "8192", "--host", "0.0.0.0", "--port", "8080"]
+    environment: { LLAMA_CACHE: /models }
+    volumes: ["${HOME}/kashbots/models:/models"]
+    ports: ["127.0.0.1:8081:8080"]
+    restart: unless-stopped
+  voicebrain:       # fast model for live conversations (Llama 3.2 3B), only while Ringer runs
+    image: ghcr.io/ggml-org/llama.cpp:server
+    profiles: [voice]
+    command: ["-hf", "bartowski/Llama-3.2-3B-Instruct-GGUF:Q4_K_M", "--alias", "llama-3.2-3b", "-c", "4096", "--host", "0.0.0.0", "--port", "8080"]
+    environment: { LLAMA_CACHE: /models }
+    volumes: ["${HOME}/kashbots/models:/models"]
+    ports: ["127.0.0.1:8082:8080"]
+  bots: &bots       # Kash, Scout, Runner and Builder (run on demand by the kashbots command)
+    <<: *host
+    build: { context: ., dockerfile: Dockerfile }
+    image: kashbots:1
+    profiles: [tools]
+    env_file: ["${HOME}/kashbots/.env"]
+    environment:
+      LOCAL_URL: http://brain:8080/v1
+      LOCAL_FAST_URL: http://voicebrain:8080/v1
+      ORACLE_URL: http://oracle:3001
+      SCOUT_URL: http://host.lima.internal:3002
+      HERALD_URL: http://host.lima.internal:4007/api
+    volumes: ["${HOME}/kashbots/data:/kb/data", "${HOME}/kashbots/sites:/kb/sites"]
+  ringer:           # the voice receptionist server (web voice line + optional phone line)
+    <<: *bots
+    profiles: [voice]
+    command: ["/opt/venvs/ringer/bin/python", "ringer.py"]
+    environment:
+      LOCAL_URL: http://brain:8080/v1
+      LOCAL_FAST_URL: http://voicebrain:8080/v1
+      RINGER_HOST: 0.0.0.0
+    volumes: ["${HOME}/kashbots/data:/kb/data", "${HOME}/kashbots/voices:/kb/voices"]
+    ports: ["127.0.0.1:8765:8765"]
+  oracle:           # company brain, thinking with the local model
     image: mintplexlabs/anythingllm:latest
     ports: ["127.0.0.1:3001:3001"]
     environment:
       STORAGE_DIR: /app/server/storage
       LLM_PROVIDER: generic-openai
-      GENERIC_OPEN_AI_BASE_PATH: http://host.lima.internal:8081/v1
+      GENERIC_OPEN_AI_BASE_PATH: http://brain:8080/v1
       GENERIC_OPEN_AI_MODEL_PREF: qwen2.5-7b
       GENERIC_OPEN_AI_MODEL_TOKEN_LIMIT: "8192"
       GENERIC_OPEN_AI_API_KEY: local
@@ -16,7 +55,7 @@ services:
     volumes: ["${HOME}/kashbots/oracle:/app/server/storage"]
     cap_add: [SYS_ADMIN]
     restart: unless-stopped
-  search:
+  search:           # Scout's private search
     image: searxng/searxng:latest
     ports: ["127.0.0.1:8888:8080"]
     volumes: ["${HOME}/kashbots/kit/searxng:/etc/searxng"]

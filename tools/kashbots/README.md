@@ -1,6 +1,6 @@
 # Kash Bots: the Beacon's Seven
 
-Seven bots that run on the 2016 MacBook Pro (macOS 12). No cloud servers, no Railway credits and, by default, no API bills: every bot thinks with free open models running on the Mac. Ports bind to the Mac only, and phone calls come in through a Cloudflare tunnel so the home IP is never exposed.
+Seven bots that run on your own Mac (Intel or Apple silicon), all inside one Linux container. No cloud servers, no Railway credits and, by default, no API bills: every bot thinks with free open models running on the Mac. Ports bind to the Mac only, and phone calls come in through a Cloudflare tunnel so the home IP is never exposed.
 
 | Bot | Job | Engine (self-hosted, open source) | License |
 |---|---|---|---|
@@ -15,7 +15,9 @@ Seven bots that run on the 2016 MacBook Pro (macOS 12). No cloud servers, no Rai
 ## Install (one paste in Terminal on the 2016 Mac)
     curl -fsSL https://takekash.com/tools/kashbots/install.sh | bash
 
-Safe to re-run. It keeps its own copy of everything in `~/kashbots/kit` and downloads the two free models once (about 7 GB). Then run `kashbots up`. No keys needed.
+Safe to re-run. It keeps its own copy of everything in `~/kashbots/kit`, installs the free container engine (Colima), and builds one image with every bot inside. Nothing is compiled on the Mac. Then run `kashbots up`; the first start downloads the free model (about 5 GB). No keys needed.
+
+Why a container: Intel Macs no longer get ready-made packages for several of the bots' libraries (a cryptography library, the vector database and an audio library), so installing them directly made the Mac try to compile Rust and fail. Linux still gets ready-made packages for all of them, so the bots run in Linux on the Mac.
 
 ## Use
     kashbots up                      # start Oracle, Scout's crawler and search, Herald
@@ -27,16 +29,16 @@ Safe to re-run. It keeps its own copy of everything in `~/kashbots/kit` and down
     kashbots down                    # stop everything and free the memory
 
 ## The free brain
-`KASHBOTS_BRAIN=local` (the default) runs llama.cpp's server on the Mac: Qwen 2.5 7B on port 8081 for planning, tools and writing (Kash, Scout's extraction, Oracle, Runner, Builder), and Llama 3.2 3B on port 8082 for fast replies on live conversations (Ringer). Set `KASHBOTS_BRAIN=claude` and add `ANTHROPIC_API_KEY` only for jobs that need a stronger model.
+`KASHBOTS_BRAIN=local` (the default) runs llama.cpp's server in a container: Qwen 2.5 7B on port 8081 for planning, tools and writing (Kash, Scout's extraction, Oracle, Runner, Builder), and Llama 3.2 3B on port 8082 for fast replies on live conversations (Ringer). Set `KASHBOTS_BRAIN=claude` and add `ANTHROPIC_API_KEY` only for jobs that need a stronger model.
 
 ## Ringer's web voice line
 `kashbots ringer` prints a one-line `<script>` tag. Put it on any site and a "Talk to us" button appears. The audio travels through the Cloudflare tunnel's websocket, never peer to peer, so callers never see the Mac's address. `RINGER_SITES` limits which sites may embed it. Every conversation lands in `~/kashbots/data/calls.jsonl`.
 
 ## Optimizations
-- Each bot has its own Python environment (uv), so one bot's update can never break another.
+- Each bot has its own Python environment inside the image, so one bot's update can never break another. Versions are pinned, so a rebuild gets the exact same bots.
 - Free by default: open models on the Mac. The 7B model loads with `kashbots up`; the 3B voice model loads only while Ringer runs.
 - Ringer's ears, voice and brain all run locally, and the web voice line needs no phone number, so a conversation costs nothing.
-- The containers start on demand (`kashbots up`/`down`). The Colima VM is capped at 4 CPUs and 6 GB so it fits next to the local models in 16 GB.
+- The containers start on demand (`kashbots up`/`down`). The Colima VM gets 4 CPUs and 10 GB, enough for the 7B model plus the services, and `kashbots down` gives it all back.
 - Scout searches through its own SearXNG instead of a paid search API, skips sites already on the lead list, and caps each run at 25.
 - Every run writes to `~/kashbots/data` (leads.csv, calls/bookings/messages.jsonl, runner.jsonl, kash-last-report.md).
 
