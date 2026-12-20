@@ -3,6 +3,8 @@
 # Paste in Terminal:  curl -fsSL https://takekash.com/tools/kashbots/install.sh | bash
 # Every bot runs inside one Linux container, so nothing is compiled on the Mac itself.
 set -euo pipefail
+# Whole script lives in main() so bash has read all of it before anything runs; otherwise a command that reads stdin (brew) eats the rest of a piped install.
+main() {
 K="$HOME/kashbots"; KIT="$K/kit"; SRC="https://takekash.com/tools/kashbots"
 mkdir -p "$KIT/searxng" "$K/data" "$K/sites" "$K/oracle" "$K/models" "$K/voices" "$K/bin"
 say() { printf '\n== %s\n' "$*"; }
@@ -21,8 +23,8 @@ rm -rf "$K/venvs"   # leftovers from the old on-Mac install; the bots live in th
 
 say "2/6 Container engine (Colima: free, no Docker Desktop account needed)"
 if ! command -v colima >/dev/null; then
-  command -v brew >/dev/null || /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-  brew install colima docker docker-compose
+  command -v brew >/dev/null || NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_ENV_HINTS=1 brew install colima docker docker-compose </dev/null
 fi
 mkdir -p "$HOME/.docker/cli-plugins"; ln -sf "$(brew --prefix)/opt/docker-compose/bin/docker-compose" "$HOME/.docker/cli-plugins/docker-compose" 2>/dev/null || true
 colima status >/dev/null 2>&1 || colima start --cpu 4 --memory 10 --disk 100
@@ -48,3 +50,5 @@ say "6/6 Check every bot"
 "$K/bin/kashbots" check
 echo; echo "Done. Everything runs free on this Mac. Start it with:  kashbots up"
 echo "(The first start downloads the free AI model, about 5 GB.)"
+}
+main "$@"
