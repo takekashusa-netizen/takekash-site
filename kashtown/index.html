@@ -1,302 +1,122 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>KashTown — The Takekash Bot Simulation</title>
-<meta name="claude:search" content="An interactive 3D town where 20 animated robots each stand for one business automation, grouped into four glowing districts around a gold HQ tower. Drag to orbit the night scene and tap any robot to see its job and its status. It works like a living org chart or a SimCity-style dashboard for an automation portfolio.">
-<style>@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KashTown: the city, the crew and the Time Vault | Made by TakeKash</title>
+<meta name="description" content="KashTown is built on the real streets of Rancho Cucamonga, CA. Meet the Kash Bot crew, step into the Time Vault where the ancients train them, and see the Archive that runs it all.">
+<meta property="og:title" content="KashTown: the city, the crew and the Time Vault">
+<meta property="og:description" content="Real Rancho Cucamonga streets, the Kash Bot crew, and the ancients who train them underground.">
+<meta property="og:image" content="https://takekash.com/kashtown/kashtown_aerial_real.jpg">
+<link rel="canonical" href="https://takekash.com/kashtown/">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:#07070a;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#f4f1e8}
-#c{position:fixed;inset:0}
-.hud{position:fixed;left:14px;top:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:10px}
-.brand{font-weight:900;letter-spacing:.08em;font-size:18px}
-.brand span{color:#c9a227}
-.sub{font-size:12px;color:#a8a296;margin-top:2px}
-.legend{background:rgba(15,14,11,.78);border:1px solid #2a271f;border-radius:12px;padding:10px 12px;font-size:12px;pointer-events:auto;backdrop-filter:blur(6px)}
-.legend div{display:flex;align-items:center;gap:7px;margin:3px 0}
-.dot{width:10px;height:10px;border-radius:50%}
-#panel{position:fixed;left:14px;right:14px;bottom:14px;max-width:440px;background:rgba(15,14,11,.9);border:1px solid #c9a227;border-radius:16px;padding:16px 18px;backdrop-filter:blur(8px);transform:translateY(130%);transition:transform .35s ease}
-#panel.show{transform:none}
-#panel h3{color:#c9a227;font-size:17px;margin-bottom:2px}
-#panel .eng{font-size:12px;color:#a8a296;margin-bottom:8px}
-#panel p{font-size:14px;line-height:1.45}
-#panel .st{display:inline-block;margin-top:10px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:99px;color:#111}
-#close{position:absolute;right:12px;top:8px;background:none;border:0;color:#a8a296;font-size:22px;cursor:pointer}
-.hint{position:fixed;bottom:14px;right:14px;font-size:12px;color:#77715f;pointer-events:none}
-@media(max-width:600px){.legend{font-size:11px}.hint{display:none}}
-</style>
-</head>
-<body>
-<canvas id="c"></canvas>
-<div class="hud">
-  <div><div class="brand">KASH<span>TOWN</span></div><div class="sub">20 bots · 5 districts · 1 operator</div></div>
-  <div class="legend" id="legend"></div>
+*{box-sizing:border-box}body{margin:0;background:#000;color:#eee;font:17px/1.6 -apple-system,Segoe UI,Roboto,sans-serif}a{color:#f5a623}
+.w{max-width:1040px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:16px 0;border-bottom:1px solid #1a1a1a}
+.logo{letter-spacing:.14em;font-weight:800;cursor:default;user-select:none}.logo b{color:#f5a623}
+nav .links a{margin-left:16px;text-decoration:none;font-size:15px}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.06;margin:46px 0 14px}h1 em{color:#f5a623;font-style:normal}
+h2{font-size:clamp(26px,4vw,36px);line-height:1.15;margin:0 0 10px}h3{color:#f5a623;margin:28px 0 10px;font-size:18px;letter-spacing:.04em}
+p.l{font-size:19px;color:#bdbdbd;max-width:720px}
+section{padding:54px 0;border-top:1px solid #141414}
+.cta{display:inline-block;background:#f5a623;color:#000;font-weight:700;padding:13px 24px;border-radius:10px;text-decoration:none;margin:10px 12px 10px 0}
+.cta.o{background:none;color:#f5a623;border:1.5px solid #f5a623}
+img.shot{width:100%;border:1px solid #222;border-radius:14px;display:block;margin:18px 0 0;background:#0a0a0a}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.c{border:1px solid #1f1f1f;border-radius:12px;padding:18px;background:#050505}.c h3{margin:0 0 6px;font-size:16px}
+.m{color:#8a8a8a;font-size:13px}
+.ref{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:14px}
+.ref input{font:inherit;font-size:16px;padding:13px 14px;border-radius:10px;border:1.5px solid #2a2a2a;background:#0b0b0b;color:#eee;min-width:0}
+.ref input:focus{outline:2px solid #f5a623;border-color:#f5a623}
+.ref button{font:inherit;font-weight:800;padding:13px 18px;border-radius:10px;border:0;background:#f5a623;color:#000;cursor:pointer}
+#reflink{margin-top:12px;word-break:break-all;color:#f5a623;font-size:14px;min-height:20px}
+footer{border-top:1px solid #1a1a1a;padding:30px 0 50px;color:#8a8a8a;font-size:14px}
+.glyph{cursor:pointer;color:#2c2615;user-select:none}.glyph:hover{color:#f5a623}
+#scroll{position:fixed;inset:0;background:rgba(0,0,0,.84);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+#scroll.on{display:flex}
+#scroll .sheet{max-width:560px;background:linear-gradient(#17130a,#0b0906);border:1.5px solid #f5a623;border-radius:18px;padding:28px 26px;box-shadow:0 0 60px rgba(245,166,35,.22)}
+#scroll .eye{color:#f5a623;font-size:28px}#scroll blockquote{font-size:21px;line-height:1.4;margin:14px 0 8px;font-weight:700}
+#scroll cite{display:block;color:#8a8a8a;font-size:13px;font-style:normal}
+#scroll .lore{margin-top:16px;padding-top:14px;border-top:1px solid #2a2a2a;color:#d8cfb8;font-size:15px}
+#scroll button{margin:18px 8px 0 0;background:none;border:1.5px solid #f5a623;color:#f5a623;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="w">
+<nav><div class="logo" id="logo">KASH<b>TOWN</b></div><div class="links"><a href="/town/">Live town</a><a href="/kashtown/3d/">3D walk</a><a href="#archive">The Archive</a></div></nav>
+
+<header>
+<h1>Every Kash Bot has a <em>home, a job and a block.</em></h1>
+<p class="l">KashTown is built on the real streets of Rancho Cucamonga, CA: the real roads, the real building footprints, the freeway and the palm-lined boulevards, with our gold HQ at the center. Every automation that runs Takekash.com lives here as a member of the crew.</p>
+<a class="cta" href="/town/">See the live town</a><a class="cta o" href="/kashtown/3d/">Walk it in 3D</a>
+<img class="shot" src="/kashtown/kashtown_aerial_real.jpg" alt="KashTown at sunset: the gold HQ tower rising over the real street grid of Rancho Cucamonga, CA" width="1600" height="900">
+<div class="g" style="margin-top:16px">
+<img class="shot" style="margin:0" src="/kashtown/kashtown_boulevard_real.jpg" alt="A KashTown boulevard at sunset with street lamps, palms and traffic" width="1600" height="900" loading="lazy">
+<img class="shot" style="margin:0" src="/kashtown/kashtown_street_real.jpg" alt="The KashTown crew on the HQ plaza in front of the glass tower" width="1600" height="900" loading="lazy">
 </div>
-<div id="panel"><button id="close" aria-label="Close">×</button><h3 id="pt"></h3><div class="eng" id="pe"></div><p id="pd"></p><span class="st" id="ps"></span></div>
-<div class="hint">Drag to orbit · scroll to zoom · tap a bot</div>
+<p class="m" style="margin-top:10px">Street layout &copy; OpenStreetMap contributors. Sky, street textures and street props: Poly Haven (CC0).</p>
+</header>
 
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
-</script>
-<script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+<section id="crew">
+<h2>Meet the crew</h2>
+<p class="l">Six of the Kash Bots, drawn the way we see them: Kash runs the crew, the Scout finds businesses with no website, the Ringer answers the phones, the Broker works the deals, the Finder chases money owed, and the Ghost runs the faceless channel. Their shades glow in their status color: green is live, amber is building, blue needs you, purple is waiting on paperwork.</p>
+<img class="shot" src="/kashtown/crew_lineup.jpg" alt="The six members of the KashTown crew standing in a row at sunset" width="1600" height="900" loading="lazy">
+<div class="g" style="margin-top:16px">
+<img class="shot" style="margin:0" src="/kashtown/portrait_kash.jpg" alt="Close-up of Kash, the crew leader, with an afro, glowing shades, a gold chain and a sword across his back" width="1600" height="900" loading="lazy">
+<img class="shot" style="margin:0" src="/kashtown/portrait_king.jpg" alt="Close-up of the Kushite king in the striped royal headcloth with a broad gold collar" width="1600" height="900" loading="lazy">
+</div>
+</section>
 
-const STATUS = {
-  live:    {label:'Live',              color:'#3ddc84'},
-  build:   {label:'Building',          color:'#f2b64b'},
-  you:     {label:'Needs you',         color:'#5aa9ff'},
-  llc:     {label:'Waiting on LLC',    color:'#b07cff'}
-};
+<section id="time-vault">
+<h2>The Time Vault</h2>
+<p class="l">One night outside is a full year of work inside. Under the HQ sits the Time Vault, where the crew trains on the playbook of the people who built the first great cities over 3,000 years ago: the archers and kings of Kush, the scribes of the Nile, the sailors of the Levant coast, the Olmec of the Gulf and the ministers of the Yellow River.</p>
+<img class="shot" id="vaultimg" src="/kashtown/time_vault_crew.jpg" alt="Ancient peoples gathered on the gold sun-dial floor of the Time Vault at sunset, pyramids behind" width="1600" height="900" loading="lazy">
+<img class="shot" src="/kashtown/time_vault_wide.jpg" alt="The Time Vault colonnade by the river with pyramids and an avenue of obelisks" width="1600" height="900" loading="lazy">
+<h3>The ancients</h3>
+<img class="shot" style="margin-top:0" src="/kashtown/ancients_lineup.jpg" alt="Eight ancient figures from Kush, the Nile, the Levant coast, the Olmec Gulf and Zhou China standing in a row" width="1600" height="900" loading="lazy">
+</section>
 
-const DISTRICTS = [
-  {id:'local',  name:'Local Row',      sub:'Engine 1 · Takekash Local', color:0xc9a227, pos:[-15,  -9]},
-  {id:'digital',name:'Digital District',sub:'Engine 2 · Takekash Digital',color:0x2fd1c6, pos:[ 15,  -9]},
-  {id:'money',  name:'Money Desk',     sub:'Engine 4 · Personal money',  color:0x3ddc84, pos:[-15,  11]},
-  {id:'capital',name:'Capital Yard',   sub:'Engine 5 · Capital plays',   color:0xb07cff, pos:[ 15,  11]},
+<section id="archive">
+<h2>Below the Vault: the workshops and the Archive</h2>
+<p class="l">Underground, the ancients keep working. Scribes copy every lead onto papyrus, archivists file it in the scroll wall, astronomers time the work by the stars, and the smiths, potters, weavers, masons and bakers keep the city supplied. At the center sits the Archive, the information hub of KashTown: every playbook, every AI migration detail and every referral is cross-referenced on the lapis tablets of the Oracle table, then a runner carries it up the stair to the crew. One mission: build Takekash.com into a billion-dollar company.</p>
+<img class="shot" src="/kashtown/vault_lower_hall.jpg" alt="The underground hall of the Time Vault: painted columns, a star ceiling, light shafts and ancients at work at their stations" width="1600" height="900" loading="lazy">
+<div class="g" style="margin-top:16px">
+<img class="shot" style="margin:0" src="/kashtown/vault_lower_archive.jpg" alt="The Archive: scribes at their desks, the scroll wall and the Oracle table of linked lapis tablets" width="1600" height="900" loading="lazy">
+<img class="shot" style="margin:0" src="/kashtown/vault_lower_forge.jpg" alt="A bronze smith working a crucible over glowing coals with a blowpipe" width="1600" height="900" loading="lazy">
+</div>
+<div class="c" style="margin-top:22px">
+<h3>Marketing directors: get your referral link</h3>
+<p>Every business you send our way is logged by the Archive and credited to your code. Enter your name or code and share the link it gives you.</p>
+<form class="ref" id="refform"><input id="refname" name="refname" placeholder="Your name or code" autocomplete="off" maxlength="40" aria-label="Your name or referral code"><button type="submit">Get my link</button></form>
+<div id="reflink" aria-live="polite"></div>
+</div>
+</section>
+
+<footer>&copy; 2026 TakeKash &middot; KashTown &middot; Texas <span class="glyph" id="eye" title="">&#x13080;</span> &middot; <a href="/town/welcome/">What is KashTown?</a></footer>
+</div>
+
+<!-- KashTown lore: the Vault keeps what the ancients wrote. Look for the eye, tap the name three times, or type the old word for truth and order. -->
+<div id="scroll" role="dialog" aria-modal="true" aria-labelledby="sq"><div class="sheet">
+<div class="eye">&#x13080; From the Time Vault</div>
+<blockquote id="sq"></blockquote><cite id="sc"></cite>
+<div class="lore" id="sl"></div>
+<button id="snext">Another scroll</button><button id="sclose">Close</button>
+</div></div>
+<script>
+{
+const S=[
+ {q:"Fine words are more sought after than greenstone, but can be found with the women at the grindstone.",c:"Teaching of Ptahhotep, Egypt, c. 2400 BCE (translation: UCL Digital Egypt)",l:"Lore #1: the Scout was named for this line. Great leads hide in plain sight: the businesses nobody has built a site for yet."},
+ {q:"Truth is great and its effectiveness endures.",c:"Teaching of Ptahhotep, Maxim 5",l:"Lore #2: Maat, truth and right order, is why every crew member only sends after the owner approves. The Vault runs on it."},
+ {q:"Speak to him, for there is none born wise.",c:"Teaching of Ptahhotep, introduction",l:"Lore #3: the Scribe in the Time Vault trains new crew members the way viziers trained their sons: by passing down the playbook."},
+ {q:"Teach him then the speech from the past.",c:"Teaching of Ptahhotep (translation: UCL Digital Egypt)",l:"Lore #4: the Kushite archers on the Vault floor honor the 25th Dynasty, when kings from Kush (in today's Sudan) ruled Egypt, around 744 to 656 BCE. Taharqa built across both lands."},
+ {q:"The advice of the ancestors once heard by the gods.",c:"Teaching of Ptahhotep (translation: UCL Digital Egypt)",l:"Lore #5: the gold ring in the Vault floor is a sun-dial. Count its twelve hour lines. One night outside is a full year of work inside."}
 ];
-
-const BOTS = [
-  // Engine 1
-  {n:3, d:'local', t:'Scout', title:'Find businesses with no site', s:'live', desc:'Every morning it sweeps one Texas metro and one trade for businesses with a listing but no website, scores them, and files them in Local Leads.'},
-  {n:4, d:'local', t:'Builder', title:'Build + sell them websites', s:'live', desc:'Sells through takekash-local.vercel.app with the live $249 + $29/mo checkout. Builds the site from the client\'s public listing after payment.'},
-  {n:11,d:'local', t:'Ringback', title:'Missed-call text-back', s:'build', desc:'Our own build: an Android SMS-gateway app on the client\'s phone texts every missed caller back. No outside texting service needed.'},
-  {n:10,d:'local', t:'Frontdesk', title:'AI receptionist', s:'build', desc:'The top tier: answers calls, qualifies, books jobs, and texts a summary. It still needs a carrier phone line.'},
-  {n:15,d:'local', t:'Courier', title:'Automate cold outreach', s:'you', desc:'Drafts honest emails with an opt-out footer as Gmail drafts. Nothing is sent until you mark the row "approve".'},
-  // Engine 2
-  {n:14,d:'digital',t:'Packer', title:'Create digital products', s:'build', desc:'Turns every Engine 1 build into a sellable kit and adds it to your Gumroad prompt-pack line.'},
-  {n:18,d:'digital',t:'Subscriber', title:'Subscription app', s:'build', desc:'Your multistream one-chat or autoclip app becomes the paid subscription, with a free tier and a Stripe trial.'},
-  {n:16,d:'digital',t:'Broadcaster', title:'Automate posting content', s:'build', desc:'Real-gameplay clips plus product promos, scheduled through Metricool at the best times to post.'},
-  {n:6, d:'digital',t:'Ghost', title:'Faceless YouTube channel', s:'build', desc:'TheRainTown runs automation-teardown shorts on a set schedule.'},
-  // Engine 4
-  {n:5, d:'money', t:'Finder', title:'Find unclaimed money', s:'you', desc:'Searching ClaimItTexas.gov is free. You submit the claim with your ID. Never pay a finder fee.'},
-  {n:8, d:'money', t:'Auditor', title:'Dispute bill + card errors', s:'build', desc:'Scans your receipts and statements for genuine errors only and drafts the dispute. You send it.'},
-  {n:12,d:'money', t:'Scribe', title:'Rewrite your resume', s:'build', desc:'A founder resume that doubles as your Fiverr and investor bio.'},
-  {n:13,d:'money', t:'Pitcher', title:'Apply to 100 jobs → 100 gigs', s:'live', desc:'Logs video-editing and web-build gigs to Opportunity Alerts every day. You approve the pitches in batches.'},
-  {n:17,d:'money', t:'Tester', title:'Find paid research studies', s:'live', desc:'Logs legit gaming, UX and creator studies every day. You opt in to each one yourself.'},
-  // Engine 5
-  {n:1, d:'capital',t:'Picker', title:'Free furniture to resell', s:'build', desc:'Alerts on free listings with resale value and drafts the resale listing. Pickup is physical, so you or a runner does it.'},
-  {n:2, d:'capital',t:'Keeper', title:'Inherited-house deals', s:'build', desc:'Inbound only: heirs looking for help find the page themselves. It never scrapes obituaries or cold-contacts families.'},
-  {n:7, d:'capital',t:'Broker', title:'Buy a business, $0 down', s:'llc', desc:'Finds seller-financed Texas listings every day. Closing a deal needs an LLC, a lawyer, and your signature.'},
-  {n:9, d:'capital',t:'Bidder', title:'Government auctions', s:'live', desc:'Logs flippable GSA and Texas surplus lots every day. You place the bids.'},
-  {n:19,d:'capital',t:'Contractor', title:'Bid on government contracts', s:'llc', desc:'Watches SAM.gov set-asides for video and web work every day. Registration is free but needs your ID.'},
-];
-const OPERATOR = {n:20, t:'The Operator', title:'AI agent to run a business', s:'live', desc:'Runs every day at 6:37am CT. It reads the Approval Queue, sends the scouts out, logs alerts, drafts outreach, and sends a digest to your phone. It never sends, buys or bids without your "approve".'};
-
-// legend
-const lg = document.getElementById('legend');
-for (const k in STATUS){ const r=document.createElement('div'); r.innerHTML=`<span class="dot" style="background:${STATUS[k].color}"></span>${STATUS[k].label}`; lg.appendChild(r); }
-
-// renderer / scene
-const canvas = document.getElementById('c');
-const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x07070a);
-scene.fog = new THREE.Fog(0x07070a, 55, 110);
-const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 300);
-camera.position.set(0, 34, 44);
-const controls = new OrbitControls(camera, canvas);
-controls.enableDamping = true; controls.maxPolarAngle = Math.PI*0.47; controls.minDistance = 14; controls.maxDistance = 90;
-controls.autoRotate = true; controls.autoRotateSpeed = 0.35;
-
-scene.add(new THREE.HemisphereLight(0xfff3d6, 0x14110a, 0.55));
-const sun = new THREE.DirectionalLight(0xffe9b0, 1.6);
-sun.position.set(25,40,15); sun.castShadow = true;
-sun.shadow.mapSize.set(2048,2048);
-Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40});
-scene.add(sun);
-
-// ground with grid
-const ground = new THREE.Mesh(new THREE.CircleGeometry(60,64), new THREE.MeshStandardMaterial({color:0x101014, roughness:.95}));
-ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; scene.add(ground);
-const grid = new THREE.GridHelper(120, 60, 0x2a271f, 0x17161a); grid.position.y = 0.01; scene.add(grid);
-
-function labelSprite(text, sub, color){
-  const c = document.createElement('canvas'); c.width=512; c.height=160;
-  const g = c.getContext('2d');
-  g.fillStyle='rgba(10,10,12,.82)'; roundRect(g,6,6,500,148,26); g.fill();
-  g.strokeStyle=color; g.lineWidth=4; roundRect(g,6,6,500,148,26); g.stroke();
-  g.fillStyle=color; g.font='900 54px system-ui,sans-serif'; g.textAlign='center'; g.fillText(text,256,78);
-  g.fillStyle='#bdb6a4'; g.font='500 30px system-ui,sans-serif'; g.fillText(sub,256,124);
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, depthWrite:false}));
-  s.scale.set(8,2.5,1); return s;
+let i=Math.floor(Math.random()*S.length);
+const $=x=>document.getElementById(x),box=$("scroll");
+function show(){const s=S[i%S.length];i++;$("sq").textContent="\u201C"+s.q+"\u201D";$("sc").textContent="\u2014 "+s.c;$("sl").textContent=s.l;box.classList.add("on")}
+$("snext").onclick=show;$("sclose").onclick=()=>box.classList.remove("on");
+box.onclick=e=>{if(e.target===box)box.classList.remove("on")};
+$("eye").onclick=show;
+let taps=0,tt;$("logo").onclick=()=>{taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,700);if(taps>=3){taps=0;show()}};
+const v=$("vaultimg");if(v){v.style.cursor="pointer";v.onclick=show}
+let buf="";addEventListener("keydown",e=>{buf=(buf+e.key.toLowerCase()).slice(-4);if(buf==="maat")show();if(e.key==="Escape")box.classList.remove("on")});
+const rf=$("refform");if(rf)rf.addEventListener("submit",e=>{e.preventDefault();const c=($("refname").value||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40);if(!c){$("reflink").textContent="Enter a name or code first.";return}const u="https://buy.stripe.com/bJe14nfgKfeac835gNdMI0A?client_reference_id=ref-"+c;$("reflink").textContent=u;try{navigator.clipboard.writeText(u).then(()=>{$("reflink").textContent=u+"  (copied)"}).catch(()=>{})}catch(_){}});
 }
-function roundRect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
-
-// districts
-const dMap = {};
-for (const d of DISTRICTS){
-  const grp = new THREE.Group(); grp.position.set(d.pos[0],0,d.pos[1]);
-  const plate = new THREE.Mesh(new THREE.CylinderGeometry(8.5,8.8,0.5,6), new THREE.MeshStandardMaterial({color:0x17161a, roughness:.8, metalness:.2}));
-  plate.position.y = 0.25; plate.receiveShadow = true; grp.add(plate);
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(8.6,0.08,8,6), new THREE.MeshBasicMaterial({color:d.color}));
-  rim.rotation.x = Math.PI/2; rim.rotation.z = Math.PI/6; rim.position.y=0.52; grp.add(rim);
-  // buildings
-  const rnd = mulberry(d.pos[0]*7+d.pos[1]*13+99);
-  for (let i=0;i<7;i++){
-    const a = (i/7)*Math.PI*2 + rnd()*0.3, r = 5.6 + rnd()*1.6;
-    const h = 1.5 + rnd()*4.5, w = 1 + rnd()*1.3;
-    const b = new THREE.Mesh(new THREE.BoxGeometry(w,h,w), new THREE.MeshStandardMaterial({color:0x1f1d22, roughness:.6, metalness:.3, emissive:d.color, emissiveIntensity:0.04}));
-    b.position.set(Math.cos(a)*r, 0.5+h/2, Math.sin(a)*r); b.castShadow = b.receiveShadow = true; grp.add(b);
-    const win = new THREE.Mesh(new THREE.BoxGeometry(w*1.01,0.12,w*1.01), new THREE.MeshBasicMaterial({color:d.color}));
-    win.position.set(b.position.x, 0.5+h*0.75, b.position.z); grp.add(win);
-  }
-  const lbl = labelSprite(d.name, d.sub, '#'+d.color.toString(16).padStart(6,'0'));
-  lbl.position.set(0,9.5,0); grp.add(lbl);
-  scene.add(grp); dMap[d.id] = {grp, d};
-}
-
-// HQ tower (operator home)
-const hq = new THREE.Group(); scene.add(hq);
-const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.6,2.4,11,8), new THREE.MeshStandardMaterial({color:0x1a1815, metalness:.6, roughness:.35, emissive:0xc9a227, emissiveIntensity:.08}));
-tower.position.y = 5.5; tower.castShadow = true; hq.add(tower);
-const crown = new THREE.Mesh(new THREE.OctahedronGeometry(1.4), new THREE.MeshStandardMaterial({color:0xf2d36b, emissive:0xc9a227, emissiveIntensity:.9, metalness:.8, roughness:.2}));
-crown.position.y = 12.6; hq.add(crown);
-const hqLight = new THREE.PointLight(0xf2d36b, 40, 30); hqLight.position.y = 12.6; hq.add(hqLight);
-const hqLbl = labelSprite('Takekash HQ', 'Approval Queue · Operator #20', '#c9a227'); hqLbl.position.y = 16; hq.add(hqLbl);
-const hqPad = new THREE.Mesh(new THREE.CylinderGeometry(3.6,3.8,0.4,32), new THREE.MeshStandardMaterial({color:0x17161a})); hqPad.position.y=.2; hqPad.receiveShadow=true; hq.add(hqPad);
-
-// roads from HQ to districts
-for (const d of DISTRICTS){
-  const len = Math.hypot(d.pos[0],d.pos[1]) - 8.5;
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(1.2,len), new THREE.MeshBasicMaterial({color:0x26231c}));
-  road.rotation.x = -Math.PI/2; road.rotation.z = Math.atan2(d.pos[0], d.pos[1]);
-  const m = (len/2+3.8)/Math.hypot(d.pos[0],d.pos[1]);
-  road.position.set(d.pos[0]*m*0.62, 0.02, d.pos[1]*m*0.62);
-  scene.add(road);
-}
-
-// bots
-function makeBot(statusKey, accent, scale=1){
-  const col = new THREE.Color(STATUS[statusKey].color);
-  const g = new THREE.Group();
-  const bodyMat = new THREE.MeshStandardMaterial({color:0x2a2830, metalness:.7, roughness:.3});
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.42,0.6,6,12), bodyMat); body.position.y=0.95; body.castShadow=true; g.add(body);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.38,20,16), bodyMat); head.position.y=1.85; head.castShadow=true; g.add(head);
-  const visor = new THREE.Mesh(new THREE.BoxGeometry(0.5,0.13,0.2), new THREE.MeshBasicMaterial({color:col})); visor.position.set(0,1.88,0.3); g.add(visor);
-  const band = new THREE.Mesh(new THREE.TorusGeometry(0.44,0.05,8,24), new THREE.MeshBasicMaterial({color:accent})); band.rotation.x=Math.PI/2; band.position.y=1.0; g.add(band);
-  const ant = new THREE.Mesh(new THREE.SphereGeometry(0.09,10,8), new THREE.MeshBasicMaterial({color:col})); ant.position.y=2.4; g.add(ant);
-  const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.3), bodyMat); stick.position.y=2.25; g.add(stick);
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.55,0.7,32), new THREE.MeshBasicMaterial({color:col, transparent:true, opacity:.55, side:THREE.DoubleSide}));
-  ring.rotation.x=-Math.PI/2; ring.position.y=0.04; g.add(ring);
-  g.scale.setScalar(scale);
-  g.userData.parts = {head, ant, ring, body};
-  return g;
-}
-function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
-
-const clickable = [];
-const agents = [];
-const R = mulberry(2026);
-for (const b of BOTS){
-  const D = dMap[b.d];
-  const bot = makeBot(b.s, D.d.color);
-  const center = new THREE.Vector3(D.d.pos[0],0.5,D.d.pos[1]);
-  const a = R()*Math.PI*2, r = R()*3.8;
-  bot.position.set(center.x+Math.cos(a)*r, 0.5, center.z+Math.sin(a)*r);
-  bot.userData.info = {...b, engine: D.d.sub};
-  scene.add(bot); clickable.push(bot);
-  agents.push({bot, center, target:bot.position.clone(), speed:1.4+R()*0.9, phase:R()*10, trip:null, nextTrip: 4+R()*14, live: b.s==='live'});
-}
-// operator
-const op = makeBot('live', 0xc9a227, 1.45);
-op.position.set(0,0.4,4.5);
-op.userData.info = {...OPERATOR, engine:'Engine 3 · The Operator'};
-scene.add(op); clickable.push(op);
-
-// data packets (bots carrying work back to HQ)
-const packets = [];
-const packetGeo = new THREE.OctahedronGeometry(0.22);
-function spawnPacket(from, color){
-  const m = new THREE.Mesh(packetGeo, new THREE.MeshBasicMaterial({color}));
-  m.position.copy(from).setY(2.6);
-  scene.add(m);
-  packets.push({m, from:m.position.clone(), to:new THREE.Vector3(0,12.6,0), t:0});
-}
-
-function pickTarget(ag){
-  const a = Math.random()*Math.PI*2, r = Math.random()*4.2;
-  ag.target.set(ag.center.x+Math.cos(a)*r, 0.5, ag.center.z+Math.sin(a)*r);
-}
-
-// interaction
-const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
-const panel = document.getElementById('panel');
-let selected = null;
-function select(obj){
-  selected = obj;
-  const i = obj.userData.info;
-  document.getElementById('pt').textContent = `#${i.n} ${i.t} — ${i.title}`;
-  document.getElementById('pe').textContent = i.engine;
-  document.getElementById('pd').textContent = i.desc;
-  const st = document.getElementById('ps'); st.textContent = STATUS[i.s].label; st.style.background = STATUS[i.s].color;
-  panel.classList.add('show'); controls.autoRotate = false;
-}
-document.getElementById('close').onclick = ()=>{panel.classList.remove('show'); selected=null; controls.autoRotate = true;};
-let down = null;
-canvas.addEventListener('pointerdown', e=>{down=[e.clientX,e.clientY];});
-canvas.addEventListener('pointerup', e=>{
-  if(!down || Math.hypot(e.clientX-down[0], e.clientY-down[1])>6) return;
-  ptr.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1);
-  ray.setFromCamera(ptr, camera);
-  const hit = ray.intersectObjects(clickable, true)[0];
-  if(hit){ let o = hit.object; while(o && !o.userData.info) o = o.parent; if(o) select(o); }
-});
-
-function resize(){ renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); }
-addEventListener('resize', resize); resize();
-
-const clock = new THREE.Clock();
-const tmp = new THREE.Vector3();
-function tick(){
-  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
-  for (const ag of agents){
-    const p = ag.bot.position;
-    tmp.subVectors(ag.target, p); tmp.y = 0;
-    const dist = tmp.length();
-    if (dist < 0.2) pickTarget(ag);
-    else {
-      tmp.normalize();
-      p.addScaledVector(tmp, ag.speed*dt);
-      const yaw = Math.atan2(tmp.x, tmp.z);
-      ag.bot.rotation.y += ((yaw - ag.bot.rotation.y + Math.PI*3)%(Math.PI*2) - Math.PI)*Math.min(1, dt*6);
-    }
-    const parts = ag.bot.userData.parts;
-    parts.body.position.y = 0.95 + Math.abs(Math.sin(t*7+ag.phase))*0.08;
-    parts.head.position.y = 1.85 + Math.abs(Math.sin(t*7+ag.phase))*0.08;
-    parts.ant.material.opacity = 1;
-    parts.ant.scale.setScalar(1+0.35*Math.sin(t*4+ag.phase));
-    // live bots ship work to HQ
-    if (ag.live){ ag.nextTrip -= dt; if (ag.nextTrip<=0){ spawnPacket(p, STATUS.live.color); ag.nextTrip = 6+Math.random()*10; } }
-  }
-  // operator circles HQ
-  const oa = t*0.35;
-  op.position.set(Math.cos(oa)*4.5, 0.4, Math.sin(oa)*4.5);
-  op.rotation.y = -oa;
-  op.userData.parts.ant.scale.setScalar(1+0.5*Math.sin(t*5));
-  crown.rotation.y = t*0.8; crown.position.y = 12.6 + Math.sin(t*1.6)*0.25;
-  // packets arc to HQ
-  for (let i=packets.length-1;i>=0;i--){
-    const k = packets[i]; k.t += dt*0.45;
-    const s = Math.min(k.t,1);
-    k.m.position.lerpVectors(k.from, k.to, s); k.m.position.y += Math.sin(s*Math.PI)*6;
-    k.m.rotation.y += dt*4;
-    if (k.t>=1){ scene.remove(k.m); packets.splice(i,1); hqLight.intensity = 90; }
-  }
-  hqLight.intensity += (40 - hqLight.intensity)*Math.min(1,dt*3);
-  if (selected){ controls.target.lerp(selected.position, Math.min(1, dt*2)); }
-  else controls.target.lerp(new THREE.Vector3(0,2,0), Math.min(1, dt*2));
-  controls.update();
-  renderer.render(scene, camera);
-  requestAnimationFrame(tick);
-}
-tick();
 </script>
-</body>
-</html>
+</body></html>

@@ -163,3 +163,10 @@ Final decisions only, newest first. One line each: date, decision, why.
 - LinkedIn: text posts through the Posts API, reserved characters escaped so posts are not cut short. LinkedIn logins last about 60 days with no refresh; an expired one emails the owner once and posts wait. API version moved from 202506 (retired) to 202611.
 - Blog announcements now go to X, Threads and LinkedIn through the queue by themselves, only for networks that are connected. Facebook keeps the emailed caption.
 - Still needed from the owner: THREADS_APP_ID and THREADS_APP_SECRET, LINKEDIN_CLIENT_ID and LINKEDIN_CLIENT_SECRET in Railway, then connect each once at takekash.com/post (hand-off task st:linkedin-threads).
+
+## 2026-12-20: KashTown showcase lives on takekash.com/kashtown/
+- /kashtown/ is the KashTown showcase in the site's black and gold style: the realistic Rancho Cucamonga city (Blender renders from OpenStreetMap roads and footprints, Poly Haven CC0 materials, sky and props), the Kash Bot crew, the Time Vault with the ancients, and the Archive below it that tracks referral links for marketing directors. Easter eggs (tap the logo 3 times, the eye glyph, the vault picture, or type "maat") open real Ptahhotep sayings.
+- The interactive 3D town moved to /kashtown/3d/ (noindex, it is an app). The live town stays at /town/.
+- /kashtown is part of the Business section (eco.js), linked from the Business hub and from /town/welcome/, and is in the sitemap.
+- Render fix: overlapping road and sidewalk ribbons now sit a few millimetres apart; coincident faces shadowed each other and rendered as a black strip.
+- Still needed from the owner: allow files.makehumancommunity.org (realistic eyes, hair and clothes for MPFB humans) and a Google Maps Platform key with Map Tiles API (photoreal buildings).

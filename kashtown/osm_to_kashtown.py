@@ -61,7 +61,7 @@ M = {
 import os
 REAL = os.environ.get("KT_REAL") == "1"
 if REAL:
-    exec(open("/home/claude/out/blender/real_materials.py").read()); apply_real(M)
+    exec(open("/home/claude/out/blender/real_materials.py").read()); apply_real(M); apply_polyhaven(M)
 ACCENTS = [(1.0, 0.72, 0.18), (0.15, 0.85, 0.80), (0.25, 0.90, 0.45), (0.70, 0.45, 1.0)]
 NEON = [mat(f"neon{i}", c, 0.3, emit=c, estr=30 if NIGHT else 3) for i, c in enumerate(ACCENTS)]
 
@@ -83,7 +83,8 @@ def ribbon(pts, width, m, z):
         L.append(bm.verts.new(p + nrm * width / 2 + Vector((0, 0, z))))
         R.append(bm.verts.new(p - nrm * width / 2 + Vector((0, 0, z))))
     for i in range(len(L) - 1):
-        bm.faces.new((L[i], L[i + 1], R[i + 1], R[i]))
+        f = bm.faces.new((L[i], L[i + 1], R[i + 1], R[i])); f.normal_update()
+        if f.normal.z < 0: f.normal_flip()
     me = bpy.data.meshes.new("r"); bm.to_mesh(me); bm.free()
     me.materials.append(m)
     return me
@@ -146,9 +147,10 @@ for kind, ways in roads.items():
     w = ROAD_W[kind]
     m = M["fwy"] if kind.startswith("motorway") else M["asphalt"]
     z = 0.12 if kind.startswith("motorway") else 0.06
-    merge_meshes([ribbon(p, w, m, z) for p, _ in ways], f"road_{kind}")
+    # tiny per-way z steps: coincident overlapping ribbons self-shadow to black in Cycles
+    merge_meshes([ribbon(p, w, m, z + (i % 5) * 0.001) for i, (p, _) in enumerate(ways)], f"road_{kind}")
     if kind in ("primary", "secondary", "tertiary", "trunk"):
-        merge_meshes([ribbon(p, w + 4, M["walk"], 0.04) for p, _ in ways], f"walk_{kind}")
+        merge_meshes([ribbon(p, w + 4, M["walk"], 0.03 + (i % 9) * 0.002) for i, (p, _) in enumerate(ways)], f"walk_{kind}")
         merge_meshes([ribbon(p, 0.35, M["line"], z + 0.01) for p, _ in ways], f"line_{kind}")
 
 
@@ -192,6 +194,30 @@ if REAL:
                 e.location = (p.x, p.y, 0.1 if not kind.startswith("motorway") else 0.16)
                 e.rotation_euler = (0, 0, math.atan2(d.y, d.x) + (math.pi if lane < 0 else 0))
                 scene.collection.objects.link(e); n_cars += 1
+
+if REAL:
+    LAMP = ph_model_collection("street_lamp_01"); HYD = ph_model_collection("fire_hydrant"); TREE = ph_model_collection("jacaranda_tree")
+    def inst(coll, x, y, yaw, sc=1.0):
+        if coll is None: return
+        e = bpy.data.objects.new("prop", None); e.instance_type = "COLLECTION"; e.instance_collection = coll
+        e.location = (x, y, 0.05); e.rotation_euler = (0, 0, yaw); e.scale = (sc, sc, sc); scene.collection.objects.link(e)
+    k = 0
+    for kind in ("primary", "secondary"):
+        for pts, _ in roads.get(kind, []):
+            for i in range(len(pts) - 1):
+                a, b = Vector(pts[i]), Vector(pts[i + 1]); seg = (b - a).length
+                if seg < 10: continue
+                d = (b - a) / seg; nrm = Vector((-d.y, d.x)); s0 = 8.0
+                while s0 < seg:
+                    for side in (1, -1):
+                        pp = a + d * s0 + nrm * side * (ROAD_W[kind] / 2 + 0.9)
+                        inst(LAMP, pp.x, pp.y, math.atan2(-nrm.y * side, -nrm.x * side))
+                        k += 1
+                        if k % 7 == 0:
+                            hh = a + d * (s0 + 4) + nrm * side * (ROAD_W[kind] / 2 + 0.6); inst(HYD, hh.x, hh.y, 0)
+                    s0 += 32
+    for j in range(14):
+        ang = j / 14 * math.tau; inst(TREE, math.cos(ang) * 40, math.sin(ang) * 40, rnd.uniform(0, 6.28), rnd.uniform(0.8, 1.1))
 
 # palms along the arterials (SoCal boulevards) — one palm mesh, instanced
 def join_parts(parts, name):
@@ -321,6 +347,7 @@ for k, v in (("sun_elevation", SUN_EL), ("sun_rotation", SUN_ROT), ("air_density
         try: setattr(sky, k, v)
         except Exception: pass
 wl.new(sky.outputs[0], wn.get("Background").inputs[0])
+if REAL: ph_world(scene, 0.8, 120)
 wn.get("Background").inputs[1].default_value = 0.05 if NIGHT else 0.45
 bpy.ops.object.light_add(type="SUN")
 sun = bpy.context.active_object
@@ -356,6 +383,13 @@ for shot in SHOTS:
         fl.data.energy = 900; fl.data.size = 4; fl.data.color = (1.0, 0.78, 0.55)
         fl.rotation_euler = (Vector((CREW_SPOT.x, CREW_SPOT.y, 1.0)) - fl.location).to_track_quat('-Z', 'Y').to_euler()
         cam.data.dof.use_dof = True; cam.data.dof.focus_distance = 6.4; cam.data.dof.aperture_fstop = 2.8
+    elif shot == "boulevard":
+        bp = None
+        for pts, _ in sorted(roads.get("primary", []), key=lambda w: -len(w[0])):
+            bp = pts; break
+        a, b = Vector(bp[len(bp)//2]), Vector(bp[len(bp)//2 + 1]); d = (b - a).normalized(); nrm = Vector((-d.y, d.x))
+        c0 = a - d * 34 + nrm * 6
+        look((c0.x, c0.y, 4.2), (a.x + d.x * 70, a.y + d.y * 70, 3.0), 26)
     elif shot == "map":
         look((0, 0, 2400), (0, 0.01, 0), 30)
     r.filepath = f"{OUTP}_{shot}.png"

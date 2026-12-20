@@ -126,3 +126,74 @@ def apply_real(M):
     pb = lm.node_tree.nodes.get("Principled BSDF"); pb.inputs["Base Color"].default_value = (0.85, 0.62, 0.08, 1); pb.inputs["Roughness"].default_value = 0.55
     M["line"] = lm
     return M
+
+# ---------------- Poly Haven (CC0) scanned textures, sky and props ----------------
+PH = "/home/claude/real/ph"
+import os
+def ph_tex(name, prefix, scale=1.0, tint=None, bump=0.6):
+    """Scanned PBR set, box-projected in object space so OSM meshes need no UVs."""
+    m = bpy.data.materials.new(name); nt, b, tc = _nodes(m); n = nt.nodes; l = nt.links
+    mp = n.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (scale, scale, scale)
+    l.new(tc.outputs["Object"], mp.inputs["Vector"])
+    def img(kind, non_color):
+        for ext in ("jpg", "png"):
+            p = f"{PH}/tex/{prefix}_{kind}.{ext}"
+            if os.path.exists(p):
+                t = n.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(p, check_existing=True)
+                t.projection = "BOX"; t.projection_blend = 0.25
+                if non_color: t.image.colorspace_settings.name = "Non-Color"
+                l.new(mp.outputs["Vector"], t.inputs["Vector"]); return t
+        return None
+    d = img("diff", False); r = img("rough", True); nm = img("nor", True)
+    if d:
+        if tint:
+            mix = n.new("ShaderNodeMix"); mix.data_type = "RGBA"; mix.blend_type = "MULTIPLY"; mix.inputs[0].default_value = 1.0
+            mix.inputs[7].default_value = (*tint, 1); l.new(d.outputs["Color"], mix.inputs[6]); l.new(mix.outputs[2], b.inputs["Base Color"])
+        else:
+            l.new(d.outputs["Color"], b.inputs["Base Color"])
+    if r: l.new(r.outputs["Color"], b.inputs["Roughness"])
+    if nm:
+        nmap = n.new("ShaderNodeNormalMap"); nmap.inputs["Strength"].default_value = bump
+        l.new(nm.outputs["Color"], nmap.inputs["Color"]); l.new(nmap.outputs[0], b.inputs["Normal"])
+    return m
+
+def apply_polyhaven(M):
+    if not os.path.isdir(f"{PH}/tex"): return M
+    M["asphalt"] = ph_tex("ph_asphalt", "asphalt_02", 0.25)
+    M["fwy"] = ph_tex("ph_fwy", "asphalt_02", 0.15, tint=(1.15, 1.15, 1.15))
+    M["parking"] = ph_tex("ph_lot", "asphalt_02", 0.3, tint=(1.1, 1.1, 1.1))
+    M["walk"] = ph_tex("ph_concrete", "brushed_concrete", 0.4) if os.environ.get("KT_WALKPH", "1") == "1" else M["walk"]
+    M["ground"] = ph_tex("ph_dirt", "aerial_sand", 0.012, bump=0.3)
+    M["park"] = ph_tex("ph_grass", "sparse_grass", 0.3)
+    M["stucco"] = ph_tex("ph_stucco", "white_stucco", 0.4, tint=(0.95, 0.86, 0.72))
+    M["stucco2"] = ph_tex("ph_stucco2", "white_stucco", 0.4)
+    M["roof"] = ph_tex("ph_roof", "clay_roof_tiles", 0.6)
+    return M
+
+def ph_world(scene, strength=1.0, rot_deg=0.0):
+    p = f"{PH}/hdri/highway_bridge_sunset_2k.hdr"
+    if not os.path.exists(p): return False
+    w = scene.world; w.use_nodes = True; n = w.node_tree.nodes; l = w.node_tree.links
+    for x in list(n):
+        if x.type != "OUTPUT_WORLD": n.remove(x)
+    out = [x for x in n if x.type == "OUTPUT_WORLD"][0]
+    tc = n.new("ShaderNodeTexCoord"); mp = n.new("ShaderNodeMapping"); mp.inputs["Rotation"].default_value = (0, 0, math.radians(rot_deg))
+    env = n.new("ShaderNodeTexEnvironment"); env.image = bpy.data.images.load(p)
+    bg = n.new("ShaderNodeBackground"); bg.inputs["Strength"].default_value = strength
+    l.new(tc.outputs["Generated"], mp.inputs["Vector"]); l.new(mp.outputs["Vector"], env.inputs["Vector"])
+    l.new(env.outputs["Color"], bg.inputs["Color"]); l.new(bg.outputs[0], out.inputs["Surface"])
+    return True
+
+def ph_model_collection(name):
+    """Import a Poly Haven glTF once into a hidden collection for instancing."""
+    path = f"{PH}/models/{name}/{name}.gltf"
+    if not os.path.exists(path): return None
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=path)
+    new = [o for o in bpy.data.objects if o not in before]
+    coll = bpy.data.collections.new("ph_" + name); bpy.context.scene.collection.children.link(coll)
+    for o in new:
+        for c in list(o.users_collection): c.objects.unlink(o)
+        coll.objects.link(o)
+    bpy.context.view_layer.layer_collection.children[coll.name].exclude = True
+    return coll
