@@ -16,3 +16,12 @@ test("an ad never set up or rejected is not switched on by a renewal", () => {
   A.refill(setup, "in_2"); A.refill(rejected, "in_3");
   assert.equal(setup.status, "setup"); assert.equal(rejected.status, "rejected"); assert.equal(setup.purchasedViews, 10000);
 });
+test("a yearly checkout buys 60,000 views and renews by the same amount", () => {
+  const ad = A.fromSession({ id: "cs_y", subscription: "sub_y", metadata: { views: "60000" }, customer_details: {}, custom_fields: [] });
+  assert.equal(ad.purchasedViews, 60000); assert.equal(ad.perRenewal, 60000);
+  A.refill(ad, "in_y2"); assert.equal(ad.purchasedViews, 120000);
+});
+test("a bad views value falls back to the 5,000 pack", () => {
+  const ad = A.fromSession({ id: "cs_z", metadata: { views: "abc" }, customer_details: {}, custom_fields: [] });
+  assert.equal(ad.purchasedViews, A.PACK_VIEWS);
+});
