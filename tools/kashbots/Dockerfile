@@ -16,5 +16,5 @@ RUN /opt/venvs/runner/bin/python -m playwright install-deps chromium && /opt/ven
  && npm install -g --silent cline@3.0.77 && rm -rf /var/lib/apt/lists/* /root/.npm
 ENV KASHBOTS_HOME=/kb RUNNER_PY=/opt/venvs/runner/bin/python PYTHONUNBUFFERED=1
 WORKDIR /kb/kit
-COPY brain.py kash.py ringer.py runner.py scout.py talk.html ./
+COPY brain.py kash.py ringer.py runner.py scout.py relay.py talk.html ./
 RUN cline auth openai -k local -b http://brain:8080/v1 -m qwen2.5-7b >/dev/null 2>&1 || true

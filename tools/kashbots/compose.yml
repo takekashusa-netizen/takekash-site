@@ -33,11 +33,12 @@ services:
   ringer:           # the voice receptionist server (web voice line + optional phone line)
     <<: *bots
     profiles: [voice]
-    command: ["/opt/venvs/ringer/bin/python", "ringer.py"]
+    command: ["sh", "-c", "/opt/venvs/ringer/bin/python relay.py & exec /opt/venvs/ringer/bin/python ringer.py"]
     environment:
       LOCAL_URL: http://brain:8080/v1
       LOCAL_FAST_URL: http://voicebrain:8080/v1
       RINGER_HOST: 0.0.0.0
+      RINGER_SITES: https://takekash.com
     volumes: ["${HOME}/kashbots/data:/kb/data", "${HOME}/kashbots/voices:/kb/voices"]
     ports: ["127.0.0.1:8765:8765"]
   oracle:           # company brain, thinking with the local model

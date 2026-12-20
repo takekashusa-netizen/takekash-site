@@ -8,7 +8,7 @@ mkdir -p "$KIT/searxng" "$K/data" "$K/sites" "$K/oracle" "$K/models" "$K/voices"
 say() { printf '\n== %s\n' "$*"; }
 
 say "1/6 Kit files (kept in $KIT so they can always be found)"
-for f in install.sh Dockerfile compose.yml brain.py kash.py ringer.py runner.py scout.py talk.html env.example kashbots searxng/settings.yml; do
+for f in install.sh Dockerfile compose.yml brain.py kash.py ringer.py runner.py scout.py relay.py talk.html env.example kashbots searxng/settings.yml; do
   curl -fsSL "$SRC/$f" -o "$KIT/$f.new" && mv "$KIT/$f.new" "$KIT/$f"
 done
 chmod +x "$KIT/kashbots" "$KIT/install.sh"; ln -sf "$KIT/kashbots" "$K/bin/kashbots"

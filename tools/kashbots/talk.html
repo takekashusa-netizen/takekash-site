@@ -18,7 +18,7 @@ async function start(){
   try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}})}catch(e){s.textContent="Allow the microphone to talk with us.";return}
   ctx=new AudioContext();await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([worklet],{type:"application/javascript"})));
   src=ctx.createMediaStreamSource(mic);node=new AudioWorkletNode(ctx,"cap",{processorOptions:{r:RATE}});src.connect(node);
-  ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/web");ws.binaryType="arraybuffer";
+  ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+(location.hostname==="takekash.com"?"/voice/ws":"/web"));ws.binaryType="arraybuffer";
   ws.onopen=()=>{d.className="dot live";s.textContent="Connected. Go ahead and talk.";b.textContent="End";b.className="on"};
   ws.onmessage=e=>{if(typeof e.data==="string"){if(e.data==="clear")stopPlayback();return}play(e.data)};
   ws.onclose=()=>end("Call ended. Tap to talk again.");
