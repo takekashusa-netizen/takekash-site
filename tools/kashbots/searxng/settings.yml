@@ -1,0 +1,8 @@
+# Our own private search for Scout (no paid search API). Local only.
+use_default_settings: true
+server:
+  secret_key: "REPLACED_BY_INSTALLER"
+  limiter: false
+  bind_address: "0.0.0.0"
+search:
+  formats: [html, json]

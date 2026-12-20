@@ -170,3 +170,9 @@ Final decisions only, newest first. One line each: date, decision, why.
 - /kashtown is part of the Business section (eco.js), linked from the Business hub and from /town/welcome/, and is in the sitemap.
 - Render fix: overlapping road and sidewalk ribbons now sit a few millimetres apart; coincident faces shadowed each other and rendered as a black strip.
 - Still needed from the owner: allow files.makehumancommunity.org (realistic eyes, hair and clothes for MPFB humans) and a Google Maps Platform key with Map Tiles API (photoreal buildings).
+
+## 2026-12-20: Command Center beacon and the Beacon's Seven Kash Bots
+- In KashTown's Time Vault the Command Center is the energy beacon: a gold-banded obelisk fed by light running in along the sun-dial lines, with a pillar of light into the sky. Seven tablets orbit it, one per bot, and the seven bots stand around it. A new section on /kashtown/ (#command-center) has the beacon shot, the seven-bot lineup and one card per bot. Prices follow the agents offer: from $100 a month.
+- The seven bots: Ringer (phone agent), Builder (websites), Herald (social desk), Oracle (company brain), Kash (crew boss), Runner (browser autopilot), Scout (lead machine). The kit is in tools/kashbots/ and installs on the 2016 MacBook Pro with one command (`curl -fsSL https://takekash.com/tools/kashbots/install.sh | bash`). Self-hosted open-source engines only, no cloud servers, no Railway credits.
+- The site pages name no outside products. The engines and licenses are listed only in tools/kashbots/README.md.
+- Still needed from the owner: a Claude API key in ~/kashbots/.env, and a phone number with a voice webhook for Ringer (the phone line is the only outside cost).

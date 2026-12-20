@@ -10,7 +10,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 DETAIL = 2
 exec(open("/home/claude/out/blender/crew_v2.py").read())
-cast = KASHTOWN_CREW if CAST == "crew" else ANCIENTS_CAST
+cast = {"crew": KASHTOWN_CREW, "seven": BEACON_SEVEN}.get(CAST, ANCIENTS_CAST)
 n = len(cast)
 if PORTRAIT is not None:
     cast = [cast[PORTRAIT]]; n = 1

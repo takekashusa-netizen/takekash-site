@@ -1,0 +1,15 @@
+# Oracle (company brain) and Scout's private search. Ports bind to this Mac only.
+services:
+  oracle:
+    image: mintplexlabs/anythingllm:latest
+    ports: ["127.0.0.1:3001:3001"]
+    environment:
+      STORAGE_DIR: /app/server/storage
+    volumes: ["${HOME}/kashbots/oracle:/app/server/storage"]
+    cap_add: [SYS_ADMIN]
+    restart: unless-stopped
+  search:
+    image: searxng/searxng:latest
+    ports: ["127.0.0.1:8888:8080"]
+    volumes: ["${HOME}/kashbots/kit/searxng:/etc/searxng"]
+    restart: unless-stopped
