@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Talk to us</title>
+<style>body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#0b0b0b;color:#f2f2f2;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;gap:14px;text-align:center;padding:16px;box-sizing:border-box}
+button{border:0;border-radius:999px;padding:14px 26px;font:700 16px system-ui;cursor:pointer;background:#f5a623;color:#000}button.on{background:#e8452f;color:#fff}
+#s{color:#9a9a9a;font-size:13px}.dot{width:14px;height:14px;border-radius:50%;background:#333}.dot.live{background:#2fe07c;box-shadow:0 0 12px #2fe07c}</style></head>
+<body><div class="dot" id="d"></div><button id="b">Start talking</button><div id="s">Tap to talk with our assistant. Your microphone is used only during the call.</div>
+<script>
+const RATE=16000;let ws,ctx,src,node,mic,playAt=0,live=[];
+const b=document.getElementById("b"),s=document.getElementById("s"),d=document.getElementById("d");
+const worklet=`class Cap extends AudioWorkletProcessor{constructor(o){super();this.r=o.processorOptions.r;this.acc=0;this.buf=[]}
+process(i){const c=i[0][0];if(!c)return true;for(let k=0;k<c.length;k++){this.acc+=RATE_OUT/sampleRate;if(this.acc>=1){this.acc-=1;const v=Math.max(-1,Math.min(1,c[k]));this.buf.push(v<0?v*32768:v*32767)}}
+if(this.buf.length>=320){this.port.postMessage(Int16Array.from(this.buf.splice(0,320)).buffer)}return true}}registerProcessor("cap",Cap)`.replace("RATE_OUT",RATE);
+function stopPlayback(){live.forEach(x=>{try{x.stop()}catch(e){}});live=[];playAt=0}
+function play(buf){const i16=new Int16Array(buf),f=new Float32Array(i16.length);for(let k=0;k<i16.length;k++)f[k]=i16[k]/32768;
+const ab=ctx.createBuffer(1,f.length,RATE);ab.copyToChannel(f,0);const n=ctx.createBufferSource();n.buffer=ab;n.connect(ctx.destination);
+playAt=Math.max(playAt,ctx.currentTime+0.05);n.start(playAt);playAt+=ab.duration;live.push(n);n.onended=()=>{live=live.filter(x=>x!==n)}}
+async function start(){
+  try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}})}catch(e){s.textContent="Allow the microphone to talk with us.";return}
+  ctx=new AudioContext();await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([worklet],{type:"application/javascript"})));
+  src=ctx.createMediaStreamSource(mic);node=new AudioWorkletNode(ctx,"cap",{processorOptions:{r:RATE}});src.connect(node);
+  ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/web");ws.binaryType="arraybuffer";
+  ws.onopen=()=>{d.className="dot live";s.textContent="Connected. Go ahead and talk.";b.textContent="End";b.className="on"};
+  ws.onmessage=e=>{if(typeof e.data==="string"){if(e.data==="clear")stopPlayback();return}play(e.data)};
+  ws.onclose=()=>end("Call ended. Tap to talk again.");
+  node.port.onmessage=e=>{if(ws.readyState===1)ws.send(e.data)};
+}
+function end(msg){try{ws&&ws.close()}catch(e){}try{mic&&mic.getTracks().forEach(t=>t.stop())}catch(e){}try{ctx&&ctx.close()}catch(e){}
+  stopPlayback();d.className="dot";b.textContent="Start talking";b.className="";s.textContent=msg||"Call ended.";ws=null}
+b.onclick=()=>{ws?end():start()};
+</script></body></html>

@@ -1,28 +1,33 @@
-"""Ringer, the phone Kash Bot. Answers calls 24/7, books appointments, logs every call.
+"""Ringer, the voice Kash Bot. Answers 24/7, books appointments, logs every conversation.
 
-Runs on your own Mac: speech-to-text (Whisper) and the voice (Piper) run locally, Claude is the brain.
-Calls reach it through a Cloudflare tunnel, so your home address and network are never exposed.
+Two ways to reach it, both through a Cloudflare tunnel so the Mac's home address and network are never exposed:
+  - Web voice line (free): a "Talk to us" button for any website. Audio streams over the tunnel's websocket,
+    never peer-to-peer, so no phone number and no per-minute bill.
+  - Phone line (optional): a phone number's voice webhook pointed at /voice.
+Ears (Whisper), voice (Piper) and, by default, the brain (a local model) all run on this Mac: no API bill.
 
-  kashbots ringer            # start (prints the URL to paste into your phone number's voice webhook)
+  kashbots ringer            # start; prints the embed code for the website button
   python ringer.py --check   # build everything without taking a call
 """
 import asyncio, datetime, json, os, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import brain
 
 from fastapi import FastAPI, Request, WebSocket
-from fastapi.responses import Response
+from fastapi.responses import HTMLResponse, Response
 from pipecat.adapters.llm.schemas.function_schema import FunctionSchema
 from pipecat.adapters.llm.schemas.tools_schema import ToolsSchema
 from pipecat.audio.vad.silero import SileroVADAnalyzer
-from pipecat.frames.frames import LLMRunFrame
+from pipecat.frames.frames import InputAudioRawFrame, InterruptionFrame, LLMRunFrame, OutputAudioRawFrame
 from pipecat.pipeline.pipeline import Pipeline
 from pipecat.pipeline.runner import PipelineRunner
 from pipecat.pipeline.task import PipelineParams, PipelineTask
 from pipecat.processors.aggregators.llm_context import LLMContext
 from pipecat.processors.aggregators.llm_response_universal import LLMContextAggregatorPair, LLMUserAggregatorParams
 from pipecat.runner.utils import parse_telephony_websocket
+from pipecat.serializers.base_serializer import FrameSerializer
 from pipecat.serializers.twilio import TwilioFrameSerializer
-from pipecat.services.anthropic.llm import AnthropicLLMService, AnthropicLLMSettings
 from pipecat.services.llm_service import FunctionCallParams
 from pipecat.services.piper.tts import PiperTTSService
 from pipecat.services.whisper.stt import Model, WhisperSTTService
@@ -32,7 +37,6 @@ HOME = Path(os.environ.get("KASHBOTS_HOME", Path.home() / "kashbots"))
 DATA = HOME / "data"; DATA.mkdir(parents=True, exist_ok=True)
 BUSINESS = os.environ.get("RINGER_BUSINESS", "TakeKash")
 HOURS = os.environ.get("RINGER_HOURS", "Monday to Friday, 9 AM to 6 PM Central")
-MODEL = os.environ.get("RINGER_MODEL", "claude-haiku-5-5")   # fast and cheap for live calls
 
 SYSTEM = f"""You are Ringer, the receptionist for {BUSINESS}. You are on a phone call, so speak in short,
 warm sentences with no lists, symbols or emoji. Business hours: {HOURS}.
@@ -68,29 +72,52 @@ TOOLS = ToolsSchema(standard_tools=[
 def services():
     stt = WhisperSTTService(model=Model.BASE, compute_type="int8")            # CPU-friendly on the 2016 Mac
     tts = PiperTTSService(voice_id=os.environ.get("RINGER_VOICE", "en_US-ryan-high"), download_dir=HOME / "voices")
-    llm = AnthropicLLMService(api_key=os.environ.get("ANTHROPIC_API_KEY", "missing"),
-                              settings=AnthropicLLMSettings(model=MODEL, max_tokens=300, enable_prompt_caching=True))
+    llm = brain.voice_llm()
     llm.register_function("book_appointment", book_appointment)
     llm.register_function("take_message", take_message)
     return stt, tts, llm
+
+class WebPCMSerializer(FrameSerializer):
+    """The web voice line's wire format: raw 16 kHz mono 16-bit PCM both ways, plus the text "clear" when the
+    caller interrupts so the browser drops the speech it has queued."""
+    def __init__(self):
+        super().__init__(FrameSerializer.InputParams(audio_in_sample_rate=16000, audio_out_sample_rate=16000))
+
+    async def serialize(self, frame):
+        if isinstance(frame, InterruptionFrame):
+            return ["clear"]
+        if isinstance(frame, OutputAudioRawFrame):
+            data = await self._resample_audio_out(frame)
+            return [data] if data else []
+        return []
+
+    async def deserialize(self, data):
+        if not isinstance(data, (bytes, bytearray)):
+            return []
+        audio = await self._resample_audio_in(bytes(data))
+        return [InputAudioRawFrame(audio=audio, num_channels=1, sample_rate=self._sample_rate)] if audio else []
+
+async def converse(websocket: WebSocket, serializer, call_id: str, channel: str, rate: int):
+    transport = FastAPIWebsocketTransport(websocket=websocket, params=FastAPIWebsocketParams(
+        audio_in_enabled=True, audio_out_enabled=True, serializer=serializer))
+    stt, tts, llm = services()
+    opener = "The call just connected." if channel == "phone" else "A visitor pressed Talk to us on the website."
+    context = LLMContext(messages=[{"role": "system", "content": SYSTEM},
+                                   {"role": "user", "content": opener + " Greet them and ask how you can help."}], tools=TOOLS)
+    agg = LLMContextAggregatorPair(context, user_params=LLMUserAggregatorParams(vad_analyzer=SileroVADAnalyzer()))
+    pipeline = Pipeline([transport.input(), stt, agg.user(), llm, tts, transport.output(), agg.assistant()])
+    task = PipelineTask(pipeline, params=PipelineParams(audio_in_sample_rate=rate, audio_out_sample_rate=rate), idle_timeout_secs=120)
+    log("calls", {"call": call_id, "channel": channel, "event": "start"})
+    await task.queue_frames([LLMRunFrame()])
+    await PipelineRunner(handle_sigint=False).run(task)
+    transcript = [m for m in context.get_messages() if isinstance(m, dict) and m.get("role") in ("user", "assistant")][1:]
+    log("calls", {"call": call_id, "channel": channel, "event": "end", "transcript": transcript})
 
 async def run_call(websocket: WebSocket):
     _, call = await parse_telephony_websocket(websocket)
     serializer = TwilioFrameSerializer(stream_sid=call["stream_id"], call_sid=call["call_id"],
                                        account_sid=os.environ.get("TWILIO_ACCOUNT_SID"), auth_token=os.environ.get("TWILIO_AUTH_TOKEN"))
-    transport = FastAPIWebsocketTransport(websocket=websocket, params=FastAPIWebsocketParams(
-        audio_in_enabled=True, audio_out_enabled=True, serializer=serializer))
-    stt, tts, llm = services()
-    context = LLMContext(messages=[{"role": "system", "content": SYSTEM},
-                                   {"role": "user", "content": "The call just connected. Greet the caller and ask how you can help."}], tools=TOOLS)
-    agg = LLMContextAggregatorPair(context, user_params=LLMUserAggregatorParams(vad_analyzer=SileroVADAnalyzer()))
-    pipeline = Pipeline([transport.input(), stt, agg.user(), llm, tts, transport.output(), agg.assistant()])
-    task = PipelineTask(pipeline, params=PipelineParams(audio_in_sample_rate=8000, audio_out_sample_rate=8000), idle_timeout_secs=120)
-    log("calls", {"call": call["call_id"], "event": "start"})
-    await task.queue_frames([LLMRunFrame()])
-    await PipelineRunner(handle_sigint=False).run(task)
-    transcript = [m for m in context.get_messages() if isinstance(m, dict) and m.get("role") in ("user", "assistant")][1:]
-    log("calls", {"call": call["call_id"], "event": "end", "transcript": transcript})
+    await converse(websocket, serializer, call["call_id"], "phone", 8000)
 
 app = FastAPI()
 
@@ -105,8 +132,32 @@ async def ws(websocket: WebSocket):
     await websocket.accept()
     await run_call(websocket)
 
+ALLOWED = {o.strip() for o in os.environ.get("RINGER_SITES", "").split(",") if o.strip()}   # sites allowed to embed the button
+
+@app.websocket("/web")
+async def web(websocket: WebSocket):
+    origin = websocket.headers.get("origin", "")
+    if ALLOWED and origin not in ALLOWED and not origin.endswith(".trycloudflare.com"):
+        await websocket.close(code=1008); return
+    await websocket.accept()
+    await converse(websocket, WebPCMSerializer(), "web-" + datetime.datetime.now().strftime("%Y%m%d%H%M%S%f"), "web", 16000)
+
+@app.get("/talk")
+async def talk():
+    return HTMLResponse((Path(__file__).resolve().parent / "talk.html").read_text())
+
+@app.get("/widget.js")
+async def widget(request: Request):
+    host = os.environ.get("RINGER_PUBLIC_HOST") or request.headers.get("host")
+    js = ("(function(){var b=document.createElement('button');b.textContent='\\u260E Talk to us';"
+          "b.style.cssText='position:fixed;right:18px;bottom:18px;z-index:99999;padding:12px 18px;border-radius:999px;border:0;background:#f5a623;color:#000;font:700 15px system-ui;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35)';"
+          f"b.onclick=function(){{var f=document.getElementById('kb-talk');if(f){{f.remove();return}}f=document.createElement('iframe');f.id='kb-talk';f.src='https://{host}/talk';f.allow='microphone';"
+          "f.style.cssText='position:fixed;right:18px;bottom:76px;width:320px;height:300px;border:0;border-radius:16px;z-index:99999;box-shadow:0 10px 30px rgba(0,0,0,.4)';document.body.appendChild(f)}};"
+          "document.body.appendChild(b)})();")
+    return Response(content=js, media_type="application/javascript")
+
 if __name__ == "__main__":
     if "--check" in sys.argv:
-        AnthropicLLMService(api_key="check", settings=AnthropicLLMSettings(model=MODEL, enable_prompt_caching=True)); TOOLS; print("ringer: ok"); sys.exit(0)
+        brain.voice_llm(); WebPCMSerializer(); TOOLS; print("ringer: ok"); sys.exit(0)
     import uvicorn
     uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("RINGER_PORT", 8765)))   # local only; the tunnel carries calls in

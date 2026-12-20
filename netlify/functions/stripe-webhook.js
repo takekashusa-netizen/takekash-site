@@ -141,6 +141,18 @@ exports.handler = async (event) => {
 
   // Bank debits (ACH) finish checkout as "unpaid" and settle days later with
   // checkout.session.async_payment_succeeded. Act exactly once, when the money is actually in.
+  // Monthly website ads: each paid renewal adds a month of views to that brand's ad. 500 -> Stripe retries.
+  if (evt.type === "invoice.paid" && evt.data && evt.data.object && evt.data.object.billing_reason === "subscription_cycle") {
+    const inv = evt.data.object, sub = inv.subscription || (inv.parent && inv.parent.subscription_details && inv.parent.subscription_details.subscription);
+    if (!sub) return { statusCode: 200, body: "ignored" };
+    try {
+      const store = getStore("site-ads"), id = await store.get(`sub:${sub}`);
+      if (!id) return { statusCode: 200, body: "ignored" };
+      const ad = await store.get(`ad:${id}`, { type: "json" });
+      if (ad && SITE_ADS.refill(ad, inv.id)) await store.setJSON(`ad:${ad.id}`, ad);
+      return { statusCode: 200, body: "refilled" };
+    } catch (err) { console.error("site ad refill failed", err); return { statusCode: 500, body: "refill failed" }; }
+  }
   if (evt.type !== "checkout.session.completed" && evt.type !== "checkout.session.async_payment_succeeded") return { statusCode: 200, body: "ignored" };
 
   const s = evt.data.object;
@@ -203,6 +215,7 @@ exports.handler = async (event) => {
         const existing = await store.get(`ad:${ad.id}`, { type: "json" });
         if (!existing) {
           await store.setJSON(`ad:${ad.id}`, ad);
+          if (ad.subscription) await store.set(`sub:${ad.subscription}`, ad.id);
           if (ad.email) { const m = SITE_AD_MAIL.welcome(ad, SITE_ADS.links(process.env, ad));
             await sendEmail({ to: ad.email, replyTo: process.env.REPLY_TO || seoAccess.ownerEmail(process.env), subject: m.subject, html: m.html }); }
         }

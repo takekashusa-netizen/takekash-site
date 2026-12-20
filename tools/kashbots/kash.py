@@ -6,19 +6,19 @@ each with its own role, and hands back one report. This is the monthly-retainer 
 import json, os, subprocess, sys
 from pathlib import Path
 import requests
+import brain
 from crewai import LLM, Agent, Crew, Process, Task
 from crewai.tools import tool
 
 HOME = Path(os.environ.get("KASHBOTS_HOME", Path.home() / "kashbots")); DATA = HOME / "data"; DATA.mkdir(parents=True, exist_ok=True)
 KIT = Path(__file__).resolve().parent
+sys.path.insert(0, str(KIT))
 RUNNER_PY = HOME / "venvs" / "runner" / "bin" / "python"
-CHEAP = os.environ.get("KASH_MODEL", "anthropic/claude-haiku-5-5")       # routine work stays cheap
-SMART = os.environ.get("KASH_BOSS_MODEL", "anthropic/claude-sonnet-5-5")  # only the boss plans
 
 @tool("scout_find_leads")
 def scout_find_leads(query: str, limit: int = 10) -> str:
     """Find businesses matching the query from public websites and save them to the lead list. Returns the new leads."""
-    sys.path.insert(0, str(KIT)); import scout
+    import scout
     return json.dumps(scout.find(query, min(int(limit), 25)))[:6000]
 
 @tool("oracle_ask")
@@ -58,8 +58,8 @@ def builder_build_site(project: str, brief: str) -> str:
     prompt = (f"Build a fast, accessible, mobile-first static website in this folder for: {brief}\n"
               "Plain HTML/CSS/JS, no frameworks, one index.html plus pages as needed, real copy (no lorem ipsum), "
               "SEO title/description/canonical on every page, footer 'Made by TakeKash'. Commit when done.")
-    out = subprocess.run(["cline", "-y", "-P", "anthropic", "-m", os.environ.get("BUILDER_MODEL", "claude-sonnet-5-5"),
-                          "-c", str(site), "-t", "1800", prompt], capture_output=True, text=True, timeout=2000)
+    out = subprocess.run(["cline", "-y", *brain.builder_args(), "-c", str(site), "-t", "1800", prompt],
+                         capture_output=True, text=True, timeout=2000)
     return f"{site}\n" + (out.stdout or out.stderr)[-3000:]
 
 @tool("ringer_recent_calls")
@@ -75,7 +75,7 @@ RULES = ("Businesses only. Never contact anyone, publish, pay, buy or delete; yo
          "Social posts are saved as drafts. Keep tool calls few: each one costs money.")
 
 def crew(mission: str) -> Crew:
-    cheap, smart = LLM(model=CHEAP, max_tokens=2000), LLM(model=SMART, max_tokens=3000)
+    cheap, smart = LLM(max_tokens=2000, **brain.crew_model()), LLM(max_tokens=3000, **brain.crew_model(smart=True))
     def bot(role, goal, tools): return Agent(role=role, goal=goal, backstory=RULES, tools=tools, llm=cheap, allow_delegation=False, max_iter=6)
     team = [bot("Scout", "Build clean lead lists of businesses that need our services", [scout_find_leads]),
             bot("Oracle", "Answer from the company's own documents", [oracle_ask]),
