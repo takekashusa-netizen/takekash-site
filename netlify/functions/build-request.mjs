@@ -1,5 +1,5 @@
 // POST /api/build-request {name,email,company,type,budget,timeline,notes,rush,website}
-// Custom build intake (websites, bots, apps, AI tools, code fixes). The client gets a scoped plan + price range by email
+// Custom build intake (websites, bots, apps, AI tools, code fixes). The client gets a scoped monthly/annual plan by email
 // within seconds; the owner gets the request + plan; the request is kept in Blobs ("build-requests").
 import { getStore } from "@netlify/blobs";
 import crypto from "crypto";
@@ -20,10 +20,10 @@ export function planEmail(r, p) {
 <p>Hey ${first},</p><p>Thanks for telling us what you need. Here's the plan we'd start from:</p>
 <div style="border:1px solid #e3e3e3;border-left:4px solid #E8452F;border-radius:8px;padding:12px 16px;margin:12px 0"><b style="font-size:17px">${esc(p.headline)}</b>
 <p style="margin:6px 0 0"><b>${esc(p.price)}</b> · ${esc(p.timeline)}</p><ul style="padding-left:18px;margin:8px 0 0">${li}</ul>
-<p style="margin:8px 0 0;color:#555;font-size:14px">Optional after launch: hosting, backups and small updates for $${p.care}/month.</p></div>
+<p style="margin:8px 0 0;color:#555;font-size:14px">Hosting, backups and updates are part of the plan. Want everything TakeKash does? All-Access is $997 a year.</p></div>
 ${r.notes ? `<p>You wrote: <i>"${esc(r.notes)}"</i>. We'll scope the exact price around that.</p>` : ""}
-${p.fitsBudget === false ? `<p>Your budget is under the usual starting price for this. Reply and we'll suggest a smaller first version that fits it.</p>` : ""}
-<p><b>Next:</b> GtaxZombies replies personally within 24 hours with a fixed price and a start date. Have a sketch, a site you like or files? Just reply with them.</p>
+${p.fitsBudget === false ? `<p>Your monthly budget is under this plan's price. Reply and we'll suggest a smaller first version that fits it.</p>` : ""}
+<p><b>Next:</b> GtaxZombies replies personally within 24 hours with your plan and a start date. Have a sketch, a site you like or files? Just reply with them.</p>
 <p>TakeKash<br><a href="https://takekash.com/build">takekash.com/build</a></p></div>` };
 }
 
