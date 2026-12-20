@@ -21,7 +21,7 @@ export function proposalEmail(r, p) {
 <div style="border:1px solid #e3e3e3;border-left:4px solid #E8452F;border-radius:8px;padding:12px 16px;margin:12px 0"><b style="font-size:17px">${esc(p.headline)}</b><ul style="padding-left:18px;margin:8px 0 0">${li(p.lines)}</ul>${p.extras.length ? `<p style="margin:8px 0 0;color:#555;font-size:14px">Add-ons: ${p.extras.map(esc).join(" ")}</p>` : ""}</div>
 ${r.notes ? `<p>You mentioned: <i>"${esc(r.notes)}"</i>. I'll build around that.</p>` : ""}
 <p><b>Next:</b> I'll reply personally within 24 hours with current views, audience details and open dates for ${esc(r.company)}. If the timing or budget is different from what you picked, just reply and I'll reshape it.</p>
-${p.siteAd ? `<p>Want to start today? A monthly website ad goes live within hours, from $50 a month for 5,000 views. Reply and we'll send your monthly or annual checkout.</p>` : ""}
+${p.siteAd ? `<p>Want to start today? A monthly website ad goes live within hours: <a href="${p.siteAdLink}">$50 a month for 5,000 views a month</a>, or <a href="https://buy.stripe.com/5kQaEX3y23vsc83fVrdMI0E">$500 a year</a> (12 months for the price of 10). You build the ad yourself with a live preview.</p>` : ""}
 <p>GtaxZombies<br><a href="https://takekash.com/watch">takekash.com/watch</a></p>
 <p style="color:#777;font-size:12px">Every sponsored post is clearly labeled #ad. Paid partnerships only; no product-only deals.</p></div>` };
 }

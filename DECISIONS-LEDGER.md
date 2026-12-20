@@ -206,3 +206,7 @@ Final decisions only, newest first. One line each: date, decision, why.
 ## 2026-12-20: Realistic Kash Bot people
 - The free MakeHuman system asset pack (CC0: skins, eyes, hair, eyebrows, clothes, shoes) is installed into MPFB. kashtown/mh_real.py builds rigged, posed, realistic crew members with dark-brown irises and dyed hair, avoiding clothes that carry another brand's logo. The first realistic lineup (Kash, Oracle, Herald, Scout) is on /kashtown/ under "The crew, for real".
 - Stripe now sends invoice.paid to the site webhook, so monthly website ads refill on renewal.
+
+## 2026-12-20: Website ads are sold monthly or yearly
+- Stripe product "Website ad: 5,000 views a month", tax code txcd_10701000 (Website Advertising, confirmed by the owner). Prices: $50 a month (price_1UosgHETAghtnxCvDMzHHfvU) and $500 a year, 12 months for the price of 10 (price_1UosgNETAghtnxCvLpObM8Ar). Payment links plink_1UosgYETAghtnxCvX9lPxd3d (monthly, 5,000 views) and plink_1UosgYETAghtnxCvpvbYQV7r (yearly, 60,000 views), with automatic tax on. The views ride on the link's metadata.
+- Each paid renewal adds the plan's views again. /brands, the brand plan email and the ad renew link now point at these. The old one-time $50 link stays active only so past buyers still match.
