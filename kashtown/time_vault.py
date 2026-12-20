@@ -208,6 +208,10 @@ wl.new(sky.outputs[0], wn.get("Background").inputs[0]); wn.get("Background").inp
 bpy.ops.object.light_add(type="SUN"); sun = bpy.context.active_object
 sun.data.energy = 5.0; sun.data.color = (1.0, 0.62, 0.35); sun.data.angle = math.radians(1)
 sun.rotation_euler = (math.pi / 2 - math.radians(3.5), 0, math.radians(100) + math.pi / 2)
+bpy.ops.object.light_add(type="SUN"); key = bpy.context.active_object   # warm key from the camera side so faces read
+key.data.energy = 2.6; key.data.color = (1.0, 0.72, 0.48); key.data.angle = math.radians(2)
+key.rotation_euler = (Vector((0, 0, 0)) - Vector((-0.45, -0.85, 0.35))).to_track_quat("-Z", "Y").to_euler()
+sun.data.energy = 3.2   # the low sun behind them becomes a rim light
 bpy.ops.object.light_add(type="AREA", location=(6, -16, 4)); fl = bpy.context.active_object
 fl.data.energy = 1500; fl.data.size = 6; fl.data.color = (1, 0.78, 0.55)
 fl.rotation_euler = (Vector((1, -6, 1.5)) - fl.location).to_track_quat("-Z", "Y").to_euler()

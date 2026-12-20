@@ -3,12 +3,17 @@ from mathutils import Vector
 CAST = sys.argv[1]; OUT = sys.argv[2]
 SAMPLES = int(sys.argv[3]) if len(sys.argv) > 3 else 24
 W = int(sys.argv[4]) if len(sys.argv) > 4 else 1600; H = int(sys.argv[5]) if len(sys.argv) > 5 else 900
-CLOSE = len(sys.argv) > 6 and sys.argv[6] == "close"
+MODE = sys.argv[6] if len(sys.argv) > 6 else ""
+CLOSE = MODE == "close"
+PORTRAIT = int(MODE.split(":")[1]) if MODE.startswith("portrait:") else None
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
+DETAIL = 2
 exec(open("/home/claude/out/blender/crew_v2.py").read())
 cast = KASHTOWN_CREW if CAST == "crew" else ANCIENTS_CAST
 n = len(cast)
+if PORTRAIT is not None:
+    cast = [cast[PORTRAIT]]; n = 1
 for i, spec in enumerate(cast):
     c = build_character(spec)
     y = (i - (n - 1) / 2) * 0.85
@@ -32,9 +37,12 @@ bpy.ops.object.light_add(type="AREA", location=(-4, 0, 2.5)); fl = bpy.context.a
 fl.data.energy = 600; fl.data.size = 5; fl.data.color = (1, 0.85, 0.7)
 fl.rotation_euler = (Vector((0, 0, 1.2)) - fl.location).to_track_quat("-Z", "Y").to_euler()
 bpy.ops.object.camera_add(); cam = bpy.context.active_object; scene.camera = cam
-tgt = Vector((0, 0, 1.0 if not CLOSE else 1.55))
-cam.location = Vector((-5.6 * max(1.0, n / 6) , 0.0, 1.35)) if not CLOSE else Vector((-2.2, -1.1, 1.6))
-cam.rotation_euler = (tgt - cam.location).to_track_quat("-Z", "Y").to_euler(); cam.data.lens = 38 if not CLOSE else 50
+tgt = Vector((0, 0, 1.0 if not CLOSE else 1.3))
+cam.location = Vector((-5.6 * max(1.0, n / 6) , 0.0, 1.35)) if not CLOSE else Vector((-2.6, -1.0, 1.45))
+if PORTRAIT is not None:
+    h = cast[0].get("height", 1.0); tgt = Vector((0, 0, 1.62 * h)); cam.location = Vector((-1.75, -0.45, 1.7 * h))
+    cam.data.dof.use_dof = True; cam.data.dof.focus_distance = 1.8; cam.data.dof.aperture_fstop = 2.8
+cam.rotation_euler = (tgt - cam.location).to_track_quat("-Z", "Y").to_euler(); cam.data.lens = 38 if not (CLOSE or PORTRAIT is not None) else 50
 r = scene.render; r.engine = "CYCLES"; scene.cycles.device = "CPU"; scene.cycles.samples = SAMPLES; scene.cycles.use_denoising = True
 scene.cycles.transparent_max_bounces = 4; scene.cycles.max_bounces = 4
 r.resolution_x, r.resolution_y = W, H; r.image_settings.file_format = "PNG"; r.filepath = OUT

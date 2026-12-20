@@ -58,6 +58,10 @@ M = {
     "bot": mat("bot", (0.08, 0.08, 0.09), 0.25, 0.9, coat=0.6),
     "botw": mat("botw", (0.85, 0.85, 0.82), 0.3, 0.2, coat=0.8),
 }
+import os
+REAL = os.environ.get("KT_REAL") == "1"
+if REAL:
+    exec(open("/home/claude/out/blender/real_materials.py").read()); apply_real(M)
 ACCENTS = [(1.0, 0.72, 0.18), (0.15, 0.85, 0.80), (0.25, 0.90, 0.45), (0.70, 0.45, 1.0)]
 NEON = [mat(f"neon{i}", c, 0.3, emit=c, estr=30 if NIGHT else 3) for i, c in enumerate(ACCENTS)]
 
@@ -146,6 +150,48 @@ for kind, ways in roads.items():
     if kind in ("primary", "secondary", "tertiary", "trunk"):
         merge_meshes([ribbon(p, w + 4, M["walk"], 0.04) for p, _ in ways], f"walk_{kind}")
         merge_meshes([ribbon(p, 0.35, M["line"], z + 0.01) for p, _ in ways], f"line_{kind}")
+
+
+# ---- traffic: glossy cars instanced along the big roads (realistic mode)
+if REAL:
+    def car_proto(color, i):
+        coll = bpy.data.collections.new("car%d" % i); scene.collection.children.link(coll)
+        paint = bpy.data.materials.new("paint%d" % i); paint.use_nodes = True
+        pb = paint.node_tree.nodes.get("Principled BSDF"); pb.inputs["Base Color"].default_value = (*color, 1)
+        pb.inputs["Metallic"].default_value = 0.6; pb.inputs["Roughness"].default_value = 0.22; pb.inputs["Coat Weight"].default_value = 1.0
+        glass = bpy.data.materials.new("cglass%d" % i); glass.use_nodes = True
+        gb = glass.node_tree.nodes.get("Principled BSDF"); gb.inputs["Base Color"].default_value = (0.01, 0.012, 0.015, 1); gb.inputs["Roughness"].default_value = 0.03; gb.inputs["Metallic"].default_value = 0.4
+        tire = bpy.data.materials.new("tire%d" % i); tire.use_nodes = True; tire.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value = (0.02, 0.02, 0.02, 1)
+        parts = []
+        bpy.ops.mesh.primitive_cube_add(location=(0, 0, 0.62)); o = bpy.context.active_object; o.scale = (2.25, 0.95, 0.36); parts.append((o, paint))
+        bpy.ops.mesh.primitive_cube_add(location=(-0.25, 0, 1.18)); o = bpy.context.active_object; o.scale = (1.2, 0.85, 0.32); parts.append((o, glass))
+        for wx in (-1.4, 1.4):
+            for wy in (-0.92, 0.92):
+                bpy.ops.mesh.primitive_cylinder_add(vertices=20, radius=0.36, depth=0.26, location=(wx, wy, 0.36), rotation=(math.pi / 2, 0, 0)); parts.append((bpy.context.active_object, tire))
+        for o, mm in parts:
+            o.data.materials.append(mm)
+            if mm is not tire:
+                bv = o.modifiers.new("bv", "BEVEL"); bv.width = 0.2; bv.segments = 4; bv.limit_method = "NONE"
+                sub = o.modifiers.new("sub", "SUBSURF"); sub.levels = 1; sub.render_levels = 2
+            for c in list(o.users_collection): c.objects.unlink(o)
+            coll.objects.link(o)
+        bpy.context.view_layer.layer_collection.children[coll.name].exclude = True
+        return coll
+    CARS = [car_proto(c, i) for i, c in enumerate([(0.55, 0.02, 0.02), (0.02, 0.06, 0.25), (0.85, 0.85, 0.83), (0.02, 0.02, 0.02),
+                                                   (0.45, 0.45, 0.47), (0.08, 0.2, 0.1), (0.9, 0.5, 0.05), (0.15, 0.15, 0.17)])]
+    n_cars = 0
+    for kind in ("primary", "secondary", "motorway"):
+        for pts, _ in roads.get(kind, []):
+            for i in range(len(pts) - 1):
+                a, b = Vector(pts[i]), Vector(pts[i + 1]); seg = (b - a).length
+                if seg < 12 or rnd.random() > 0.55 or n_cars > 260: continue
+                d = (b - a) / seg; nrm = Vector((-d.y, d.x))
+                lane = rnd.choice((-1, 1)) * ROAD_W[kind] * 0.22
+                p = a + d * rnd.uniform(4, seg - 4) + nrm * lane
+                e = bpy.data.objects.new("car", None); e.instance_type = "COLLECTION"; e.instance_collection = rnd.choice(CARS)
+                e.location = (p.x, p.y, 0.1 if not kind.startswith("motorway") else 0.16)
+                e.rotation_euler = (0, 0, math.atan2(d.y, d.x) + (math.pi if lane < 0 else 0))
+                scene.collection.objects.link(e); n_cars += 1
 
 # palms along the arterials (SoCal boulevards) — one palm mesh, instanced
 def join_parts(parts, name):
@@ -295,9 +341,9 @@ scene.cycles.transparent_max_bounces = 4
 r.resolution_x, r.resolution_y = W, H
 r.use_persistent_data = True
 try:
-    scene.view_settings.view_transform = "AgX"; scene.view_settings.look = "AgX - Punchy"
+    scene.view_settings.view_transform = "AgX"; scene.view_settings.look = "AgX - Base Contrast" if REAL else "AgX - Punchy"
 except Exception: pass
-scene.view_settings.exposure = 0.8 if NIGHT else -0.3
+scene.view_settings.exposure = 0.8 if NIGHT else (-0.6 if REAL else -0.3)
 r.image_settings.file_format = "PNG"
 for shot in SHOTS:
     cam.data.dof.use_dof = False
