@@ -187,22 +187,11 @@ def person(name, skin, garb, garb_col, head, extras, sc=1.0):
     o.scale = (sc, sc, sc)
     return o
 
-# (name, skin, garb, colour, head, extras) — peoples of the Nile, Kush, the Levant coast, the Gulf of Mexico, the Yellow River
-ANCIENTS = [
-    ("kushite_archer", 5, "kilt", (0.85, 0.82, 0.72), "locs",    ["collar", "bow", "headband"]),
-    ("nile_scribe",    1, "kilt", (0.93, 0.90, 0.80), "wig",     ["collar", "scroll"]),
-    ("queen_mother",   0, "robe", (0.92, 0.88, 0.78), "wig",     ["collar", "staff", "headband"]),
-    ("phoenician",     3, "wrap", (0.45, 0.08, 0.22), "cap",     []),           # Tyrian purple
-    ("olmec_player",   4, "kilt", (0.55, 0.35, 0.18), "shaved",  ["headband"]),
-    ("zhou_minister",  3, "robe", (0.12, 0.10, 0.08), "topknot", ["staff"]),
-    ("kushite_guard",  5, "kilt", (0.80, 0.65, 0.35), "locs",    ["spear", "collar"]),
-    ("nile_farmer",    2, "kilt", (0.85, 0.80, 0.66), "shaved",  []),
-]
+exec(open("/home/claude/out/blender/crew_v2.py").read())
 spots = [(3.0, -9.0), (6.2, -7.2), (0.2, -6.4), (-3.2, -8.0), (-6.0, -5.6), (8.8, -4.6), (2.6, -4.0), (-1.8, -3.4)]
-for (d, (x, y)) in zip(ANCIENTS, spots):
-    o = person(d[0], SKIN[d[1]], d[2], d[3], d[4], d[5])
-    o.location = (x, y, 1.27)
-    o.rotation_euler = (0, 0, math.atan2(-14.5 - y, 5.0 - x) + rnd.uniform(-0.25, 0.25))   # facing the camera side
+for (sp, (x, y)) in zip(ANCIENTS_CAST, spots):
+    c = build_character(sp)
+    place_character(c, x, y, math.atan2(-14.5 - y, 5.0 - x) + rnd.uniform(-0.25, 0.25), 1.0, 1.27)
 
 # ---------------- light: low sun through the colonnade, warm sky ----------------
 world = bpy.data.worlds.new("w"); scene.world = world; world.use_nodes = True
