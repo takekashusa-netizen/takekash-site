@@ -210,3 +210,7 @@ Final decisions only, newest first. One line each: date, decision, why.
 ## 2026-12-20: Website ads are sold monthly or yearly
 - Stripe product "Website ad: 5,000 views a month", tax code txcd_10701000 (Website Advertising, confirmed by the owner). Prices: $50 a month (price_1UosgHETAghtnxCvDMzHHfvU) and $500 a year, 12 months for the price of 10 (price_1UosgNETAghtnxCvLpObM8Ar). Payment links plink_1UosgYETAghtnxCvX9lPxd3d (monthly, 5,000 views) and plink_1UosgYETAghtnxCvpvbYQV7r (yearly, 60,000 views), with automatic tax on. The views ride on the link's metadata.
 - Each paid renewal adds the plan's views again. /brands, the brand plan email and the ad renew link now point at these. The old one-time $50 link stays active only so past buyers still match.
+
+## 2026-12-20: Learn tab: Meet the Kash Bots
+- New Learn guide /guides/meet-the-agents, first card on the Learn hub. For each of the seven bots it covers what the bot does, how it works, the rule it never breaks and who it's for. It also covers the four other agents, how the crew works together around the Command Center, the plans (free, $100 a month, All-Access $997 a year) and an FAQ with schema data. It names no outside products.
+- Linked from /agents, /kashtown/ and the sitemap.
