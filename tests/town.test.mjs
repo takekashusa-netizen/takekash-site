@@ -52,3 +52,10 @@ test("task force: assignments, ranks, squads, and blocked work lets zombies thro
   assert.equal(calm.taskForce.squads.length, 2); assert.equal(T.snapshot([], { now }).taskForce.threat === "quiet" || T.snapshot([], { now }).taskForce.wave > 0, true);
   assert.deepEqual(T.snapshot([bot("A", "idle")], { now }).taskForce, T.snapshot([bot("A", "idle")], { now }).taskForce);
 });
+
+test("the story layer: a chapter a day, fading residents, and never a word about real-world groups", () => {
+  const now = at("2026-12-21T07:00:00Z"), s = T.snapshot([{ ...bot("Auto Poster", "blocked"), minutesAgo: 90 }, bot("Site Fixer", "working")], { now });
+  assert.ok(s.lore.title && s.lore.text && s.lore.chapter >= 1); assert.equal(s.residents.find((r) => r.title === "Auto Poster").fading, true);
+  assert.deepEqual(T.snapshot([bot("A", "idle")], { now }).lore, T.snapshot([bot("A", "idle")], { now }).lore);
+  assert.doesNotMatch(JSON.stringify(s), /police|cop\b|officer down/i);
+});

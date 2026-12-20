@@ -17,7 +17,7 @@ aside{padding:14px 16px;max-height:calc(100vh - 60px);overflow:auto}h2{font-size
 </style></head><body>
 <header><h1>KASH<b>TOWN</b></h1><span class="sub">Every Kash Bot lives here. Real work moves the town.</span><span class="pill" id="clock">...</span><span class="sub" id="wx"></span><span id="demo">Preview town. Sign in at <a href="/admin/hub">the Admin Hub</a> to see the live one.</span></header>
 <main><div id="wrap"><canvas id="cv"></canvas><div id="tip"></div></div>
-<aside><h2>TOWN</h2><div class="card m" id="stats"></div><h2>RESIDENT</h2><div class="card" id="who"><span class="m">Click a house or a resident.</span></div><h2>RESIDENTS</h2><div id="list"></div><h2>AROUND TOWN</h2><div id="log"></div></aside></main>
+<aside><h2>TOWN</h2><div class="card m" id="stats"></div><h2>THE STORY SO FAR</h2><div class="card" id="lore"></div><h2>RESIDENT</h2><div class="card" id="who"><span class="m">Click a house or a resident.</span></div><h2>RESIDENTS</h2><div id="list"></div><h2>AROUND TOWN</h2><div id="log"></div></aside></main>
 <script>
 const cv=document.getElementById("cv"),g=cv.getContext("2d"),$=id=>document.getElementById(id);
 const COL={working:"#f5a623",idle:"#ffffff",blocked:"#ff4d4d",done:"#00ff88",offline:"#555"};
@@ -30,6 +30,7 @@ async function load(){let s=null,live=false;const tk=token();
   $("clock").textContent=`${s.clock.day} ${s.clock.label}`;$("wx").textContent=s.weather+(s.event?` · ${s.event.name}`:"");
   $("stats").innerHTML=`<b>${s.stats.population}</b> residents · <b>${s.stats.online}</b> awake and online · <b>${s.stats.working}</b> on the clock · <b>${s.stats.blocked}</b> waiting at the Garage · <b>${s.stats.vacant}</b> empty lots for the next Kash Bots<br><span style="color:${s.taskForce.contained?"#00ff88":"#ff4d4d"}">Task Force: ${s.taskForce.wave} zombies at the edge of town, ${s.taskForce.threat}${s.taskForce.contained&&s.taskForce.wave?", outbreak contained":""}</span> · ${s.taskForce.kills} kills · ${s.taskForce.squads.length} squads`;
   for(const r of s.residents){let a=R.get(r.id);if(!a){a={x:r.home.x,y:r.home.y+3};R.set(r.id,a)}a.tx=r.x;a.ty=r.y}
+  $("lore").innerHTML=`<span class="m">Chapter ${s.lore.chapter} of ${s.lore.of}</span><br><b>${esc(s.lore.title)}</b><br>${esc(s.lore.text)}`;
   $("list").innerHTML=s.residents.length?s.residents.map(r=>`<div class="row${sel===r.id?" on":""}" data-id="${r.id}"><span class="dot" style="background:${COL[r.status]};box-shadow:0 0 8px ${COL[r.status]}"></span><span><b>${esc(r.rank)} ${esc(r.first)}</b> <span class="m">${esc(r.title)}</span><br><span class="m">${esc(r.activity)}</span></span></div>`).join(""):'<div id="empty">Nobody lives here yet. The first Kash Bot to report in moves into a house.</div>';
   $("log").innerHTML=s.log.length?s.log.map(l=>`<div class="log">${esc(l.text)}</div>`).join(""):'<span class="m">A quiet street.</span>';
   document.querySelectorAll(".row").forEach(e=>e.onclick=()=>pick(e.dataset.id));showWho()}
@@ -40,7 +41,7 @@ function showWho(){const r=S&&S.residents.find(x=>x.id===sel);if(!r){return}
 function fit(){const w=cv.parentElement.clientWidth,d=window.devicePixelRatio||1;scale=w/120;cv.width=w*d;cv.height=92*scale*d;cv.style.height=92*scale+"px";g.setTransform(d*scale,0,0,d*scale,0,0)}
 function glow(x,y,r,c,a){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,c);gr.addColorStop(1,"rgba(0,0,0,0)");g.globalAlpha=a;g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.globalAlpha=1}
 function house(l,r,night){const x=l.x,y=l.y;g.strokeStyle=r?"#3a3a3a":"#161616";g.lineWidth=.22;g.strokeRect(x-3.2,y-2,6.4,4.4);g.beginPath();g.moveTo(x-3.8,y-2);g.lineTo(x,y-5);g.lineTo(x+3.8,y-2);g.stroke();
-  let w="#1a1a1a";if(r){if(r.status==="offline")w="#1a1a1a";else if(r.status==="blocked")w="#ff4d4d";else if(r.at==="home"&&r.phase==="sleep")w="#2a2a2a";else w="#f5a623"}
+  let w="#1a1a1a";if(r){if(r.status==="offline")w="#1a1a1a";else if(r.fading)w="#7a1f1f";else if(r.status==="blocked")w="#ff4d4d";else if(r.at==="home"&&r.phase==="sleep")w="#2a2a2a";else w="#f5a623"}
   g.fillStyle=w;g.fillRect(x-2,y-.6,1.6,1.6);g.fillRect(x+.6,y-.6,1.6,1.6);if(r&&w==="#f5a623"&&night)glow(x,y+.2,6,"#f5a623",.35);
   g.fillStyle="#555";g.font="1.5px sans-serif";g.textAlign="center";g.fillText(String(l.n),x,y+5.4)}
 function draw(ts){if(!S){requestAnimationFrame(draw);return}const night=S.clock.night;g.clearRect(0,0,120,92);
