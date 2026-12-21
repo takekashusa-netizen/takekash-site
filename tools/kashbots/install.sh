@@ -34,6 +34,11 @@ if ! colima status >/dev/null 2>&1; then
   colima start $VMT --cpu 4 --memory "$MEM" --disk 100 || { echo "First start timed out; resetting the VM and trying once more"; colima delete -f; colima start $VMT --cpu 4 --memory "$MEM" --disk 100; }
 fi
 
+# Point the docker command at Colima's socket (it lives under ~/.colima, not /var/run).
+docker context use colima >/dev/null 2>&1 || true
+export DOCKER_HOST="unix://$HOME/.colima/default/docker.sock"
+docker info >/dev/null 2>&1 || { echo "Docker not answering; restarting the VM"; colima restart; }
+
 say "3/6 Build the Kash Bots image (one time, about 10 minutes)"
 docker compose -f "$KIT/compose.yml" -p kashbots --profile tools build bots
 
