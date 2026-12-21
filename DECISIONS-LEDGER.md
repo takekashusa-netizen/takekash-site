@@ -231,3 +231,9 @@ Final decisions only, newest first. One line each: date, decision, why.
 ## 2026-12-21 Toolbox completion
 - Kash Bots now ships MarkItDown (`kashbots read`) and HyperFrames (`kashbots video`) in the container; toolbox entries flipped to Built in for MarkItDown, HyperFrames, Firecrawl/Browser-use (Scout, Runner), Ollama (our own llama.cpp Brain) and OpenMausBot (our Kash crew). Still Ready to add (need a host or your decision): CLI-Anything, Open-Generative-AI, MiniMind, Mem0, n8n, skill lists. Limited use and Not added entries unchanged.
 - /tools page links the stream overlay maker, the voice line and the bot guide; overlay added to the sitemap.
+
+## 2026-12-21: One front door for social traffic (takekash.com/links)
+- Every social bio points to takekash.com/links?utm_source=<platform>. Door order: 3 free clips (the promise in every clip post), Twitch follow, Growth Kit email signup, blog, Clip Club and Brands. Kept out of search (noindex).
+- Each door click is counted (links_to_<door>), and the visit's source is passed on to the next page so orders and signups keep their source.
+- Source counting now runs on every page that loads the site bar (blog, watch, guides, creators), not just the home page. Threads is its own source instead of "other".
+- The Growth Kit email box now also shows on blog posts (blog readers are small streamers: the list's audience).
