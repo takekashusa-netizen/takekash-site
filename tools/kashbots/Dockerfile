@@ -12,7 +12,8 @@ RUN pip install --no-cache-dir uv==0.14.0 \
  && uv venv -q /opt/venvs/crew && VIRTUAL_ENV=/opt/venvs/crew uv pip install --no-cache "crewai==1.15.54" "firecrawl-py==4.63.0" requests \
  && uv venv -q /opt/venvs/ringer && VIRTUAL_ENV=/opt/venvs/ringer uv pip install --no-cache "pipecat-ai[whisper,piper,silero,websocket,openai,anthropic]==1.19.0" fastapi uvicorn \
  && uv venv -q /opt/venvs/runner && VIRTUAL_ENV=/opt/venvs/runner uv pip install --no-cache "browser-use==1.0.12" playwright
-RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 \
+RUN echo 'Acquire::Retries "8"; Acquire::http::Timeout "60";' > /etc/apt/apt.conf.d/80retries \
+ && (apt-get update || apt-get update || apt-get update) && apt-get install -y --no-install-recommends libatomic1 \
  && /opt/venvs/runner/bin/python -m playwright install-deps chromium && /opt/venvs/runner/bin/browser-use install \
  && npm install -g --silent cline@3.0.77 && rm -rf /var/lib/apt/lists/* /root/.npm
 ENV KASHBOTS_HOME=/kb RUNNER_PY=/opt/venvs/runner/bin/python PYTHONUNBUFFERED=1
