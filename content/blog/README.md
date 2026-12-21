@@ -13,7 +13,7 @@ Body rules (the builder refuses posts that break them):
 - Amazon products: `<a class="buy" href="/deals" data-q="search words">Label →</a>`; the Amazon tag is added automatically.
 - Link 2+ related guides or posts on takekash.com. Plain links only, never google.com/url.
 - No made-up stats, prices, quotes or results. Facts that change (requirements, settings, prices) must be checked on the official source the same day.
-- Voice: GtaxZombies, a working streamer. Short sentences, practical, no hype.
+- Voice: TakeKash Gaming, a working streamer. Short sentences, practical, no hype.
 
 Publish: `python3 scripts/blog-og.py` (share image, optional: needs Pillow), then `node scripts/build-blog.cjs`, then run the tests. That renders the post, related posts, `/blog`, `/blog/feed.xml` and the sitemap.
 After deploy, the IndexNow GitHub workflow pings search engines, and the daily blog-announce job queues an X + Facebook post in TakeKash Social.

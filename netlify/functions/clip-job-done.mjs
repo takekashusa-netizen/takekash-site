@@ -16,7 +16,7 @@ export function proDeliveryHtml({ delivered, url, download, site = "https://take
   return `<p>Your ${delivered} free clip${delivered === 1 ? " is" : "s are"} ready from ${from}. Each one was checked by a person before it reached you:</p>` +
     `<p><a href="${esc(download)}"><b>Review your clips →</b></a></p><p>The link works for 7 days. Nothing has been posted anywhere. They're yours to approve, share with your compliance reviewer, or post.</p>` +
     `<p>Want this for every video you record? The Clip Agent turns each new video into clips on a steady schedule, sent to you to approve first. It's $100 a month, set up within 72 hours, cancel anytime:</p>` +
-    `<p><a href="${site}/pros#plan"><b>Start the Clip Agent →</b></a></p><p>Questions, or want the clips cut differently? Just reply to this email.</p><p>GtaxZombies, TakeKash</p>`;
+    `<p><a href="${site}/pros#plan"><b>Start the Clip Agent →</b></a></p><p>Questions, or want the clips cut differently? Just reply to this email.</p><p>TakeKash Gaming</p>`;
 }
 
 const sendEmail = (env, to, subject, html) => mail.send(env, { to, subject, html });   // one mail layer: own relay | Resend | log

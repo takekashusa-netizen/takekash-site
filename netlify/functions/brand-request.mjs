@@ -15,14 +15,14 @@ const clip = (s, n) => String(s || "").replace(/\s+/g, " ").trim().slice(0, n);
 export function proposalEmail(r, p) {
   const first = esc(r.name.split(" ")[0]);
   const li = (a) => a.map((x) => `<li style="margin:4px 0">${esc(x)}</li>`).join("");
-  return { subject: `${r.company} × GtaxZombies: ${p.headline.replace(/ for .*$/, "")} plan`,
+  return { subject: `${r.company} × TakeKash Gaming: ${p.headline.replace(/ for .*$/, "")} plan`,
     html: `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;color:#111;line-height:1.55">
 <p>Hey ${first},</p><p>Thanks for reaching out about ${esc(r.company)}${r.product ? ` and <b>${esc(r.product)}</b>` : ""}. Based on what you told me (${esc(r.type.toLowerCase())}${r.budget && r.budget !== "Not sure yet" ? `, ${esc(r.budget)}` : ""}), here's the plan I'd put together for you:</p>
 <div style="border:1px solid #e3e3e3;border-left:4px solid #E8452F;border-radius:8px;padding:12px 16px;margin:12px 0"><b style="font-size:17px">${esc(p.headline)}</b><ul style="padding-left:18px;margin:8px 0 0">${li(p.lines)}</ul>${p.extras.length ? `<p style="margin:8px 0 0;color:#555;font-size:14px">Add-ons: ${p.extras.map(esc).join(" ")}</p>` : ""}</div>
 ${r.notes ? `<p>You mentioned: <i>"${esc(r.notes)}"</i>. I'll build around that.</p>` : ""}
 <p><b>Next:</b> I'll reply personally within 24 hours with current views, audience details and open dates for ${esc(r.company)}. If the timing or budget is different from what you picked, just reply and I'll reshape it.</p>
 ${p.siteAd ? `<p>Want to start today? A monthly website ad goes live within hours: <a href="${p.siteAdLink}">$50 a month for 5,000 views a month</a>, or <a href="https://buy.stripe.com/5kQaEX3y23vsc83fVrdMI0E">$500 a year</a> (12 months for the price of 10). You build the ad yourself with a live preview.</p>` : ""}
-<p>GtaxZombies<br><a href="https://takekash.com/watch">takekash.com/watch</a></p>
+<p>TakeKash Gaming<br><a href="https://takekash.com/watch">takekash.com/watch</a></p>
 <p style="color:#777;font-size:12px">Every sponsored post is clearly labeled #ad. Paid partnerships only; no product-only deals.</p></div>` };
 }
 
