@@ -19,6 +19,8 @@ case "${1:-help}" in
            colima stop ;;
   kash)    shift; $RUN /opt/venvs/crew/bin/python kash.py "$*" ;;
   scout)   shift; $RUN /opt/venvs/crew/bin/python scout.py "$@" ;;
+  read)    shift; $RUN /opt/venvs/crew/bin/markitdown "/kb/data/$1" ;;   # kashbots read file.pdf  (file in ~/kashbots/data)
+  video)   shift; $RUN sh -c "cd /kb/data/${1:-video} && hyperframes render" ;;   # kashbots video myfolder  (a HyperFrames project in ~/kashbots/data)
   runner)  shift; $RUN /opt/venvs/runner/bin/python runner.py "$*" ;;
   builder) shift; name="$1"; shift
            $RUN /opt/venvs/crew/bin/python -c "import kash,sys; print(kash.builder_build_site.run(project=sys.argv[1], brief=sys.argv[2]))" "$name" "$*" ;;

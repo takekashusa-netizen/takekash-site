@@ -16,6 +16,10 @@ RUN echo 'Acquire::Retries "8"; Acquire::http::Timeout "60";' > /etc/apt/apt.con
  && (apt-get update || apt-get update || apt-get update) && apt-get install -y --no-install-recommends libatomic1 \
  && /opt/venvs/runner/bin/python -m playwright install-deps chromium && /opt/venvs/runner/bin/browser-use install \
  && npm install -g --silent cline@3.0.77 && rm -rf /var/lib/apt/lists/* /root/.npm
+# Extra tools: MarkItDown (documents to clean text) and HyperFrames (video written as a web page, rendered to MP4)
+RUN (apt-get update || apt-get update) && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/* \
+ && VIRTUAL_ENV=/opt/venvs/crew uv pip install --no-cache markitdown \
+ && npm install -g --silent hyperframes && rm -rf /root/.npm
 ENV KASHBOTS_HOME=/kb RUNNER_PY=/opt/venvs/runner/bin/python PYTHONUNBUFFERED=1
 WORKDIR /kb/kit
 COPY brain.py kash.py ringer.py runner.py scout.py relay.py talk.html ./

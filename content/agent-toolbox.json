@@ -1,40 +1,232 @@
 {
- "updated": "2026-12-17",
+ "updated": "2026-12-21",
  "tools": [
-  {"id":"call-brief","name":"Call brief and follow-up writer","kind":"built-in","where":"Admin Hub > Agent Lab","use":"Before any call: where things stand, what to ask, and a follow-up draft. Nothing is sent; you copy it.","from":"n8n-style virtual assistant"},
-  {"id":"prompt-lab","name":"Prompt Lab","kind":"built-in","where":"Admin Hub > Agent Lab","use":"Income-stream map, agent job descriptions, launch-video script and more. Fill in the brackets, copy, run.","from":"income stream map, AI employee prompts"},
-  {"id":"x-queue","name":"X scheduler (no monthly cap)","kind":"built-in","where":"Railway site, every 5 min","use":"Posts the X queue on time and emails you the real reason when anything fails.","from":"own system replacing an outside scheduler"},
-  {"id":"link-inbox","name":"Link inbox to labeled clip folders","kind":"built-in","where":"Mac, starts at login","use":"Paste a link, clips are made and filed by game. YouTube loader adds SEO titles.","from":"own system"},
-  {"id":"hyperframes","name":"HyperFrames (video from code)","kind":"ready","repo":"github.com/heygen-com/hyperframes","where":"Mac or cloud (Node 22+)","use":"Launch videos, ad intros and overlays written as web pages, rendered to MP4. Good for the weekly promo videos.","install":"npx hyperframes --help","note":"Needs Node 22 or newer, so use the 2016 Monterey Mac or Railway, not the Mojave one."},
-  {"id":"cli-anything","name":"CLI-Anything","repo":"github.com/HKUDS/CLI-Anything","kind":"ready","where":"Mac","use":"Lets Claude drive desktop apps (OBS, Blender, editors) from commands, so setup and overlays can be automated.","install":"See the repo README; it ships as a Claude plugin."},
-  {"id":"open-generative-ai","name":"Open-Generative-AI studio","repo":"github.com/Anil-matcha/Open-Generative-AI","kind":"ready","where":"Railway or Mac","use":"One self-hosted app for AI images and video, to put under the TakeKash brand for clients.","note":"Check each model's license and cost before charging clients; the app is free but model APIs are not."},
-  {"id":"minimind","name":"MiniMind (train a small model)","kind":"ready","where":"Rented GPU, a few dollars","use":"Learn how a chat model is built; optional path to a tiny TakeKash model. Not needed for daily work.","note":"Railway credits stay reserved for the takekash project, so run this on a rented GPU only."},
-  {"id":"vibe-trading","name":"Vibe-Trading (backtests only)","repo":"github.com/HKUDS/Vibe-Trading","kind":"limited","where":"Mac","use":"Describe a strategy in plain English and backtest it on past data, next to the existing market-making backtest.","note":"Backtesting only. Live orders stay in your own bot, where you control the rules and the risk."},
-  {"id":"claude-bughunter","name":"Claude-BugHunter","repo":"github.com/elementalsouls/Claude-BugHunter","kind":"limited","where":"Claude Code plugin","use":"Security review of takekash.com and your own apps, and bug bounty only on programs that invite testing.","note":"Own sites and invited programs only. Never aim it at anything you don't have written permission to test."},
-  {"id":"openmausbot","name":"OpenMausBot (agent team with own computers)","repo":"github.com/milind-soni/OpenMausBot","kind":"ready","where":"Cloud","use":"A team of named agents with memory and your approval before they act, the same pattern as the site's own agents.","note":"Heavy to host. Worth testing after the Railway secrets are in."},
-  {"id":"markitdown","name":"MarkItDown","repo":"github.com/microsoft/markitdown","kind":"ready","where":"Mac or Railway","use":"Turns PDFs, Word and slide files into clean text, so agents can read client documents.","install":"pip install markitdown"},
-  {"id":"firecrawl","name":"Firecrawl / Stagehand / Browser-use","repo":"github.com/firecrawl/firecrawl","kind":"ready","where":"Cloud","use":"Turn any public web page into clean data for lead and competitor research, and automate your own web accounts.","note":"Respect each site's rules and robots.txt."},
-  {"id":"mem0","name":"Mem0 / Supermemory (agent memory)","repo":"github.com/mem0ai/mem0","kind":"ready","where":"Railway","use":"Gives agents memory of customers and past work between runs."},
-  {"id":"ollama","name":"Ollama (local models)","repo":"github.com/ollama/ollama","kind":"ready","where":"2016 Monterey Mac","use":"Runs AI models on your own machine at no per-use cost, for the local document triage and drafts.","install":"Download from ollama.com on the Monterey Mac"},
-  {"id":"n8n","name":"n8n workflows","repo":"github.com/n8n-io/n8n","kind":"ready","where":"Cloud","use":"Visual automations between apps; only where the site's own scheduler can't do the job."},
-  {"id":"awesome-claude-skills","name":"Awesome Claude Skills / Awesome AI Agents lists","repo":"github.com/ComposioHQ/awesome-claude-skills","kind":"ready","where":"Claude","use":"Source list for new skills and agents to add as they prove useful."},
-  {"id":"camofox","name":"Camofox stealth browser","repo":"github.com/jo-inc/camofox-browser","kind":"declined","where":"-","use":"Not added.","note":"It exists to hide automation from bot protection, which breaks site rules and risks your accounts. The site uses normal browsing and official APIs instead."},
-  {"id":"magpie","name":"Magpie (pool AI plans)","repo":"github.com/yetone/magpie","kind":"declined","where":"-","use":"Not added.","note":"Sharing one pooled login across providers to get around usage limits can break each provider's terms and put the accounts at risk. Using your own API keys is the safe route."}
+  {
+   "id": "call-brief",
+   "name": "Call brief and follow-up writer",
+   "kind": "built-in",
+   "where": "Admin Hub > Agent Lab",
+   "use": "Before any call: where things stand, what to ask, and a follow-up draft. Nothing is sent; you copy it.",
+   "from": "n8n-style virtual assistant"
+  },
+  {
+   "id": "prompt-lab",
+   "name": "Prompt Lab",
+   "kind": "built-in",
+   "where": "Admin Hub > Agent Lab",
+   "use": "Income-stream map, agent job descriptions, launch-video script and more. Fill in the brackets, copy, run.",
+   "from": "income stream map, AI employee prompts"
+  },
+  {
+   "id": "x-queue",
+   "name": "X scheduler (no monthly cap)",
+   "kind": "built-in",
+   "where": "Railway site, every 5 min",
+   "use": "Posts the X queue on time and emails you the real reason when anything fails.",
+   "from": "own system replacing an outside scheduler"
+  },
+  {
+   "id": "link-inbox",
+   "name": "Link inbox to labeled clip folders",
+   "kind": "built-in",
+   "where": "Mac, starts at login",
+   "use": "Paste a link, clips are made and filed by game. YouTube loader adds SEO titles.",
+   "from": "own system"
+  },
+  {
+   "id": "hyperframes",
+   "name": "HyperFrames (video from code)",
+   "kind": "built-in",
+   "repo": "github.com/heygen-com/hyperframes",
+   "where": "Kash Bots container: kashbots video <folder>",
+   "use": "Launch videos, ad intros and overlays written as web pages, rendered to MP4. Good for the weekly promo videos.",
+   "note": "Render tested outside the container (10 s MP4 in 20 s). In the container, run kashbots video once to confirm on your Mac."
+  },
+  {
+   "id": "cli-anything",
+   "name": "CLI-Anything",
+   "repo": "github.com/HKUDS/CLI-Anything",
+   "kind": "ready",
+   "where": "Mac",
+   "use": "Lets Claude drive desktop apps (OBS, Blender, editors) from commands, so setup and overlays can be automated.",
+   "install": "See the repo README; it ships as a Claude plugin."
+  },
+  {
+   "id": "open-generative-ai",
+   "name": "Open-Generative-AI studio",
+   "repo": "github.com/Anil-matcha/Open-Generative-AI",
+   "kind": "ready",
+   "where": "Railway or Mac",
+   "use": "One self-hosted app for AI images and video, to put under the TakeKash brand for clients.",
+   "note": "Check each model's license and cost before charging clients; the app is free but model APIs are not."
+  },
+  {
+   "id": "minimind",
+   "name": "MiniMind (train a small model)",
+   "kind": "ready",
+   "where": "Rented GPU, a few dollars",
+   "use": "Learn how a chat model is built; optional path to a tiny TakeKash model. Not needed for daily work.",
+   "note": "Railway credits stay reserved for the takekash project, so run this on a rented GPU only."
+  },
+  {
+   "id": "vibe-trading",
+   "name": "Vibe-Trading (backtests only)",
+   "repo": "github.com/HKUDS/Vibe-Trading",
+   "kind": "limited",
+   "where": "Mac",
+   "use": "Describe a strategy in plain English and backtest it on past data, next to the existing market-making backtest.",
+   "note": "Backtesting only. Live orders stay in your own bot, where you control the rules and the risk."
+  },
+  {
+   "id": "claude-bughunter",
+   "name": "Claude-BugHunter",
+   "repo": "github.com/elementalsouls/Claude-BugHunter",
+   "kind": "limited",
+   "where": "Claude Code plugin",
+   "use": "Security review of takekash.com and your own apps, and bug bounty only on programs that invite testing.",
+   "note": "Own sites and invited programs only. Never aim it at anything you don't have written permission to test."
+  },
+  {
+   "id": "openmausbot",
+   "name": "OpenMausBot (agent team with own computers)",
+   "repo": "github.com/milind-soni/OpenMausBot",
+   "kind": "built-in",
+   "where": "Kash Bots: Kash (crewAI team with a manager)",
+   "use": "A team of named agents with memory and your approval before they act, the same pattern as the site's own agents.",
+   "note": "Our own agent team: a manager hands work to Scout, Runner and Builder. Nothing is sent without your OK."
+  },
+  {
+   "id": "markitdown",
+   "name": "MarkItDown",
+   "repo": "github.com/microsoft/markitdown",
+   "kind": "built-in",
+   "where": "Kash Bots container: kashbots read <file>",
+   "use": "Turns PDFs, Word and slide files into clean text, so agents can read client documents.",
+   "note": "Put a PDF, Word or slide file in ~/kashbots/data, then run: kashbots read file.pdf"
+  },
+  {
+   "id": "firecrawl",
+   "name": "Firecrawl / Stagehand / Browser-use",
+   "repo": "github.com/firecrawl/firecrawl",
+   "kind": "built-in",
+   "where": "Kash Bots: Scout (Firecrawl) and Runner (browser-use)",
+   "use": "Turn any public web page into clean data for lead and competitor research, and automate your own web accounts.",
+   "note": "Scout crawls public pages, Runner drives your own accounts. Respect each site's rules and robots.txt."
+  },
+  {
+   "id": "mem0",
+   "name": "Mem0 / Supermemory (agent memory)",
+   "repo": "github.com/mem0ai/mem0",
+   "kind": "ready",
+   "where": "Railway",
+   "use": "Gives agents memory of customers and past work between runs."
+  },
+  {
+   "id": "ollama",
+   "name": "Ollama (local models)",
+   "repo": "github.com/ollama/ollama",
+   "kind": "built-in",
+   "where": "Kash Bots: Brain (our own local model server)",
+   "use": "Runs AI models on your own machine at no per-use cost, for the local document triage and drafts.",
+   "note": "Our own replacement: llama.cpp serves Qwen2.5-7B on your Mac at no per-use cost."
+  },
+  {
+   "id": "n8n",
+   "name": "n8n workflows",
+   "repo": "github.com/n8n-io/n8n",
+   "kind": "ready",
+   "where": "Cloud",
+   "use": "Visual automations between apps; only where the site's own scheduler can't do the job."
+  },
+  {
+   "id": "awesome-claude-skills",
+   "name": "Awesome Claude Skills / Awesome AI Agents lists",
+   "repo": "github.com/ComposioHQ/awesome-claude-skills",
+   "kind": "ready",
+   "where": "Claude",
+   "use": "Source list for new skills and agents to add as they prove useful."
+  },
+  {
+   "id": "camofox",
+   "name": "Camofox stealth browser",
+   "repo": "github.com/jo-inc/camofox-browser",
+   "kind": "declined",
+   "where": "-",
+   "use": "Not added.",
+   "note": "It exists to hide automation from bot protection, which breaks site rules and risks your accounts. The site uses normal browsing and official APIs instead."
+  },
+  {
+   "id": "magpie",
+   "name": "Magpie (pool AI plans)",
+   "repo": "github.com/yetone/magpie",
+   "kind": "declined",
+   "where": "-",
+   "use": "Not added.",
+   "note": "Sharing one pooled login across providers to get around usage limits can break each provider's terms and put the accounts at risk. Using your own API keys is the safe route."
+  }
  ],
  "agents": [
-  {"name":"Clip agent","job":"Turns a link into clips, filed by game","state":"running on the Mac"},
-  {"name":"YouTube agent","job":"Titles, descriptions, tags, Shorts, uploads","state":"needs one Google sign-in; private until Google's audit"},
-  {"name":"X poster","job":"Posts the X queue on time, emails failures","state":"waiting for Connect X"},
-  {"name":"Site assistant","job":"Answers visitors from the site's own pages","state":"needs ANTHROPIC_API_KEY in Railway for AI answers"},
-  {"name":"Call brief agent","job":"Briefs before calls and drafts follow-ups","state":"ready; needs ANTHROPIC_API_KEY for full briefs"},
-  {"name":"Weekly scorecard","job":"Monday numbers email","state":"running"}
+  {
+   "name": "Clip agent",
+   "job": "Turns a link into clips, filed by game",
+   "state": "running on the Mac"
+  },
+  {
+   "name": "YouTube agent",
+   "job": "Titles, descriptions, tags, Shorts, uploads",
+   "state": "needs one Google sign-in; private until Google's audit"
+  },
+  {
+   "name": "X poster",
+   "job": "Posts the X queue on time, emails failures",
+   "state": "waiting for Connect X"
+  },
+  {
+   "name": "Site assistant",
+   "job": "Answers visitors from the site's own pages",
+   "state": "needs ANTHROPIC_API_KEY in Railway for AI answers"
+  },
+  {
+   "name": "Call brief agent",
+   "job": "Briefs before calls and drafts follow-ups",
+   "state": "ready; needs ANTHROPIC_API_KEY for full briefs"
+  },
+  {
+   "name": "Weekly scorecard",
+   "job": "Monday numbers email",
+   "state": "running"
+  }
  ],
  "prompts": [
-  {"id":"income-map","title":"Income stream map","text":"Act as my personal business strategist. I want more ways to earn and less dependence on any one source. My current income sources: [list]. Money I can put in: [amount]. Free hours per week: [hours]. Design 7 income streams that fit my situation, rank them by startup cost, risk and time to the first sale, then build me a 12-month rollout plan."},
-  {"id":"agent-job","title":"Write an AI employee job description","text":"I run [business]. Write a job description for an AI agent that handles [task]. Include: what it does daily, what it must never do without my approval, which tools it needs, how I will know it is working, and the first 3 tests to run before I trust it."},
-  {"id":"launch-video","title":"Launch video script for HyperFrames","text":"Write a 30-second launch video for [product]: 5 scenes, each with the on-screen text (max 8 words), a visual idea, and a timing in seconds. Make it vertical 9:16, with a clear last scene that shows takekash.com."},
-  {"id":"call-prep","title":"Call prep","text":"I have a call with [person] at [company] about [topic]. From these notes, write: where things stand, what they asked for last, 3 questions to ask, and a short follow-up email I can send afterward. Notes: [paste]"},
-  {"id":"clip-hooks","title":"Hooks for a clip","text":"Here is a clip transcript: [paste]. Write 10 opening hooks under 8 words, 5 titles under 60 characters, and 8 hashtags. Match the tone of a gaming stream."},
-  {"id":"competitor-scan","title":"Competitor scan","text":"List what [competitor type] in [niche] charge, how they position themselves, and 5 gaps TakeKash can fill. Use only public pages and name the page each point came from."}
+  {
+   "id": "income-map",
+   "title": "Income stream map",
+   "text": "Act as my personal business strategist. I want more ways to earn and less dependence on any one source. My current income sources: [list]. Money I can put in: [amount]. Free hours per week: [hours]. Design 7 income streams that fit my situation, rank them by startup cost, risk and time to the first sale, then build me a 12-month rollout plan."
+  },
+  {
+   "id": "agent-job",
+   "title": "Write an AI employee job description",
+   "text": "I run [business]. Write a job description for an AI agent that handles [task]. Include: what it does daily, what it must never do without my approval, which tools it needs, how I will know it is working, and the first 3 tests to run before I trust it."
+  },
+  {
+   "id": "launch-video",
+   "title": "Launch video script for HyperFrames",
+   "text": "Write a 30-second launch video for [product]: 5 scenes, each with the on-screen text (max 8 words), a visual idea, and a timing in seconds. Make it vertical 9:16, with a clear last scene that shows takekash.com."
+  },
+  {
+   "id": "call-prep",
+   "title": "Call prep",
+   "text": "I have a call with [person] at [company] about [topic]. From these notes, write: where things stand, what they asked for last, 3 questions to ask, and a short follow-up email I can send afterward. Notes: [paste]"
+  },
+  {
+   "id": "clip-hooks",
+   "title": "Hooks for a clip",
+   "text": "Here is a clip transcript: [paste]. Write 10 opening hooks under 8 words, 5 titles under 60 characters, and 8 hashtags. Match the tone of a gaming stream."
+  },
+  {
+   "id": "competitor-scan",
+   "title": "Competitor scan",
+   "text": "List what [competitor type] in [niche] charge, how they position themselves, and 5 gaps TakeKash can fill. Use only public pages and name the page each point came from."
+  }
  ]
 }
