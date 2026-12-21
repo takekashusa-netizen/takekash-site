@@ -237,3 +237,8 @@ Final decisions only, newest first. One line each: date, decision, why.
 - Each door click is counted (links_to_<door>), and the visit's source is passed on to the next page so orders and signups keep their source.
 - Source counting now runs on every page that loads the site bar (blog, watch, guides, creators), not just the home page. Threads is its own source instead of "other".
 - The Growth Kit email box now also shows on blog posts (blog readers are small streamers: the list's audience).
+
+## 2026-12-21: One name: TakeKash Gaming (@takekashgaming)
+- Owner's call: every page, email, blog byline, clip title and hashtag uses TakeKash Gaming / @takekashgaming. TikTok and YouTube links point to @takekashgaming; the duplicate @gtaxzombies entries were removed from /watch.
+- Still on the old name because the account itself has not been renamed: Twitch (twitch.tv/gtaxzombies, also the player on /watch) and Instagram (@gtaxzombies). Swap those links once the owner renames them.
+- Not changed on purpose: internal account ids ("gtaxzombies" in the post queues), the YouTube stats label for the @gtaxzombies channel, and the 97 interview clips already queued (their captions were seeded before; the queue never rewrites a seeded post).

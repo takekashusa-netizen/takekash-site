@@ -50,7 +50,7 @@ test("industry and culture topics route without taking gaming clips", () => {
   assert.equal(VE.topicOf("Rapper debate on the podcast"), "commentary");
   assert.equal(VE.topicOf("fail in the lobby"), "default");           // "ai in" must not match inside "fail in"
   const v = VE.compose({ title: "Take-Two earnings call" }, [], () => 0);
-  assert.match(v.title, /Gaming business/); assert.doesNotMatch(v.caption, /#gtaxzombies/);
+  assert.match(v.title, /Gaming business/); assert.doesNotMatch(v.caption, /#takekashgaming/);
 });
 test("allegation-framed clips are held for review and never scheduled", async () => {
   assert.equal(VE.compose({ title: "Rapper charged with assault" }, [], () => 0).review, true);

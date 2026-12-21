@@ -13,7 +13,7 @@ export async function runAsk({ store, env, now = Date.now(), send = (m) => mail.
     const link = `${site}/review?t=${R.sign({ jid: b.key.slice(4), e: r.email }, secret, "ask", 30, now)}`;
     try {
       await send({ to: r.email, replyTo: env.REPLY_TO || owner, subject: "How did your clips do?",
-        html: `<div style="font-family:Arial,sans-serif;max-width:520px;line-height:1.55"><p>Hey,</p><p>Your clips went out 2 days ago. Quick favor: how did they turn out? It takes 20 seconds, and it helps other streamers decide.</p><p><a href="${link}" style="display:inline-block;background:#E8452F;color:#fff;text-decoration:none;font-weight:bold;border-radius:8px;padding:12px 18px">Rate my clips</a></p><p>Not happy with something? Reply to this email and I'll fix it.</p><p>GtaxZombies</p></div>` });
+        html: `<div style="font-family:Arial,sans-serif;max-width:520px;line-height:1.55"><p>Hey,</p><p>Your clips went out 2 days ago. Quick favor: how did they turn out? It takes 20 seconds, and it helps other streamers decide.</p><p><a href="${link}" style="display:inline-block;background:#E8452F;color:#fff;text-decoration:none;font-weight:bold;border-radius:8px;padding:12px 18px">Rate my clips</a></p><p>Not happy with something? Reply to this email and I'll fix it.</p><p>TakeKash Gaming</p></div>` });
       r.reviewAskedAt = new Date(now).toISOString(); await store.setJSON(b.key, r); n++;
     } catch (e) { console.error("review ask", e); }
   }

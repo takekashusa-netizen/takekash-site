@@ -23,7 +23,7 @@ export function planEmail(r, p) {
 <p style="margin:8px 0 0;color:#555;font-size:14px">Hosting, backups and updates are part of the plan. Want everything TakeKash does? All-Access is $997 a year.</p></div>
 ${r.notes ? `<p>You wrote: <i>"${esc(r.notes)}"</i>. We'll scope the exact price around that.</p>` : ""}
 ${p.fitsBudget === false ? `<p>Your monthly budget is under this plan's price. Reply and we'll suggest a smaller first version that fits it.</p>` : ""}
-<p><b>Next:</b> GtaxZombies replies personally within 24 hours with your plan and a start date. Have a sketch, a site you like or files? Just reply with them.</p>
+<p><b>Next:</b> TakeKash Gaming replies personally within 24 hours with your plan and a start date. Have a sketch, a site you like or files? Just reply with them.</p>
 <p>TakeKash<br><a href="https://takekash.com/build">takekash.com/build</a></p></div>` };
 }
 
