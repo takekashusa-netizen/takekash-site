@@ -1,6 +1,7 @@
 #!/bin/bash
 # kashbots: start, stop and run the seven Kash Bots. Every bot runs in the kashbots container.
 K="$HOME/kashbots"; KIT="$K/kit"; export PATH="$K/bin:$PATH"
+[ -S "$HOME/.colima/default/docker.sock" ] && export DOCKER_HOST="unix://$HOME/.colima/default/docker.sock"
 DC="docker compose -f $KIT/compose.yml -p kashbots"
 RUN="$DC --profile tools run --rm bots"
 cd "$KIT"
