@@ -27,7 +27,12 @@ if ! command -v colima >/dev/null; then
   HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_ENV_HINTS=1 brew install colima docker docker-compose </dev/null
 fi
 mkdir -p "$HOME/.docker/cli-plugins"; ln -sf "$(brew --prefix)/opt/docker-compose/bin/docker-compose" "$HOME/.docker/cli-plugins/docker-compose" 2>/dev/null || true
-colima status >/dev/null 2>&1 || colima start --cpu 4 --memory 10 --disk 100
+if ! colima status >/dev/null 2>&1; then
+  # macOS 13+ can use Apple's own virtualization (much faster than emulation on Intel); older macOS falls back to qemu.
+  VMT=""; [ "$(sw_vers -productVersion | cut -d. -f1)" -ge 13 ] 2>/dev/null && VMT="--vm-type vz"
+  MEM=$(( $(sysctl -n hw.memsize) / 1073741824 )); [ "$MEM" -gt 16 ] && MEM=8 || MEM=$(( MEM / 2 )); [ "$MEM" -lt 4 ] && MEM=4
+  colima start $VMT --cpu 4 --memory "$MEM" --disk 100 || { echo "First start timed out; resetting the VM and trying once more"; colima delete -f; colima start $VMT --cpu 4 --memory "$MEM" --disk 100; }
+fi
 
 say "3/6 Build the Kash Bots image (one time, about 10 minutes)"
 docker compose -f "$KIT/compose.yml" -p kashbots --profile tools build bots
