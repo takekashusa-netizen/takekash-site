@@ -63,9 +63,23 @@
       els.forEach(function (el) { var s = el.getAttribute("data-ad-slot"); var m = live.filter(function (a) { return a.slot === s; }); renderSlot(el, s, m.length ? m[Math.floor(Math.random() * m.length)] : null); });
     });
   }
-  /* ---- Free Streamer Growth Kit opt-in (tools, guides, deals, watch, clips pages) ---- */
+  /* ---- Where this visitor came from (?utm_source= / ?ref=, or a search engine): first touch kept 30 days, counted once per visit.
+     Same keys as the home page, so a visitor is never counted twice. Lets the Admin Hub funnel see blog, watch and guide traffic too. ---- */
+  function srcTrack() {
+    if (typeof window.TK_SRC !== "undefined") return;   // the home page already did this
+    try {
+      var q = new URLSearchParams(location.search), r = (q.get("ref") || q.get("utm_source") || "").toLowerCase().slice(0, 40);
+      var m = { yt: "youtube", youtube: "youtube", shorts: "youtube", tt: "tiktok", tiktok: "tiktok", ig: "instagram", instagram: "instagram", fb: "facebook", facebook: "facebook", x: "x", twitter: "x", threads: "threads", th: "threads", email: "email", newsletter: "email", twitch: "twitch", li: "linkedin", linkedin: "linkedin", abm: "abm" };
+      var ref = ""; try { ref = new URL(document.referrer).hostname; } catch (e) {}
+      var s = r ? (m[r] || "other") : (/(^|\.)(google|bing|duckduckgo|yahoo|ecosia)\./.test(ref) ? "search" : null);
+      var saved = JSON.parse(localStorage.getItem("tk_src") || "null");
+      if (s && !(saved && saved.t > Date.now() - 30 * 864e5)) localStorage.setItem("tk_src", JSON.stringify({ s: s, t: Date.now() }));
+      if (s && !sessionStorage.getItem("tk_src_sent")) { sessionStorage.setItem("tk_src_sent", "1"); track("src_" + s); }
+    } catch (e) {}
+  }
+  /* ---- Free Streamer Growth Kit opt-in (tools, guides, blog, deals, watch, clips pages) ---- */
   function kitBox() {
-    if (!/^\/(tools|guides|deals|watch|stream-clips)/.test(path) || /growth-kit/.test(path)) return;
+    if (!/^\/(tools|guides|deals|watch|stream-clips|blog)/.test(path) || /growth-kit/.test(path)) return;
     try { if (localStorage.getItem("tk_kit")) return; } catch (e) {}
     var b = document.createElement("div"); b.className = "tkkit";
     b.innerHTML = '<b>Free Streamer Growth Kit</b><span>The hooks, post times and hashtag mix behind clips that get found.</span><form><input type="email" name="email" required placeholder="you@email.com" aria-label="Email"><button>Send it</button></form><small></small>';
@@ -100,6 +114,7 @@
     if (["shop", "deals", "watch", "guides"].indexOf(here) >= 0 && (path === "/" + here || here === "guides")) track("page_" + here);
     if (path === "/brands") track("page_brands");
     if (path === "/creators" || path === "/business") track("page_" + path.slice(1));
+    srcTrack();
     slots();
     kitBox();
     // the TakeKash assistant on every page that runs the engine
