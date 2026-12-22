@@ -219,3 +219,9 @@ test("Facebook video posts are sent with the Page's token", async () => {
   await Q.runDue(st, { f, env, now: at("2026-12-18T18:01:00Z") });
   assert.match(body, /access_token=page(&|$)/);
 });
+
+test("videos just sent stay on the uploader's keep list for 2 hours", async () => {
+  const st = clone(); const item = (id, status, postedAt) => st.setJSON("xq:" + id, { id, platform: "instagram", text: "t", mediaUrl: `https://takekash.com/clips/${id}.mp4`, at: "2026-12-22T15:00:00.000Z", status, postedAt });
+  await item("new", "posted", "2026-12-22T20:00:00Z"); await item("old", "posted", "2026-12-22T10:00:00Z"); await item("now", "posting");
+  assert.deepEqual((await Q.mediaNeeded(st, at("2026-12-22T21:00:00Z"))).sort(), ["new.mp4", "now.mp4"]);
+});
