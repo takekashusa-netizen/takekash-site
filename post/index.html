@@ -33,7 +33,7 @@
   video { width:100%; aspect-ratio:9/16; background:#000; border-radius:10px; object-fit:contain; }
   .empty { aspect-ratio:9/16; border:1px dashed var(--border); border-radius:10px; display:flex; align-items:center; justify-content:center; color:var(--muted); text-align:center; padding:16px; font-size:14px; }
   label.f { display:block; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:16px 0 6px; }
-  textarea, select, input[type=url] { width:100%; background:var(--bg3); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-size:14px; font-family:inherit; }
+  textarea, select, input[type=url], input[type=text] { width:100%; background:var(--bg3); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-size:14px; font-family:inherit; }
   textarea { min-height:90px; resize:vertical; }
   .row { display:flex; gap:16px; flex-wrap:wrap; } .chk { display:flex; align-items:center; gap:6px; font-size:14px; }
   .note { color:var(--muted); font-size:13px; margin-top:6px; }
@@ -41,6 +41,7 @@
   .clips { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px; max-height:200px; overflow:auto; margin-bottom:6px; }
   .clips button { background:var(--bg3); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px; text-align:left; font-size:12px; cursor:pointer; word-break:break-all; }
   .clips button.on { border-color:var(--gold); }
+  .pv { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:10px; margin-top:12px; } .pv div { background:var(--bg3); border:1px solid var(--border); border-radius:10px; padding:12px; font-size:13px; white-space:pre-wrap; word-break:break-word; } .pv b { color:var(--gold); display:block; margin-bottom:4px; }
   .res { margin-top:12px; font-size:14px; } .res div { padding:6px 0; border-bottom:1px solid var(--border); }
   .toggle { display:flex; justify-content:space-between; align-items:center; margin-top:18px; gap:12px; }
   .switch { position:relative; width:44px; height:24px; flex:none; } .switch input { opacity:0; width:0; height:0; }
@@ -135,6 +136,33 @@
       </div>
     </div>
   </div>
+
+  <section id="auto" class="card" style="display:none">
+    <h2 style="font-size:20px">Auto-post everywhere</h2>
+    <p class="note" style="font-size:14px">New clips, stream clips and blog posts go to every connected network by themselves, each with its own words for that network and category. YouTube uploads stay private until you publish them, unless you change that below. TikTok gets a draft through your Mac.</p>
+    <p class="note" id="autonets"></p>
+    <label class="f" for="atitle">Clip title</label>
+    <input type="text" id="atitle" placeholder="Kai Cenat Called Me Out Part 1" />
+    <label class="f" for="acat">Category</label>
+    <select id="acat"></select>
+    <p style="margin-top:12px"><button class="btn" id="aqueue">Auto-post the chosen clip everywhere</button> <span class="note" id="ares"></span></p>
+    <div class="pv" id="apreview"></div>
+
+    <h2 style="font-size:18px;margin-top:26px">SEO rules</h2>
+    <p class="note">Rules apply to every post that has not gone out yet. Leave a box empty to keep the built-in words.</p>
+    <div class="row">
+      <div style="flex:1;min-width:200px"><label class="f" for="rcat">Category</label><select id="rcat"></select></div>
+      <div style="flex:1;min-width:200px"><label class="f" for="rnet">Network</label><select id="rnet"></select></div>
+    </div>
+    <label class="f" for="rtags">Hashtags</label><input type="text" id="rtags" />
+    <label class="f" for="rkeys">Search keywords (commas)</label><input type="text" id="rkeys" />
+    <label class="f" for="rcta">Call to action</label><input type="text" id="rcta" />
+    <label class="f" for="rlink">Link</label><input type="url" id="rlink" />
+    <label class="f" for="rpriv">YouTube visibility</label>
+    <select id="rpriv"><option value="">Keep as is</option><option value="private">Private (I publish it)</option><option value="unlisted">Unlisted</option><option value="public">Public</option></select>
+    <label class="chk" style="margin-top:14px"><input type="checkbox" id="roff" /> Do not post this category on this network</label>
+    <p style="margin-top:14px"><button class="btn" id="rsave">Save rules</button> <button class="ghost" id="rreset">Back to built-in</button> <span class="note" id="rres"></span></p>
+  </section>
 </main>
 <footer><a href="/privacy-policy">Privacy Policy</a> · <a href="/terms-of-service">Terms of Service</a> · <a href="/contact/">Contact</a> · © TakeKash</footer>
 <script>
@@ -200,7 +228,59 @@ async function load() {
     $("clips").appendChild(b);
   }
   $("targets").onchange = render; render();
+  $("auto").style.display = "block"; autoLoad();
 }
+
+// ---- auto-post and SEO rules ----
+const NETS = { youtube: "YouTube", instagram: "Instagram", tiktok: "TikTok", facebook: "Facebook", x: "X", threads: "Threads", linkedin: "LinkedIn" };
+let auto = null;
+const ruleKey = () => $("rcat").value + ($("rnet").value ? "." + $("rnet").value : "");
+function fillRule() {
+  const o = (auto.playbook || {})[ruleKey()] || {}, d = auto.defaults || {};
+  $("rtags").value = (o.hashtags || []).map((t) => "#" + t).join(" "); $("rkeys").value = (o.keywords || []).join(", ");
+  $("rcta").value = o.cta || ""; $("rlink").value = o.link || ""; $("roff").checked = !!o.off; $("rpriv").value = o.privacy || "";
+  const same = $("rcat").value === auto.category;
+  $("rtags").placeholder = same ? (d.hashtags || []).map((t) => "#" + t).join(" ") : ""; $("rkeys").placeholder = same ? (d.keywords || []).join(", ") : "";
+  $("rcta").placeholder = same ? d.cta || "" : ""; $("rlink").placeholder = "https://takekash.com";
+}
+async function autoLoad() {
+  const r = await fetch(`/api/autopost?title=${encodeURIComponent($("atitle").value)}&category=${encodeURIComponent($("acat").value)}`, { credentials: "same-origin" });
+  if (!r.ok) return; auto = await r.json();
+  if (!$("acat").options.length) {
+    $("acat").add(new Option("Pick automatically", ""));
+    $("rcat").add(new Option("Every category", "*"));
+    for (const c of auto.categories) { $("acat").add(new Option(c.label, c.id)); $("rcat").add(new Option(c.label, c.id)); }
+    $("rnet").add(new Option("Every network", ""));
+    for (const n of auto.networks) $("rnet").add(new Option(NETS[n], n));
+    $("rcat").value = auto.category;
+  }
+  $("autonets").textContent = auto.connected.length ? "Posting to: " + auto.connected.map((n) => NETS[n]).join(", ") + "." : "No network is connected for auto-posting yet.";
+  $("apreview").innerHTML = auto.preview.map((p) => `<div${p.off ? ' class="off"' : ""}><b>${NETS[p.network]}${p.off ? " (switched off)" : ""}${p.network === "youtube" ? " · " + p.privacy : ""}</b>${p.network === "youtube" || p.network === "facebook" ? escapeHtml(p.title) + "\n\n" : ""}${escapeHtml(p.text)}</div>`).join("");
+  fillRule();
+}
+let autoTimer;
+$("atitle").addEventListener("input", () => { clearTimeout(autoTimer); autoTimer = setTimeout(autoLoad, 500); });
+$("acat").addEventListener("change", async () => { await autoLoad(); $("rcat").value = auto.category; fillRule(); });
+$("rcat").addEventListener("change", fillRule); $("rnet").addEventListener("change", fillRule);
+async function saveRules(rules, done) {
+  const r = await fetch("/api/autopost", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ playbook: rules }) });
+  $("rres").textContent = r.ok ? done : "Could not save. Try again."; await autoLoad();
+}
+$("rsave").onclick = () => {
+  const rule = {}, v = (id) => $(id).value.trim();
+  if (v("rtags")) rule.hashtags = v("rtags"); if (v("rkeys")) rule.keywords = v("rkeys"); if (v("rcta")) rule.cta = v("rcta"); if (v("rlink")) rule.link = v("rlink");
+  if (v("rpriv")) rule.privacy = v("rpriv"); if ($("roff").checked) rule.off = true;
+  saveRules({ ...auto.playbook, [ruleKey()]: rule }, "Saved.");
+};
+$("rreset").onclick = () => { const all = { ...auto.playbook }; delete all[ruleKey()]; saveRules(all, "Back to the built-in words."); };
+$("aqueue").onclick = async () => {
+  const video = $("link").value.trim(), title = $("atitle").value.trim() || $("title").value.trim();
+  if (!video || !title) { $("ares").textContent = "Pick a clip above and give it a title."; return; }
+  $("ares").textContent = "Queuing…";
+  const r = await fetch("/api/autopost", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ video, title, category: $("acat").value }) });
+  const d = await r.json().catch(() => ({}));
+  $("ares").textContent = !r.ok ? (d.errors || ["Could not queue it."]).join(" ") : d.held ? "Held for your review: the title mentions a legal claim." : d.queued.length ? "Queued: " + d.queued.map((q) => `${NETS[q.network]} ${new Date(q.at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`).join(" · ") : "Already queued on every connected network.";
+};
 function escapeHtml(s) { return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function pick(c) {
   clip = c; $("preview").outerHTML = `<video id="preview" src="${c.url}" controls playsinline preload="metadata"></video>`;

@@ -60,6 +60,12 @@ export default async (request) => {
     }
 
     if (p === "/api/social/status") {
+      // Every login the owner's browser holds is also kept for unattended posting, without pressing anything.
+      if (s.owner) for (const pid of Object.keys(Q.PLAT)) {
+        if (!s.accounts[pid]) continue;
+        try { const st = getStore("social"); if (!(await Q.authStatus(st, env(), pid)).connected) { await Q.saveAuth(st, env(), await freshToken(id, s, pid), pid); await Q.release(st, pid); } }
+        catch (e) { console.error(pid, "queue login not saved:", e.message); }
+      }
       const platforms = X.ids().map((pid) => ({ id: pid, name: X.P[pid].name, configured: X.configured(pid, env()), connected: !!s.accounts[pid], label: s.accounts[pid]?.label || null }));
       return json({ owner: !!s.owner, platforms, clips: s.owner ? clipList() : [] });
     }

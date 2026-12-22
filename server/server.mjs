@@ -102,7 +102,7 @@ function clipList() {
 }
 // Safeguards so clips can never fill the volume: drop failed partial uploads, anything older than 21 days,
 // then oldest-first until the clip folder is under budget AND the volume keeps a free-space reserve for the site.
-const CLIP_RESERVE = (+process.env.CLIP_RESERVE_MB || 150) * 1024 * 1024;
+const CLIP_RESERVE = (+process.env.CLIP_RESERVE_MB || 60) * 1024 * 1024;
 function freeBytes() { try { const st = fs.statfsSync(process.env.DATA_DIR || "/data"); return st.bavail * st.bsize; } catch { return Infinity; } }
 function pruneClips() {
   try { for (const n of fs.readdirSync(CLIP_DIR)) if (n.endsWith(".part")) fs.rmSync(path.join(CLIP_DIR, n), { force: true }); } catch {}

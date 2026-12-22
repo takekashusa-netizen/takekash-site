@@ -256,3 +256,10 @@ Final decisions only, newest first. One line each: date, decision, why.
   backlog re-spread in its original order when it works. Failed account-level posts are revived once.
 - /api/clips-needed lists the videos due in 14 hours so the Mac uploader can send re-spread ones.
 
+
+## 2026-12-22: auto-post everywhere with per-network, per-category SEO
+- Every video in the queue or on the Social calendar now gets a post on every connected network (lib/autofeed.cjs), 5 times a day per network. YouTube joined the queue; TikTok stays a draft through the Mac bridge.
+- Words are written per network and category at the moment of sending (lib/playbook.cjs); the owner edits the rules at takekash.com/post. Text the owner typed is never rewritten.
+- YouTube uploads default to PRIVATE (owner reviews); changeable per category in the rules.
+- Custom thumbnails (lib/thumb.cjs, ffmpeg now in the server image) for YouTube, Instagram and Facebook. X, Threads and TikTok accept none through their APIs.
+- Clip host: disk reserve 150 MB -> 60 MB (interview2_window20 kept failing with "storage full"); the Mac uploads at most 5 files 9 hours ahead.
