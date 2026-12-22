@@ -37,13 +37,5 @@
     "owner": "claude",
     "priority": 1,
     "due": "2026-12-19T15:30:00Z"
-  },
-  {
-    "key": "st:rename-accounts",
-    "title": "Rename Twitch and Instagram to takekashgaming",
-    "detail": "The site, emails, blog and clip titles now say TakeKash Gaming (@takekashgaming). Two accounts still use the old name: Twitch (twitch.tv/gtaxzombies, also the live player on /watch) and Instagram (@gtaxzombies). Rename each to takekashgaming, then tell Claude: it swaps the links and the /watch player the same day (Twitch does not redirect the old name). Also check the Facebook Page name. X stays @TakeKashStudios (owner's call).",
-    "owner": "you",
-    "priority": 2,
-    "url": "https://www.twitch.tv/settings/profile"
   }
 ]
