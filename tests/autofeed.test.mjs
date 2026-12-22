@@ -96,3 +96,22 @@ test("thumbnail lines fit the frame and the part number gets its own badge", () 
   const l = thumb.layout("Kai Cenat Called Me Out Part 12 | Street Interview");
   assert.equal(l.part, 12); assert.ok(l.lines.every((x) => x.length <= 16)); assert.ok(!l.lines.join(" ").includes("PART"));
 });
+
+test("Meta check names an unticked Instagram account and the Business Portfolio permission", async () => {
+  const req2 = (await import("module")).createRequire(import.meta.url);
+  const X = req2("../lib/platforms.cjs");
+  const auth = { id: "178", label: "@tk", access_token: "u", pageToken: "p" };
+  const fake = (targets, probeOk) => async (url) => {
+    const ok = (j) => ({ ok: true, json: async () => j });
+    if (url.includes("debug_token")) return ok({ data: { is_valid: true, scopes: ["instagram_basic", "instagram_content_publish", "pages_show_list"], granular_scopes: [{ scope: "instagram_content_publish", target_ids: targets }] } });
+    return probeOk ? ok({ data: [] }) : { ok: false, status: 400, json: async () => ({ error: { message: "Object does not exist" } }) };
+  };
+  const env = { META_APP_ID: "1", META_APP_SECRET: "s" };
+  const unticked = await X.metaCheck(fake(["999"], false), env, "instagram", auth);
+  assert.match(X.metaWhy("instagram", unticked), /not ticked/);
+  const portfolio = await X.metaCheck(fake(["178"], false), env, "instagram", auth);
+  assert.match(X.metaWhy("instagram", portfolio), /ads_read/);
+  const fine = await X.metaCheck(fake(["178"], true), env, "instagram", auth);
+  assert.equal(X.metaWhy("instagram", fine), "");
+  assert.ok(!JSON.stringify(fine).includes('"u"') && !JSON.stringify(fine).includes('"p"'), "no tokens in the result");
+});
