@@ -263,3 +263,9 @@ Final decisions only, newest first. One line each: date, decision, why.
 - YouTube uploads default to PRIVATE (owner reviews); changeable per category in the rules.
 - Custom thumbnails (lib/thumb.cjs, ffmpeg now in the server image) for YouTube, Instagram and Facebook. X, Threads and TikTok accept none through their APIs.
 - Clip host: disk reserve 150 MB -> 60 MB (interview2_window20 kept failing with "storage full"); the Mac uploads at most 5 files 9 hours ahead.
+
+## 2026-12-22: TikTok drafts are sent by our own server
+- Decision: every due TikTok post is uploaded to the owner's TikTok inbox as a draft by takekash.com (lib/ttdrafts.cjs), not by the Mac bridge (the Mac never had a TikTok login, so it could not post).
+- Why drafts: TikTok requires the creator to choose and confirm each public post, and the production app is not approved yet (rejected 2026-12-21: the demo video did not show the site). The sandbox app allows user.info.basic, video.publish and video.upload for @takekashgaming.
+- Limits: at most 4 automatic drafts in 24 hours (TikTok stops at 5 unfinished). TikTok takes no caption with a draft, so /post lists each caption with a copy button.
+- One step for the owner: disconnect and connect TikTok once to grant the draft permission.

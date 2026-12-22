@@ -130,16 +130,22 @@
           <p class="declare" id="declare"></p>
         </div>
 
-        <p style="margin-top:18px"><button class="btn" id="go" disabled>Post to selected</button></p>
+        <p style="margin-top:18px"><button class="btn" id="go" disabled>Post to selected</button> <button class="ghost" id="draft" style="display:none">Send to TikTok drafts</button></p>
         <div id="errs" class="err"></div>
         <div id="res" class="res"></div>
       </div>
     </div>
   </div>
 
+  <section id="drafts" class="card" style="display:none">
+    <h2 style="font-size:20px">TikTok drafts to finish</h2>
+    <p class="note" id="dnote" style="font-size:14px"></p>
+    <div class="pv" id="dlist"></div>
+  </section>
+
   <section id="auto" class="card" style="display:none">
     <h2 style="font-size:20px">Auto-post everywhere</h2>
-    <p class="note" style="font-size:14px">New clips, stream clips and blog posts go to every connected network by themselves, each with its own words for that network and category. YouTube uploads stay private until you publish them, unless you change that below. TikTok gets a draft through your Mac.</p>
+    <p class="note" style="font-size:14px">New clips, stream clips and blog posts go to every connected network by themselves, each with its own words for that network and category. YouTube uploads stay private until you publish them, unless you change that below. TikTok gets a draft in your TikTok inbox; you tap the notification, paste the caption and post.</p>
     <p class="note" id="autonets"></p>
     <label class="f" for="atitle">Clip title</label>
     <input type="text" id="atitle" placeholder="Kai Cenat Called Me Out Part 1" />
@@ -167,7 +173,7 @@
 <footer><a href="/privacy-policy">Privacy Policy</a> · <a href="/terms-of-service">Terms of Service</a> · <a href="/contact/">Contact</a> · © TakeKash</footer>
 <script>
 const $ = (id) => document.getElementById(id);
-let st = null, clip = null, busy = false, tt = null;
+let st = null, clip = null, busy = false, tt = null, canDraft = false;
 const MUC = '<a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener">Music Usage Confirmation</a>';
 const BCP = '<a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank" rel="noopener">Branded Content Policy</a>';
 const LABELS = { PUBLIC_TO_EVERYONE: "Everyone", MUTUAL_FOLLOW_FRIENDS: "Friends", FOLLOWER_OF_CREATOR: "Followers", SELF_ONLY: "Only me" };
@@ -181,7 +187,7 @@ function show(t, ok) { const m = $("msg"); m.style.display = "block"; m.innerHTM
 async function load() {
   const [r, t] = await Promise.all([fetch("/api/social/status", { credentials: "same-origin" }), fetch("/api/tiktok/me", { credentials: "same-origin" }).catch(() => null)]);
   st = await r.json(); const td = t ? await t.json().catch(() => ({})) : {};
-  tt = td.connected ? td.creator : null;
+  tt = td.connected ? td.creator : null; canDraft = !!td.drafts;
   $("plats").innerHTML = "";
   for (const p of st.platforms) {
     if (p.id === "tiktok") continue;
@@ -228,7 +234,8 @@ async function load() {
     $("clips").appendChild(b);
   }
   $("targets").onchange = render; render();
-  $("auto").style.display = "block"; autoLoad();
+  $("draft").style.display = tt ? "inline-block" : "none";
+  $("auto").style.display = "block"; autoLoad(); draftsLoad();
 }
 
 // ---- auto-post and SEO rules ----
@@ -309,6 +316,7 @@ function render() {
   const discMissing = onTT && disc && !yb && !bc;
   if (discMissing && !msg) msg = "You need to indicate if your content promotes yourself, a third party, or both.";
   $("errs").textContent = msg;
+  $("draft").disabled = busy || !clip;
   $("go").disabled = busy || !clip || !sel.length || !$("title").value.trim() || x > 280 || (onTT && (!tt || tt.can_post === false || !$("ttprivacy").value || tooLong || discMissing));
 }
 ["title", "text", "privacy"].forEach((id) => $(id).addEventListener("input", render));
@@ -341,6 +349,26 @@ $("go").onclick = async () => {
   const t = rows.find((x) => x.platform === "tiktok" && x.ok); if (t) poll(t.publish_id, 0);
   busy = false; render();
 };
+$("draft").onclick = async () => {
+  $("errs").textContent = "";
+  if (!canDraft) { $("errs").textContent = "Press Disconnect on TikTok, then Connect again, to turn on drafts."; return; }
+  busy = true; render(); $("res").innerHTML = '<span class="note">Sending to your TikTok inbox…</span>';
+  try {
+    const r = await fetch("/api/tiktok/draft", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ clip: clip.url, title: $("title").value, caption: $("text").value }) });
+    const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error((d.errors || ["Could not send it."]).join(" "));
+    $("res").innerHTML = '<div><span class="ok">✓</span> TikTok <span class="note" id="ttst">Status: uploading</span></div>';
+    poll(d.publish_id, 0); draftsLoad();
+  } catch (e) { $("res").innerHTML = ""; $("errs").textContent = e.message; }
+  busy = false; render();
+};
+async function draftsLoad() {
+  const r = await fetch("/api/tiktok/drafts", { credentials: "same-origin" }).catch(() => null); if (!r || !r.ok) return;
+  const d = await r.json(); $("drafts").style.display = "block";
+  $("dnote").textContent = !d.on ? "Automatic drafts are off. Press Disconnect on TikTok, then Connect again."
+    : `Open TikTok, tap the inbox notification, paste the caption and post. Sent in the last 24 hours: ${d.sentToday} of ${d.perDay}. Waiting: ${d.waiting}.` + (d.paused ? ` TikTok is refusing for now (${d.paused}).` : "");
+  $("dlist").innerHTML = d.drafts.map((x, i) => `<div><b>${escapeHtml(x.title || "Clip")}</b>${escapeHtml(x.caption)}\n<button class="ghost" data-c="${i}">Copy caption</button></div>`).join("");
+  $("dlist").onclick = (e) => { const b = e.target.closest("[data-c]"); if (b) navigator.clipboard.writeText(d.drafts[+b.dataset.c].caption).then(() => (b.textContent = "Copied")); };
+}
 async function poll(id, n) {
   const r = await fetch("/api/tiktok/status?id=" + encodeURIComponent(id), { credentials: "same-origin" }); const d = await r.json().catch(() => ({}));
   const s = d.status || "PROCESSING", el = $("ttst"); if (!el) return;

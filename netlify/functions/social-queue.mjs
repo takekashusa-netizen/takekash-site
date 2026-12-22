@@ -10,6 +10,7 @@ import social from "../../lib/social.cjs";
 import autopost from "../../lib/autopost.cjs";
 import VE from "../../lib/views-engine.cjs";
 import analytics from "../../lib/analytics.cjs";
+import TT from "../../lib/ttdrafts.cjs";
 const json = (s, b) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 export default async (req) => {
   await access.ensureSigningSecret(getStore("keys"));
@@ -37,7 +38,7 @@ export default async (req) => {
     try { await social.recordStats(store, String(b.id || ""), String(b.platform || ""), b.views); return json(200, { ok: true }); }
     catch (e) { return json(400, { error: e.message }); }
   }
-  if (req.method === "GET") return json(200, { posts: await social.claimDue(store, { claim: url.searchParams.get("peek") !== "1" }) });
+  if (req.method === "GET") return json(200, { posts: await social.claimDue(store, { claim: url.searchParams.get("peek") !== "1", skip: TT.ready() ? ["tiktok"] : [] }) });
   if (req.method === "POST" && url.pathname.endsWith("/result")) {
     let b; try { b = await req.json(); } catch { return json(400, { error: "Invalid request" }); }
     try { const p = await social.recordResult(store, String(b.id || ""), String(b.platform || ""), b); return json(200, { ok: true, status: p.status }); }
