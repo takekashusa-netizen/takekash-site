@@ -68,7 +68,8 @@
         "overlays",
         "twitch"
       ],
-      "status": "todo"
+      "status": "done",
+      "slug": "twitch-panels-and-overlays-on-a-budget"
     },
     {
       "title": "How often should small streamers post clips?",
