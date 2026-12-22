@@ -20,7 +20,9 @@ RUN echo 'Acquire::Retries "8"; Acquire::http::Timeout "60";' > /etc/apt/apt.con
 RUN (apt-get update || apt-get update) && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/* \
  && VIRTUAL_ENV=/opt/venvs/crew uv pip install --no-cache markitdown \
  && npm install -g --silent hyperframes && rm -rf /root/.npm
+# Mem0 (agent memory kept on this Mac; local embeddings, no cloud)
+RUN VIRTUAL_ENV=/opt/venvs/crew uv pip install --no-cache mem0ai fastembed
 ENV KASHBOTS_HOME=/kb RUNNER_PY=/opt/venvs/runner/bin/python PYTHONUNBUFFERED=1
 WORKDIR /kb/kit
-COPY brain.py kash.py ringer.py runner.py scout.py relay.py talk.html ./
+COPY memory.py brain.py kash.py ringer.py runner.py scout.py relay.py talk.html ./
 RUN cline auth openai -k local -b http://brain:8080/v1 -m qwen2.5-7b >/dev/null 2>&1 || true

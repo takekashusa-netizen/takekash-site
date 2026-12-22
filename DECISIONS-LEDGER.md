@@ -244,3 +244,5 @@ Final decisions only, newest first. One line each: date, decision, why.
 - Not changed on purpose: internal account ids ("gtaxzombies" in the post queues), the YouTube stats label for the @gtaxzombies channel, and the 97 interview clips already queued (their captions were seeded before; the queue never rewrites a seeded post).
 - 2026-12-21 follow-up: X stays @TakeKashStudios (owner's call). Twitch and Instagram renames are on the hand-off board (st:rename-accounts).
 - 2026-12-21: Owner renamed Twitch and Instagram to takekashgaming. Site links, the /watch player and schema links now use twitch.tv/takekashgaming and instagram.com/takekashgaming; hand-off task st:rename-accounts closed.
+
+- 2026-12-22 n8n and Mem0 built into the Kash Bots kit (kashbots n8n, kashbots memory). Why: both ran in no host yet; running on the Mac costs nothing and keeps Railway credits for the takekash project. MiniMind (needs a rented GPU), Open-Generative-AI (model APIs cost money) and CLI-Anything (a Claude plugin) stay parked on purpose.
