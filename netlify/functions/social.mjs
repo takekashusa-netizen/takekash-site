@@ -86,6 +86,13 @@ export default async (request) => {
       return json({ auth: await Q.authStatus(st, env()), auths: Object.fromEntries(await Promise.all(Object.keys(Q.PLAT).map(async (k) => [k, await Q.authStatus(st, env(), k)]))), status: await st.get("xq-status", { type: "json" }), holds: await Q.loadHolds(st), posts: (await Q.list(st)).map(({ id, platform, label, at, status, error, url, tries }) => ({ id, platform, label, at, status, error, url, tries })) });
     }
 
+    if (p === "/api/social/meta-check") {   // owner only: why is Meta refusing the queue's login? posts nothing
+      if (!s.owner) return json({ errors: ["Owner only"] }, 403);
+      const st = getStore("social"), out = {};
+      for (const pid of ["instagram", "facebook"]) { const c = await X.metaCheck(fetch, env(), pid, await Q.loadAuth(st, env(), pid)); out[pid] = { ...c, why: X.metaWhy(pid, c) }; }
+      return json(out);
+    }
+
     if (p === "/api/social/post" && request.method === "POST") {
       if (!s.owner) return json({ errors: ["Only the TakeKash owner account can post clips"] }, 403);
       const b = await request.json().catch(() => ({}));
@@ -124,4 +131,4 @@ export default async (request) => {
     return json({ errors: [e.message || "Request failed"] }, 502);
   }
 };
-export const config = { path: ["/api/social/login", "/api/social/callback", "/api/social/disconnect", "/api/social/status", "/api/social/xqueue", "/api/social/queue-link", "/api/social/post"] };
+export const config = { path: ["/api/social/login", "/api/social/callback", "/api/social/disconnect", "/api/social/status", "/api/social/xqueue", "/api/social/queue-link", "/api/social/post", "/api/social/meta-check"] };
