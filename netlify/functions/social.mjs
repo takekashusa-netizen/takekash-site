@@ -47,7 +47,7 @@ export default async (request) => {
       const who = await X.P[pid].account(fetch, tokens.access_token);
       const accounts = { ...s.accounts, [pid]: { ...tokens, ...who } };
       T.put(id, { ...s, pending, accounts });
-      if (Q.PLAT[pid] && s.owner) await Q.saveAuth(getStore("social"), env(), accounts[pid], pid).catch((e) => console.error(pid, "queue login not saved:", e.message));   // the unattended queue uses this copy
+      if (Q.PLAT[pid] && s.owner) await Q.saveAuth(getStore("social"), env(), accounts[pid], pid).then(() => Q.release(getStore("social"), pid)).catch((e) => console.error(pid, "queue login not saved:", e.message));   // the unattended queue uses this copy
       return back(`?connected=${pid}`);
     }
 
@@ -68,7 +68,7 @@ export default async (request) => {
       const done = [], skipped = [];
       for (const pid of Object.keys(Q.PLAT)) {
         if (!s.accounts[pid]) { skipped.push(pid); continue; }
-        try { await Q.saveAuth(getStore("social"), env(), await freshToken(id, s, pid), pid); done.push(pid); } catch (e) { skipped.push(`${pid}: ${e.message}`); }
+        try { await Q.saveAuth(getStore("social"), env(), await freshToken(id, s, pid), pid); await Q.release(getStore("social"), pid); done.push(pid); } catch (e) { skipped.push(`${pid}: ${e.message}`); }
       }
       return json({ ok: true, linked: done, skipped });
     }
@@ -76,7 +76,7 @@ export default async (request) => {
     if (p === "/api/social/xqueue") {
       if (!s.owner) return json({ errors: ["Owner only"] }, 403);
       const st = getStore("social");
-      return json({ auth: await Q.authStatus(st, env()), auths: Object.fromEntries(await Promise.all(Object.keys(Q.PLAT).map(async (k) => [k, await Q.authStatus(st, env(), k)]))), status: await st.get("xq-status", { type: "json" }), posts: (await Q.list(st)).map(({ id, platform, label, at, status, error, url, tries }) => ({ id, platform, label, at, status, error, url, tries })) });
+      return json({ auth: await Q.authStatus(st, env()), auths: Object.fromEntries(await Promise.all(Object.keys(Q.PLAT).map(async (k) => [k, await Q.authStatus(st, env(), k)]))), status: await st.get("xq-status", { type: "json" }), holds: await Q.loadHolds(st), posts: (await Q.list(st)).map(({ id, platform, label, at, status, error, url, tries }) => ({ id, platform, label, at, status, error, url, tries })) });
     }
 
     if (p === "/api/social/post" && request.method === "POST") {
