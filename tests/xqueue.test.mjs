@@ -177,7 +177,7 @@ test("a missing permission holds the network, keeps every post, then sends the b
   const st = clone(); await Q.saveAuth(st, env, metaLogin, "instagram");
   await Q.seed(st, [1, 2, 3, 4].map((i) => ({ id: "ig" + i, platform: "instagram", text: "part " + i, mediaUrl: `https://takekash.com/clips/p${i}.mp4`, at: ["2026-12-20T15:00:00Z", "2026-12-20T18:00:00Z", "2026-12-20T21:00:00Z", "2026-12-25T15:00:00Z"][i - 1] })));
   let allowed = false, sends = 0; const mails = [];
-  const f = async (url, o = {}) => { if (o.method === "HEAD") return { ok: true, status: 200 }; if (!allowed) { sends++; return { ok: false, status: 400, json: async () => ({ error: { message: DENIED } }) }; } return { ok: true, status: 200, json: async () => ({ id: "1", status_code: "FINISHED" }) }; };
+  const f = async (url, o = {}) => { if (o.method === "HEAD") return { ok: true, status: 200 }; if (url.includes("/me/permissions")) return { ok: true, status: 200, json: async () => ({}) }; if (!allowed) { sends++; return { ok: false, status: 400, json: async () => ({ error: { message: DENIED } }) }; } return { ok: true, status: 200, json: async () => ({ id: "1", status_code: "FINISHED" }) }; };
   const run = (iso) => Q.runDue(st, { f, env, now: at(iso), notify: async (x) => void mails.push(x) });
   await run("2026-12-20T21:05:00Z");
   assert.equal(sends, 1, "one refused call, not one per post"); assert.equal(mails.length, 1);
@@ -224,4 +224,14 @@ test("videos just sent stay on the uploader's keep list for 2 hours", async () =
   const st = clone(); const item = (id, status, postedAt) => st.setJSON("xq:" + id, { id, platform: "instagram", text: "t", mediaUrl: `https://takekash.com/clips/${id}.mp4`, at: "2026-12-22T15:00:00.000Z", status, postedAt });
   await item("new", "posted", "2026-12-22T20:00:00Z"); await item("old", "posted", "2026-12-22T10:00:00Z"); await item("now", "posting");
   assert.deepEqual((await Q.mediaNeeded(st, at("2026-12-22T21:00:00Z"))).sort(), ["new.mp4", "now.mp4"]);
+});
+
+test("a hold names the permission Meta never granted", async () => {
+  const st = clone(); await Q.saveAuth(st, env, metaLogin, "instagram");
+  await Q.seed(st, [{ id: "p1", platform: "instagram", text: "t", mediaUrl: "https://takekash.com/clips/p.mp4", at: "2026-12-22T15:00:00Z" }]);
+  const f = async (url, o = {}) => { if (o.method === "HEAD") return { ok: true, status: 200 };
+    if (url.includes("/me/permissions")) return { ok: true, status: 200, json: async () => ({ data: [{ permission: "instagram_basic", status: "granted" }, { permission: "pages_show_list", status: "granted" }] }) };
+    return { ok: false, status: 400, json: async () => ({ error: { message: DENIED } }) }; };
+  await Q.runDue(st, { f, env, now: at("2026-12-22T15:01:00Z") });
+  assert.match((await Q.loadHolds(st)).instagram.fix, /Meta has not granted: instagram_content_publish/);
 });
