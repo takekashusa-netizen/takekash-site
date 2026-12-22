@@ -24,5 +24,5 @@ RUN (apt-get update || apt-get update) && apt-get install -y --no-install-recomm
 RUN VIRTUAL_ENV=/opt/venvs/crew uv pip install --no-cache mem0ai fastembed
 ENV KASHBOTS_HOME=/kb RUNNER_PY=/opt/venvs/runner/bin/python PYTHONUNBUFFERED=1
 WORKDIR /kb/kit
-COPY memory.py brain.py kash.py ringer.py runner.py scout.py relay.py talk.html ./
+COPY postdesk.py memory.py brain.py kash.py ringer.py runner.py scout.py relay.py talk.html ./
 RUN cline auth openai -k local -b http://brain:8080/v1 -m qwen2.5-7b >/dev/null 2>&1 || true

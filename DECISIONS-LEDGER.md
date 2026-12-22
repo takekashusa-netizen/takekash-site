@@ -246,3 +246,5 @@ Final decisions only, newest first. One line each: date, decision, why.
 - 2026-12-21: Owner renamed Twitch and Instagram to takekashgaming. Site links, the /watch player and schema links now use twitch.tv/takekashgaming and instagram.com/takekashgaming; hand-off task st:rename-accounts closed.
 
 - 2026-12-22 n8n and Mem0 built into the Kash Bots kit (kashbots n8n, kashbots memory). Why: both ran in no host yet; running on the Mac costs nothing and keeps Railway credits for the takekash project. MiniMind (needs a rented GPU), Open-Generative-AI (model APIs cost money) and CLI-Anything (a Claude plugin) stay parked on purpose.
+
+- 2026-12-22 Post Desk built as the first module of one in-house service (queue on takekash.com, publishing from the Mac kit). Why: owner wants one service with no outside limits; Metricool and Typefully stay until the 8 queued Price Trap reels finish on 29 Dec because their video files live on Metricool storage.

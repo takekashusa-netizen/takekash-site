@@ -73,3 +73,8 @@ services:
       GENERIC_TIMEZONE: America/Chicago
     volumes: ["${HOME}/kashbots/n8n:/home/node/.n8n"]
     restart: unless-stopped
+  postdesk:         # publishes what you queued on takekash.com (every 5 min, only while this Mac is awake)
+    <<: *bots
+    profiles: [tools]
+    command: ["/opt/venvs/crew/bin/python", "postdesk.py", "run"]
+    restart: unless-stopped

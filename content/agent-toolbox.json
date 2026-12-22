@@ -2,6 +2,15 @@
  "updated": "2026-12-22",
  "tools": [
   {
+   "id": "post-desk",
+   "name": "Post Desk (our own social scheduler)",
+   "kind": "built-in",
+   "where": "takekash.com + your Mac (Kash Bots kit)",
+   "use": "Queue Reels once; your Mac publishes them on time. Replaces paid schedulers, no post limits.",
+   "install": "kashbots update, then kashbots postdesk; queue with: kashbots post add \"caption\" https://public-video-link.mp4 \"2026-12-23 18:41\".",
+   "note": "Instagram first. Needs your Mac key and your own Instagram Graph API login in ~/kashbots/.env. The Mac must be awake at post time."
+  },
+  {
    "id": "call-brief",
    "name": "Call brief and follow-up writer",
    "kind": "built-in",
