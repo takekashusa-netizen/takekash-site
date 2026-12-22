@@ -243,3 +243,4 @@ Final decisions only, newest first. One line each: date, decision, why.
 - Still on the old name because the account itself has not been renamed: Twitch (twitch.tv/gtaxzombies, also the player on /watch) and Instagram (@gtaxzombies). Swap those links once the owner renames them.
 - Not changed on purpose: internal account ids ("gtaxzombies" in the post queues), the YouTube stats label for the @gtaxzombies channel, and the 97 interview clips already queued (their captions were seeded before; the queue never rewrites a seeded post).
 - 2026-12-21 follow-up: X stays @TakeKashStudios (owner's call). Twitch and Instagram renames are on the hand-off board (st:rename-accounts).
+- 2026-12-21: Owner renamed Twitch and Instagram to takekashgaming. Site links, the /watch player and schema links now use twitch.tv/takekashgaming and instagram.com/takekashgaming; hand-off task st:rename-accounts closed.
