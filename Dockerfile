@@ -1,6 +1,8 @@
 # takekash site on Railway (static pages + API). Netlify ignores this file.
 FROM node:22-slim
 WORKDIR /app
+# ffmpeg + a bold font: draws the custom thumbnail for every posted video (lib/thumb.cjs). Before COPY so it stays cached.
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
 COPY . .
 # Netlify Blobs -> files on the /data volume (same API, see server/blobs-shim)
 RUN rm -rf node_modules && mkdir -p node_modules/@netlify && cp -r server/blobs-shim node_modules/@netlify/blobs
