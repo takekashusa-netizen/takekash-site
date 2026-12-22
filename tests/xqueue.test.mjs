@@ -92,10 +92,11 @@ test("facebook and instagram posts go out unattended with their own saved login;
   assert.equal((await Q.list(st)).find((i) => i.id === "ig2").status, "invalid");
   const mails = [], calls = [];
   const f = async (url, o) => { calls.push(url); return { ok: true, status: 200, json: async () => ({ id: "99", status_code: "FINISHED" }) }; };
-  // not connected: both wait, owner emailed once
+  // not connected: both networks go on hold, nothing is lost, one email per network
   let r = await Q.runDue(st, { f, env, now, notify: async (s) => void mails.push(s) });
-  assert.equal(r.posted, 0); assert.equal(mails.length, 1); assert.match(mails[0], /Facebook post failed/);
-  for (const i of await Q.list(st)) if (i.id === "fb1") { i.status = "scheduled"; await st.setJSON(`xq:${i.id}`, i); }
+  assert.equal(r.posted, 0); assert.equal(r.held, 2); assert.deepEqual(mails.sort(), ["Facebook posting is on hold", "Instagram posting is on hold"]);
+  assert.ok((await Q.list(st)).filter((i) => i.id !== "ig2").every((i) => i.status === "scheduled"));
+  await Q.release(st, "facebook"); await Q.release(st, "instagram");
   await Q.saveAuth(st, env, { id: "PAGE1", label: "Page", access_token: "t", pageToken: "pt", expires_at: Date.now() + 1e9 }, "facebook");
   await Q.saveAuth(st, env, { id: "IG1", label: "@x", access_token: "t", pageToken: "pt", expires_at: Date.now() + 1e9 }, "instagram");
   r = await Q.runDue(st, { f, env, now, notify: async (s) => void mails.push(s) });
@@ -166,4 +167,55 @@ test("linkedin: text posts go to the Posts API with reserved characters escaped;
   await Q.seed(s2, [{ id: "a", platform: "linkedin", text: "1", at: "2026-12-18T18:00:00Z" }, { id: "b", platform: "linkedin", text: "2", at: "2026-12-18T18:00:00Z" }]);
   const mails = []; await Q.runDue(s2, { f, env, now: at("2026-12-18T18:01:00Z"), notify: async (sub) => mails.push(sub) });
   assert.equal(mails.length, 1); assert.equal((await s2.get("xq:b")).status, "scheduled");
+});
+
+const clone = () => { const m = new Map(); return { get: async (k) => (m.has(k) ? JSON.parse(m.get(k)) : null), setJSON: async (k, v) => void m.set(k, JSON.stringify(v)), list: async ({ prefix }) => ({ blobs: [...m.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })) }) }; };
+const metaLogin = { id: "IG1", label: "@x", access_token: "user", pageToken: "page", expires_at: Date.now() + 1e9 };
+const DENIED = "Unsupported post request. Object with ID '1' does not exist, cannot be loaded due to missing permissions";
+
+test("a missing permission holds the network, keeps every post, then sends the backlog in its original order", async () => {
+  const st = clone(); await Q.saveAuth(st, env, metaLogin, "instagram");
+  await Q.seed(st, [1, 2, 3, 4].map((i) => ({ id: "ig" + i, platform: "instagram", text: "part " + i, mediaUrl: `https://takekash.com/clips/p${i}.mp4`, at: ["2026-12-20T15:00:00Z", "2026-12-20T18:00:00Z", "2026-12-20T21:00:00Z", "2026-12-25T15:00:00Z"][i - 1] })));
+  let allowed = false, sends = 0; const mails = [];
+  const f = async (url, o = {}) => { if (o.method === "HEAD") return { ok: true, status: 200 }; if (!allowed) { sends++; return { ok: false, status: 400, json: async () => ({ error: { message: DENIED } }) }; } return { ok: true, status: 200, json: async () => ({ id: "1", status_code: "FINISHED" }) }; };
+  const run = (iso) => Q.runDue(st, { f, env, now: at(iso), notify: async (x) => void mails.push(x) });
+  await run("2026-12-20T21:05:00Z");
+  assert.equal(sends, 1, "one refused call, not one per post"); assert.equal(mails.length, 1);
+  await run("2026-12-20T21:10:00Z"); assert.equal(sends, 1, "held: no calls before the retry time");
+  await run("2026-12-23T12:00:00Z"); assert.equal(sends, 2); assert.equal(mails.length, 1, "told once");
+  assert.ok((await Q.list(st)).every((i) => i.status === "scheduled"), "nothing failed or missed, even days late");
+  allowed = true; await Q.release(st, "instagram");
+  const r = await run("2026-12-23T18:05:00Z"); assert.equal(r.posted, 1);
+  const rest = (await Q.list(st)).filter((i) => i.status === "scheduled");
+  assert.deepEqual(rest.map((i) => i.id), ["ig2", "ig3", "ig4"]);
+  assert.ok(rest.every((i) => Date.parse(i.at) > Date.parse("2026-12-23T18:05:00Z")));
+  assert.deepEqual(await Q.loadHolds(st), {});
+});
+
+test("posts that failed only because the account was broken are put back once", async () => {
+  const st = clone(); await Q.saveAuth(st, env, metaLogin, "instagram");
+  await st.setJSON("xq:old", { id: "old", platform: "instagram", text: "t", mediaUrl: "https://takekash.com/clips/o.mp4", at: "2026-12-19T15:00:00.000Z", status: "failed", error: DENIED, tries: 1 });
+  await st.setJSON("xq:bad", { id: "bad", platform: "instagram", text: "t", mediaUrl: "https://takekash.com/clips/b.mp4", at: "2026-12-19T15:00:00.000Z", status: "failed", error: "Instagram could not process the video (ERROR)", tries: 1 });
+  const f = async () => ({ ok: false, status: 404, json: async () => ({}) });
+  await Q.runDue(st, { f, env, now: at("2026-12-22T21:00:00Z") });
+  assert.equal((await st.get("xq:old")).status, "scheduled"); assert.equal((await st.get("xq:bad")).status, "failed");
+  assert.deepEqual(await Q.mediaNeeded(st, at("2026-12-22T21:00:00Z")), ["o.mp4"]);
+});
+
+test("empty X credits hold X only", async () => {
+  const st = clone(); await Q.saveAuth(st, env, login(Date.now() + 3600e3));
+  await Q.saveAuth(st, env, metaLogin, "facebook");
+  await Q.seed(st, [{ id: "x1", text: "hi", at: "2026-12-18T18:00:00Z" }, { id: "f1", platform: "facebook", text: "page", at: "2026-12-18T18:00:00Z" }]);
+  const f = async (url) => url.includes("api.x.com") ? { ok: false, status: 402, json: async () => ({ detail: "credits depleted" }) } : { ok: true, status: 200, json: async () => ({ id: "9" }) };
+  const r = await Q.runDue(st, { f, env, now: at("2026-12-18T18:01:00Z") });
+  assert.equal(r.posted, 1); assert.equal(r.held, 1); assert.match((await Q.loadHolds(st)).x.fix, /console\.x\.com/);
+  assert.equal(Q.accountProblem({ message: "You are not allowed to create a Tweet with duplicate content.", status: 403 }), false);
+});
+
+test("Facebook video posts are sent with the Page's token", async () => {
+  const st = clone(); await Q.saveAuth(st, env, { ...metaLogin, id: "PG" }, "facebook");
+  await Q.seed(st, [{ id: "fv", platform: "facebook", text: "clip", mediaUrl: "https://takekash.com/clips/v.mp4", at: "2026-12-18T18:00:00Z" }]);
+  let body = ""; const f = async (url, o = {}) => { if (o.method === "HEAD") return { ok: true, status: 200 }; body = String(o.body); return { ok: true, status: 200, json: async () => ({ id: "1" }) }; };
+  await Q.runDue(st, { f, env, now: at("2026-12-18T18:01:00Z") });
+  assert.match(body, /access_token=page(&|$)/);
 });

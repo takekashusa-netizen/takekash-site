@@ -248,3 +248,11 @@ Final decisions only, newest first. One line each: date, decision, why.
 - 2026-12-22 n8n and Mem0 built into the Kash Bots kit (kashbots n8n, kashbots memory). Why: both ran in no host yet; running on the Mac costs nothing and keeps Railway credits for the takekash project. MiniMind (needs a rented GPU), Open-Generative-AI (model APIs cost money) and CLI-Anything (a Claude plugin) stay parked on purpose.
 
 - 2026-12-22 Post Desk built as the first module of one in-house service (queue on takekash.com, publishing from the Mac kit). Why: owner wants one service with no outside limits; Metricool and Typefully stay until the 8 queued Price Trap reels finish on 29 Dec because their video files live on Metricool storage.
+
+## 2026-12-22: post queue failures and account holds
+- Since Dec 19 every queued post had failed: Facebook (user login used where the Page token is required, fixed),
+  Instagram (the Meta login never granted instagram_content_publish, needs a reconnect), X (API credits used up).
+- A broken account now puts only that network on hold: posts stay scheduled, one email, one retry every 6 hours,
+  backlog re-spread in its original order when it works. Failed account-level posts are revived once.
+- /api/clips-needed lists the videos due in 14 hours so the Mac uploader can send re-spread ones.
+
