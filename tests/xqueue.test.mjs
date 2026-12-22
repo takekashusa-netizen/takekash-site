@@ -177,7 +177,7 @@ test("a missing permission holds the network, keeps every post, then sends the b
   const st = clone(); await Q.saveAuth(st, env, metaLogin, "instagram");
   await Q.seed(st, [1, 2, 3, 4].map((i) => ({ id: "ig" + i, platform: "instagram", text: "part " + i, mediaUrl: `https://takekash.com/clips/p${i}.mp4`, at: ["2026-12-20T15:00:00Z", "2026-12-20T18:00:00Z", "2026-12-20T21:00:00Z", "2026-12-25T15:00:00Z"][i - 1] })));
   let allowed = false, sends = 0; const mails = [];
-  const f = async (url, o = {}) => { if (o.method === "HEAD") return { ok: true, status: 200 }; if (!allowed) { sends++; return { ok: false, status: 400, json: async () => ({ error: { message: DENIED } }) }; } return { ok: true, status: 200, json: async () => ({ id: "1", status_code: "FINISHED" }) }; };
+  const f = async (url, o = {}) => { if (o.method === "HEAD") return { ok: true, status: 200 }; if (url.includes("/me/permissions")) return { ok: true, status: 200, json: async () => ({}) }; if (!allowed) { sends++; return { ok: false, status: 400, json: async () => ({ error: { message: DENIED } }) }; } return { ok: true, status: 200, json: async () => ({ id: "1", status_code: "FINISHED" }) }; };
   const run = (iso) => Q.runDue(st, { f, env, now: at(iso), notify: async (x) => void mails.push(x) });
   await run("2026-12-20T21:05:00Z");
   assert.equal(sends, 1, "one refused call, not one per post"); assert.equal(mails.length, 1);
