@@ -145,7 +145,8 @@ const BCP = '<a href="https://www.tiktok.com/legal/page/global/bc-policy/en" tar
 const LABELS = { PUBLIC_TO_EVERYONE: "Everyone", MUTUAL_FOLLOW_FRIENDS: "Friends", FOLLOWER_OF_CREATOR: "Followers", SELF_ONLY: "Only me" };
 const q = new URLSearchParams(location.search);
 const notice = { connected: (p) => `${p} connected.`, expired: "That login link expired. Please try again.", denied: "Access wasn't approved, so nothing was connected.", login: "Login didn't finish. Please try again.", scope: "Please allow posting permission so TakeKash can publish your videos." };
-if (q.get("connected")) show(notice.connected(q.get("connected")), true);
+if (q.get("missing")) show(`${q.get("connected")} is signed in but cannot post yet: Meta did not grant ${q.get("missing").replace(/[^a-z_,]/g, "").replaceAll(",", ", ")}. Press Disconnect, then Connect again and leave every permission switched on.`, false);
+else if (q.get("connected")) show(notice.connected(q.get("connected")), true);
 else if (q.get("error")) show(notice[q.get("error")] || "Please try again.", false);
 function show(t, ok) { const m = $("msg"); m.style.display = "block"; m.innerHTML = `<span class="${ok ? "ok" : "err"}"></span>`; m.firstChild.textContent = t; }
 

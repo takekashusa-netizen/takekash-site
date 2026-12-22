@@ -225,3 +225,13 @@ test("videos just sent stay on the uploader's keep list for 2 hours", async () =
   await item("new", "posted", "2026-12-22T20:00:00Z"); await item("old", "posted", "2026-12-22T10:00:00Z"); await item("now", "posting");
   assert.deepEqual((await Q.mediaNeeded(st, at("2026-12-22T21:00:00Z"))).sort(), ["new.mp4", "now.mp4"]);
 });
+
+test("a hold names the permission Meta never granted", async () => {
+  const st = clone(); await Q.saveAuth(st, env, metaLogin, "instagram");
+  await Q.seed(st, [{ id: "p1", platform: "instagram", text: "t", mediaUrl: "https://takekash.com/clips/p.mp4", at: "2026-12-22T15:00:00Z" }]);
+  const f = async (url, o = {}) => { if (o.method === "HEAD") return { ok: true, status: 200 };
+    if (url.includes("/me/permissions")) return { ok: true, status: 200, json: async () => ({ data: [{ permission: "instagram_basic", status: "granted" }, { permission: "pages_show_list", status: "granted" }] }) };
+    return { ok: false, status: 400, json: async () => ({ error: { message: DENIED } }) }; };
+  await Q.runDue(st, { f, env, now: at("2026-12-22T15:01:00Z") });
+  assert.match((await Q.loadHolds(st)).instagram.fix, /Meta has not granted: instagram_content_publish/);
+});

@@ -48,7 +48,8 @@ export default async (request) => {
       const accounts = { ...s.accounts, [pid]: { ...tokens, ...who } };
       T.put(id, { ...s, pending, accounts });
       if (Q.PLAT[pid] && s.owner) await Q.saveAuth(getStore("social"), env(), accounts[pid], pid).then(() => Q.release(getStore("social"), pid)).catch((e) => console.error(pid, "queue login not saved:", e.message));   // the unattended queue uses this copy
-      return back(`?connected=${pid}`);
+      const missing = await X.missingPerms(fetch, pid, tokens.access_token);
+      return back(`?connected=${pid}${missing.length ? `&missing=${missing.join(",")}` : ""}`);
     }
 
     if (p === "/api/social/disconnect") {
