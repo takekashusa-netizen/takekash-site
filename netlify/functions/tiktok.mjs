@@ -1,6 +1,7 @@
 // /api/tiktok/* — Post to TikTok from takekash.com (Login Kit + Direct Post). See lib/tiktok.cjs.
 import fs from "fs"; import path from "path"; import { createRequire } from "module";
-const T = createRequire(import.meta.url)("../../lib/tiktok.cjs");
+import { getStore } from "@netlify/blobs";
+const req2 = createRequire(import.meta.url), T = req2("../../lib/tiktok.cjs"), TT = req2("../../lib/ttdrafts.cjs"), PB = req2("../../lib/playbook.cjs");
 const json = (o, status = 200, extra = {}) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...extra } });
 const env = () => ({ ...process.env, TIKTOK_CLIENT_KEY: process.env.TIKTOK_CLIENT_KEY || "awmxxmojgt8r931f" });
 const configured = () => !!process.env.TIKTOK_CLIENT_SECRET;
@@ -39,7 +40,7 @@ export default async (req) => {
 
     if (p === "/api/tiktok/me") {  // (owner flag set at login)   // fresh creator info every time the posting page renders (guideline)
       const c = await T.creatorInfo(fetch, token); s.creator = c;
-      return json({ connected: true, creator: c, owner: T.isOwner(c.creator_username), clips: T.isOwner(c.creator_username) ? clips() : [] });
+      return json({ connected: true, creator: c, owner: T.isOwner(c.creator_username), drafts: T.hasScope(s.tokens, "video.upload"), clips: T.isOwner(c.creator_username) ? clips() : [] });
     }
     if (p === "/api/tiktok/clip") {
       const name = T.clipName(url.searchParams.get("u")), file = name && path.join(T.clipDir(), name);
@@ -54,6 +55,20 @@ export default async (req) => {
       if (s.busy) return json({ errors: ["A post is already uploading. Wait for it to finish."] }, 429);
       s.busy = true; try { return json({ publish_id: await T.directPost(fetch, token, file, body), source: T.pullEnabled() ? "PULL_FROM_URL" : "FILE_UPLOAD" }); } finally { s.busy = false; }
     }
+    if (p === "/api/tiktok/drafts") {
+      if (!s.owner) return json({ errors: ["Owner only"] }, 403);
+      return json({ on: TT.ready(), ...(await TT.summary(getStore("social"))) });
+    }
+    if (p === "/api/tiktok/draft" && req.method === "POST") {   // owner: put one clip in the TikTok inbox as a draft
+      if (!s.owner) return json({ errors: ["Owner only"] }, 403);
+      if (!T.hasScope(s.tokens, "video.upload")) return json({ errors: ["Press Disconnect on TikTok, then Connect again, to turn on drafts."] }, 409);
+      const body = await req.json().catch(() => ({})), name = T.clipName(body.clip), file = name && path.join(T.clipDir(), name);
+      if (!file || !fs.existsSync(file)) return json({ errors: ["Pick a clip to send"] }, 400);
+      const title = String(body.title || "").trim().slice(0, 200) || name.replace(/\.mp4$/i, "").replace(/[._-]+/g, " ");
+      const caption = String(body.caption || "").trim().slice(0, 2200) || PB.compose("tiktok", { key: name, title, file: name }, await PB.load(getStore("social"))).text;
+      if (s.busy) return json({ errors: ["A post is already uploading. Wait for it to finish."] }, 429);
+      s.busy = true; try { return json({ publish_id: await TT.sendNow(getStore("social"), s, { url: `https://takekash.com/clips/${name}`, title, caption }), caption }); } finally { s.busy = false; }
+    }
     if (p === "/api/tiktok/status") {
       const d = await T.status(fetch, token, String(url.searchParams.get("id") || "").slice(0, 100));
       return json({ status: d.status, fail_reason: d.fail_reason || null, post_ids: d.publicaly_available_post_id || [] });
@@ -62,7 +77,8 @@ export default async (req) => {
   } catch (e) {
     console.error("tiktok", p, e.code || "", e.message);
     if (p === "/api/tiktok/callback") return new Response(null, { status: 302, headers: { location: "/post/?error=login", "cache-control": "no-store" } });
-    return json({ errors: [e.message || "TikTok request failed"], code: e.code || null }, 502);
+    const msg = e.code === "spam_risk_too_many_pending_share" ? "TikTok already holds 5 unfinished drafts from the last 24 hours. Post or delete one in the app, then try again." : e.message || "TikTok request failed";
+    return json({ errors: [msg], code: e.code || null }, 502);
   }
 };
-export const config = { path: ["/api/tiktok/login", "/api/tiktok/callback", "/api/tiktok/logout", "/api/tiktok/me", "/api/tiktok/clip", "/api/tiktok/post", "/api/tiktok/status"] };
+export const config = { path: ["/api/tiktok/login", "/api/tiktok/callback", "/api/tiktok/logout", "/api/tiktok/me", "/api/tiktok/clip", "/api/tiktok/post", "/api/tiktok/status", "/api/tiktok/draft", "/api/tiktok/drafts"] };
