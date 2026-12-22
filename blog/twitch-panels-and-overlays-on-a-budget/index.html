@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to make Twitch panels and overlays look pro on a budget | TakeKash Blog</title>
+<meta name="description" content="Free, simple ways to make Twitch panels and an OBS overlay that look clean: which panels to make, colors, overlay layout, and adding it as a Browser Source.">
+<link rel="canonical" href="https://takekash.com/blog/twitch-panels-and-overlays-on-a-budget"><link rel="icon" href="/favicon.ico">
+<meta property="og:type" content="article"><meta property="og:url" content="https://takekash.com/blog/twitch-panels-and-overlays-on-a-budget"><meta property="og:title" content="How to make Twitch panels and overlays look pro on a budget"><meta property="og:description" content="Free, simple ways to make Twitch panels and an OBS overlay that look clean: which panels to make, colors, overlay layout, and adding it as a Browser Source."><meta property="og:image" content="https://takekash.com/og/blog/twitch-panels-and-overlays-on-a-budget.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@TakeKashStudios"><meta name="twitter:image" content="https://takekash.com/og/blog/twitch-panels-and-overlays-on-a-budget.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<script src="/tk-config.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"How to make Twitch panels and overlays look pro on a budget","description":"Free, simple ways to make Twitch panels and an OBS overlay that look clean: which panels to make, colors, overlay layout, and adding it as a Browser Source.","datePublished":"2026-12-22","dateModified":"2026-12-22","author":{"@type":"Organization","name":"TakeKash Gaming","url":"https://takekash.com/watch"},"publisher":{"@type":"Organization","name":"TakeKash","logo":{"@type":"ImageObject","url":"https://takekash.com/icon-512.png"}},"image":"https://takekash.com/og/blog/twitch-panels-and-overlays-on-a-budget.png","mainEntityOfPage":"https://takekash.com/blog/twitch-panels-and-overlays-on-a-budget","keywords":"twitch, obs, growth"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blog","item":"https://takekash.com/blog"},{"@type":"ListItem","position":2,"name":"How to make Twitch panels and overlays look pro on a budget","item":"https://takekash.com/blog/twitch-panels-and-overlays-on-a-budget"}]}]}</script>
+<style>
+:root{--bg:#0E1114;--panel:#171C20;--line:#2A3137;--red:#E8452F;--ink:#F4F5F2;--mut:#9AA3A9;--gold:#E6B53C}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Poppins,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:760px;margin:0 auto;padding:clamp(22px,4vw,48px) max(5vw,16px)}
+a{color:#ff8a78}.k{color:var(--red);font-size:12px;font-weight:700;letter-spacing:.14em}
+h1{font-size:clamp(30px,5.5vw,46px);line-height:1.08;letter-spacing:-.02em;margin:8px 0 10px}
+h2{font-size:clamp(21px,3vw,27px);margin:36px 0 6px;line-height:1.2}h3{font-size:18px;margin:22px 0 4px}
+p,li{color:#d3d8da}.lede{font-size:18px;color:var(--mut)}.meta{font-size:13px;color:var(--mut)}
+.disc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--mut)}
+.cta{display:block;text-decoration:none;border-radius:14px;padding:18px;margin:24px 0;color:var(--ink)}
+.cta b{display:block;font-size:19px}.cta span{color:#cfd4d6;font-size:14px}
+.cta.red{background:linear-gradient(180deg,#3a1b18,var(--panel));border:2px solid var(--red)}.cta.red b{color:var(--red)}
+.cta.gold{background:linear-gradient(180deg,#2A2312,#16140F);border:1px solid #5a4a20}.cta.gold b{color:var(--gold)}
+.buy{display:inline-block;background:var(--gold);color:#141006;text-decoration:none;font-weight:700;border-radius:9px;padding:8px 13px;font-size:14px;margin:4px 6px 4px 0}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px;margin-top:16px}
+.card{display:block;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;color:var(--ink)}.card:hover{border-color:var(--red)}
+.card b{font-size:18px;display:block}.card span{color:var(--mut);font-size:14px}
+footer{margin-top:40px;color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-top:18px}
+</style></head>
+<body><div class="w">
+<div class="k">TAKEKASH BLOG</div><h1>How to make Twitch panels and overlays look pro on a budget</h1><p class="meta">By TakeKash Gaming · December 22, 2026</p>
+<p class="lede">You don't need a $90 overlay pack to look pro on Twitch. You need clean panels that answer viewer questions fast, and an overlay that stays out of the way of the game. Here's how I'd do both for free, with tools you already have.</p>
+<div data-ad-slot="guides_top"></div>
+<h2>What "pro" actually means to a viewer</h2>
+<p>A new viewer gives your channel a few seconds. They look at the game, your face cam if you have one, and the chat. If they stick around, they scroll down to see who you are and when you're live next.</p>
+<p>That's the whole job. A pro look is not fancy animation. It's three things:</p>
+<ul><li><b>Nothing covers the game.</b> The minimap, killfeed, ammo count and score need to be visible.</li>
+<li><b>Everything matches.</b> Two colors and one font across panels, overlay and scenes.</li>
+<li><b>Everything is readable on a phone.</b> A lot of people find you on mobile. Tiny text and busy backgrounds disappear on a small screen.</li></ul>
+<p>If you get those right, a simple setup looks better than an expensive one that hides half the screen.</p>
+<h2>Pick your look in five minutes</h2>
+<p>Before you make anything, decide on a mini brand and stick to it:</p>
+<ul><li><b>One main color and one accent.</b> Dark background plus one bright color reads well on stream and on phones.</li>
+<li><b>One bold font for headings.</b> Use plain, thick letters. Thin script fonts look cool on a desktop and turn to mush on a phone.</li>
+<li><b>Your channel name, written the same way everywhere.</b> Same caps, same spelling as your socials.</li></ul>
+<p>Write these down. Every panel, scene and thumbnail you make later should use them. That consistency is most of what makes a small channel look "established."</p>
+<h2>The panels you actually need</h2>
+<p>Panels sit in a narrow column under your stream. Most viewers skim them, so fewer and clearer beats a wall of twelve. Start with these:</p>
+<ul><li><b>About me.</b> Two or three short lines: what you play, what the vibe is, where you're from if you want. "Warzone and Apex, chill but competitive, family-friendly chat" tells people more than a long story.</li>
+<li><b>Schedule.</b> Days and times with your time zone. Also fill in the schedule on your Twitch channel. If your schedule changes, update both the same day.</li>
+<li><b>Socials.</b> Where your clips live: TikTok, YouTube, Discord. Link each one in the panel's link field so a tap takes people straight there.</li>
+<li><b>Rules.</b> Three or four lines. Short rules get read. Long ones get ignored.</li>
+<li><b>Setup or gear.</b> Viewers always ask what headset or controller you use. A gear panel answers it once, and you can link to a gear page.</li>
+<li><b>Support (optional).</b> A tip or merch link if you have one. Keep the wording low-pressure.</li></ul>
+<p>Put the most useful panels first. For most small channels that's About, Schedule and Socials.</p>
+<h2>Making panels for free</h2>
+<p>A panel is just a short header image plus text and a link underneath. The header only needs one or two words, like SCHEDULE or SOCIALS, in your font and colors.</p>
+<p>The fastest route is our <a href="/tools/twitch-panels">free Twitch panel maker</a>. Type one panel name per line, pick your background, accent and text colors, and download the set. The images come out at 640×200, which is a 320×100 panel at double size so they stay sharp on phones. No sign-up, and no watermark on the panel face.</p>
+<p>A few rules that keep panels clean:</p>
+<ul><li><b>Header words in the image, details in the text box.</b> Schedule times change. Text is quicker to update than a new image.</li>
+<li><b>Same style on every panel.</b> Make the whole set in one go so the colors and layout line up.</li>
+<li><b>Check it on your phone.</b> Open your channel in the Twitch app and scroll. If you have to squint, make the text bigger or shorter.</li></ul>
+<h2>An overlay that doesn't fight the game</h2>
+<p>For shooters like Warzone and Apex, the game's own HUD is busy already. Your overlay should add almost nothing on top of it. Here's what I'd keep:</p>
+<ul><li><b>Face cam</b> in a corner where the game shows the least info. Play a match, take a screenshot, and look for the emptiest corner. Don't guess.</li>
+<li><b>A small name or socials bar</b> along one edge. One line, your accent color, nothing that moves.</li>
+<li><b>Alerts</b> for follows and subs that pop up briefly and get out of the way.</li></ul>
+<p>Skip the big frames, the scrolling tickers and the always-on chat box over gameplay. Viewers on Twitch already see chat next to the stream. Putting it on screen too mostly covers the game.</p>
+<p>Our <a href="/tools/stream-overlay">free stream overlay maker</a> lets you drag webcam, chat, alert and text boxes onto a 1920×1080 canvas, then download it as one HTML file. Nothing gets uploaded.</p>
+<h2>Adding it in OBS</h2>
+<p>An HTML overlay goes into OBS as a <b>Browser Source</b>. According to OBS's own knowledge base, a Browser Source can load a page from your computer if you turn on its <b>Local file</b> option, and its default CSS makes the page background transparent, so only your overlay shows over the game.</p>
+<p>One thing that trips people up: the Browser Source defaults to 800×600. Set the width and height to match your overlay canvas (1920×1080 for ours), or it will look squished or cut off. Put the overlay source above your game capture in the source list so it draws on top.</p>
+<p>While you're in OBS, check your output is dialed in too. A sharp overlay on a blurry stream still looks rough. My <a href="/blog/best-obs-settings-for-warzone">OBS settings for Warzone</a> post covers encoder, bitrate and resolution.</p>
+<h2>Don't forget the extra scenes</h2>
+<p>Three simple scenes make a stream feel planned:</p>
+<ul><li><b>Starting soon:</b> your name, your accent color, maybe music. Gives early viewers something to see while you set up.</li>
+<li><b>Be right back:</b> same look, different text. Mute your mic on this scene.</li>
+<li><b>Ending:</b> thank people and show where your clips live and when you're back.</li></ul>
+<p>All three can be one image with different text. Make them in the same colors as your panels and you're done.</p>
+<h2>Where to spend money later</h2>
+<p>Free tools get you a clean, matching channel. Spend money only once you know what you need. For most small streamers that order is: audio first, then lighting, then custom graphics. My <a href="/guides/streaming-setup-on-a-budget">streaming setup on a budget</a> guide walks through the gear side. For a checklist of channel basics, grab the <a href="/growth-kit?utm_source=blog">free growth kit</a>.</p>
+<p>Once your channel looks right, the next job is getting people to it. That's where clips come in.</p>
+<a class="cta red" href="/clip-studio#club"><b>Want your streams clipped for you? From $5/mo →</b><span>Clip Club cuts captioned, vertical clips from your streams every week. Your first 3 clips are free.</span></a>
+<h2>Quick checklist</h2>
+<ul><li>Two colors and one bold font, written down.</li>
+<li>About, Schedule and Socials panels first, all in the same style.</li>
+<li>Schedule in a panel and on your Twitch schedule.</li>
+<li>Face cam in the emptiest corner, nothing over the HUD.</li>
+<li>Overlay Browser Source sized to its canvas, above the game.</li>
+<li>Starting soon, BRB and ending scenes that match.</li>
+<li>Everything checked on your phone.</li></ul>
+<h2>Keep reading</h2>
+<div class="g">
+<a class="card" href="/blog/best-obs-settings-for-warzone"><b>Best OBS settings for streaming Warzone (2026)</b><span>The OBS settings that matter for streaming Warzone on Twitch: encoder, bitrate by upload speed, keyframes, scaling, Enhanced Broadcasting and lag fixes.</span></a>
+<a class="card" href="/blog/multistream-twitch-youtube-tiktok"><b>How to stream to Twitch, YouTube and TikTok at the same time</b><span>How to multistream to Twitch, YouTube and TikTok: eligibility checks, the three setup options, and the Twitch chat rules that still apply.</span></a>
+<a class="card" href="/blog/make-money-streaming-before-affiliate"><b>Ways small streamers make money (before and after Affiliate)</b><span>Realistic ways small streamers earn: Twitch payouts, YouTube, short-form clips, affiliate links, sponsorships and selling services, and which to start first.</span></a>
+</div>
+<footer>Steals &amp; Deals and TakeKash Gaming are part of TakeKash. Some links are affiliate links; we may earn a small commission at no extra cost to you.<span id="aa"></span> <a href="/blog">Blog</a> · <a href="/guides">Guides</a> · <a href="/deals">Gear deals</a> · <a href="/shop">Shop</a> · <a href="/watch">Watch</a></footer>
+</div>
+<script>
+(function(){var tag=(window.TK_CONFIG||{}).amazonTag||"";if(tag)document.getElementById("aa").textContent=" As an Amazon Associate we earn from qualifying purchases.";
+[].forEach.call(document.querySelectorAll("a[data-q]"),function(a){var u="https://www.amazon.com/s?k="+encodeURIComponent(a.getAttribute("data-q"))+"&s=review-rank";var m=a.getAttribute("data-max");if(m)u+="&rh=p_36%3A-"+m;if(tag)u+="&tag="+encodeURIComponent(tag);a.href=u;a.rel="sponsored noopener";a.target="_blank"});})();
+</script>
+<script src="/eco.js" defer></script>
+</body></html>
