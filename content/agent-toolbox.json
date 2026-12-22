@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21",
+ "updated": "2026-12-22",
  "tools": [
   {
    "id": "call-brief",
@@ -117,9 +117,10 @@
    "id": "mem0",
    "name": "Mem0 / Supermemory (agent memory)",
    "repo": "github.com/mem0ai/mem0",
-   "kind": "ready",
-   "where": "Railway",
-   "use": "Gives agents memory of customers and past work between runs."
+   "kind": "built-in",
+   "where": "Your Mac (Kash Bots kit)",
+   "use": "Gives agents memory of customers and past work between runs.",
+   "note": "Memories live in ~/kashbots/data/memory and use free local embeddings, no cloud. Add with: kashbots memory add \"text\"; search with: kashbots memory ask \"question\". First run downloads a small embedding model."
   },
   {
    "id": "ollama",
@@ -134,9 +135,10 @@
    "id": "n8n",
    "name": "n8n workflows",
    "repo": "github.com/n8n-io/n8n",
-   "kind": "ready",
-   "where": "Cloud",
-   "use": "Visual automations between apps; only where the site's own scheduler can't do the job."
+   "kind": "built-in",
+   "where": "Your Mac (Kash Bots kit)",
+   "use": "Visual automations between apps; only where the site's own scheduler can't do the job.",
+   "note": "Runs only on your Mac at 127.0.0.1:5678 with its own login. Start it with: kashbots n8n."
   },
   {
    "id": "awesome-claude-skills",

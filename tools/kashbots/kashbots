@@ -21,6 +21,8 @@ case "${1:-help}" in
   scout)   shift; $RUN /opt/venvs/crew/bin/python scout.py "$@" ;;
   read)    shift; $RUN /opt/venvs/crew/bin/markitdown "/kb/data/$1" ;;   # kashbots read file.pdf  (file in ~/kashbots/data)
   video)   shift; $RUN sh -c "cd /kb/data/${1:-video} && hyperframes render" ;;   # kashbots video myfolder  (a HyperFrames project in ~/kashbots/data)
+  memory)  shift; $RUN /opt/venvs/crew/bin/python memory.py "$@" ;;   # kashbots memory add "text" | ask "question" | list  (kept in ~/kashbots/data/memory)
+  n8n)     $DC --profile tools up -d n8n && echo "n8n is at http://127.0.0.1:5678 (first visit: make the owner login there; runs only on this Mac)" ;;
   runner)  shift; $RUN /opt/venvs/runner/bin/python runner.py "$*" ;;
   builder) shift; name="$1"; shift
            $RUN /opt/venvs/crew/bin/python -c "import kash,sys; print(kash.builder_build_site.run(project=sys.argv[1], brief=sys.argv[2]))" "$name" "$*" ;;
