@@ -269,3 +269,10 @@ Final decisions only, newest first. One line each: date, decision, why.
 - Why drafts: TikTok requires the creator to choose and confirm each public post, and the production app is not approved yet (rejected 2026-12-21: the demo video did not show the site). The sandbox app allows user.info.basic, video.publish and video.upload for @takekashgaming.
 - Limits: at most 4 automatic drafts in 24 hours (TikTok stops at 5 unfinished). TikTok takes no caption with a draft, so /post lists each caption with a copy button.
 - One step for the owner: disconnect and connect TikTok once to grant the draft permission.
+
+## 2026-12-23: TikTok posting on /post is open to any creator
+- Why: TikTok's Content Sharing Guidelines refuse tools that only upload to your own or your team's accounts, and the app review guidelines refuse private-use apps. The old /post page was owner-only, so a new demo video alone would have been rejected again.
+- Any creator logs in with TikTok, picks a video from their device (MP4/MOV, 95 MB), then Direct Posts it or sends it to their own drafts. The copy sits in the container temp folder (never the data volume or /clips/) and is deleted after sending, on disconnect, or after 1 hour.
+- /post looks the same to everyone. The owner opens the desk (clips, other networks, auto-post, drafts list) once per browser with takekash.com/post/?desk=1.
+- Owner-only stays owner-only: TakeKash's clips, the other six networks, auto-post, SEO rules, unattended drafts. (Before this change any logged-in TikTok account could post or preview a TakeKash clip by name; that is closed.)
+- Login always shows TikTok's permission screen (disable_auto_auth=1); Disconnect revokes a creator's grant on TikTok's side.

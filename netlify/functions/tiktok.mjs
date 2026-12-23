@@ -1,10 +1,12 @@
 // /api/tiktok/* — Post to TikTok from takekash.com (Login Kit + Direct Post). See lib/tiktok.cjs.
+// Any creator posts their own uploaded video to their own account (lib/ttupload.cjs); TakeKash's own clips stay owner-only.
 import fs from "fs"; import path from "path"; import { createRequire } from "module";
 import { getStore } from "@netlify/blobs";
-const req2 = createRequire(import.meta.url), T = req2("../../lib/tiktok.cjs"), TT = req2("../../lib/ttdrafts.cjs"), PB = req2("../../lib/playbook.cjs");
+const req2 = createRequire(import.meta.url), T = req2("../../lib/tiktok.cjs"), TT = req2("../../lib/ttdrafts.cjs"), PB = req2("../../lib/playbook.cjs"), U = req2("../../lib/ttupload.cjs");
 const json = (o, status = 200, extra = {}) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...extra } });
 const env = () => ({ ...process.env, TIKTOK_CLIENT_KEY: process.env.TIKTOK_CLIENT_KEY || "awmxxmojgt8r931f" });
 const configured = () => !!process.env.TIKTOK_CLIENT_SECRET;
+const CHOOSE_AGAIN = "Choose your video again: uploads are only kept for an hour.";
 
 async function liveToken(s) {
   if (s.tokens.expires_at > Date.now()) return s.tokens.access_token;
@@ -34,35 +36,57 @@ export default async (req) => {
       const creator = await T.creatorInfo(fetch, tokens.access_token);
       T.put(id, { ...s, state: null, tokens, owner: T.isOwner(creator.creator_username) }); return back("");
     }
-    if (p === "/api/tiktok/logout") { if (id) T.drop(id); return json({ ok: true }, 200, { "set-cookie": T.cookie("x".repeat(24), 0) }); }
+    if (p === "/api/tiktok/logout") {
+      // Creators: revoke on TikTok too. The owner's grant is shared with unattended drafts, so only this login is dropped.
+      if (s && s.tokens && !s.owner) await T.revoke(fetch, env(), s.tokens.access_token).catch(() => false);
+      if (id) { U.dropSession(id); T.drop(id); }
+      return json({ ok: true }, 200, { "set-cookie": T.cookie("x".repeat(24), 0) });
+    }
     if (!s || !s.tokens) return json({ connected: false, configured: configured() }, p === "/api/tiktok/me" ? 200 : 401);
     const token = await liveToken(s);
 
     if (p === "/api/tiktok/me") {  // (owner flag set at login)   // fresh creator info every time the posting page renders (guideline)
       const c = await T.creatorInfo(fetch, token); s.creator = c;
-      return json({ connected: true, creator: c, owner: T.isOwner(c.creator_username), drafts: T.hasScope(s.tokens, "video.upload"), clips: T.isOwner(c.creator_username) ? clips() : [] });
+      return json({ connected: true, creator: c, owner: T.isOwner(c.creator_username), drafts: T.hasScope(s.tokens, "video.upload"), clips: T.isOwner(c.creator_username) ? clips() : [], maxUploadMb: U.MAX / 1048576 });
     }
     if (p === "/api/tiktok/clip") {
+      if (!s.owner) return json({ error: "Owner only" }, 403);
       const name = T.clipName(url.searchParams.get("u")), file = name && path.join(T.clipDir(), name);
       if (!file || !fs.existsSync(file)) return json({ error: "That clip link wasn't found. Clip links last 21 days." }, 404);
       return json({ name, url: `https://takekash.com/clips/${name}`, seconds: T.mp4Duration(file) });
     }
     if (p === "/api/tiktok/post" && req.method === "POST") {
-      const body = await req.json().catch(() => ({})), name = T.clipName(body.clip), file = name && path.join(T.clipDir(), name);
+      const body = await req.json().catch(() => ({}));
+      const up = body.upload ? U.get(id, body.upload) : null;
+      if (body.upload && !up) return json({ errors: [CHOOSE_AGAIN], code: "upload_gone" }, 400);
+      if (!up && !s.owner) return json({ errors: ["Choose a video from your device"] }, 403);
+      const name = up ? null : T.clipName(body.clip), file = up ? up.file : name && path.join(T.clipDir(), name);
       if (!file || !fs.existsSync(file)) return json({ errors: ["Pick a clip to post"] }, 400);
       const creator = await T.creatorInfo(fetch, token), errors = T.validatePost(body, creator, T.mp4Duration(file));
       if (errors.length) return json({ errors }, 400);
       if (s.busy) return json({ errors: ["A post is already uploading. Wait for it to finish."] }, 429);
-      s.busy = true; try { return json({ publish_id: await T.directPost(fetch, token, file, body), source: T.pullEnabled() ? "PULL_FROM_URL" : "FILE_UPLOAD" }); } finally { s.busy = false; }
+      s.busy = true;
+      try {   // an uploaded video is never pulled by URL: it has no URL
+        const publish_id = up ? await T.directPost(fetch, token, file, body, {}, up.type) : await T.directPost(fetch, token, file, body);
+        if (up) U.drop(body.upload);
+        return json({ publish_id, source: !up && T.pullEnabled() ? "PULL_FROM_URL" : "FILE_UPLOAD" });
+      } finally { s.busy = false; }
     }
     if (p === "/api/tiktok/drafts") {
       if (!s.owner) return json({ errors: ["Owner only"] }, 403);
       return json({ on: TT.ready(), ...(await TT.summary(getStore("social"))) });
     }
-    if (p === "/api/tiktok/draft" && req.method === "POST") {   // owner: put one clip in the TikTok inbox as a draft
-      if (!s.owner) return json({ errors: ["Owner only"] }, 403);
+    if (p === "/api/tiktok/draft" && req.method === "POST") {   // send one video to the creator's TikTok inbox as a draft
       if (!T.hasScope(s.tokens, "video.upload")) return json({ errors: ["Press Disconnect on TikTok, then Connect again, to turn on drafts."] }, 409);
-      const body = await req.json().catch(() => ({})), name = T.clipName(body.clip), file = name && path.join(T.clipDir(), name);
+      const body = await req.json().catch(() => ({}));
+      if (body.upload) {   // the creator's own upload
+        const up = U.get(id, body.upload);
+        if (!up) return json({ errors: [CHOOSE_AGAIN], code: "upload_gone" }, 400);
+        if (s.busy) return json({ errors: ["A post is already uploading. Wait for it to finish."] }, 429);
+        s.busy = true; try { const publish_id = await T.inboxUpload(fetch, token, up.file, {}, up.type); U.drop(body.upload); return json({ publish_id }); } finally { s.busy = false; }
+      }
+      if (!s.owner) return json({ errors: ["Choose a video from your device"] }, 403);
+      const name = T.clipName(body.clip), file = name && path.join(T.clipDir(), name);
       if (!file || !fs.existsSync(file)) return json({ errors: ["Pick a clip to send"] }, 400);
       const title = String(body.title || "").trim().slice(0, 200) || name.replace(/\.mp4$/i, "").replace(/[._-]+/g, " ");
       const caption = String(body.caption || "").trim().slice(0, 2200) || PB.compose("tiktok", { key: name, title, file: name }, await PB.load(getStore("social"))).text;
