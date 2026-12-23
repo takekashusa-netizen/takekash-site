@@ -114,6 +114,7 @@ function pruneClips() {
 // Run before anything else writes at boot, so a full volume can never keep the site in a crash loop.
 try { pruneClips(); console.log(`clips: ${clipList().length} kept, ${Math.round(freeBytes() / 1048576)} MB free`); } catch (e) { console.error("clip prune failed", e); }
 function macBeat() { try { fs.writeFileSync(path.join(process.env.DATA_DIR || "/data", "mac-heartbeat.json"), JSON.stringify({ at: new Date().toISOString() })); } catch {} }   // the Mac uploader's hourly call = proof it is awake
+const creatorUpload = require("../lib/ttupload.cjs");   // a TikTok creator's own video, streamed to the temp folder
 async function handleClip(req, res, url) {
   const host = `https://${req.headers.host || "takekash.com"}`;
   if (url.pathname === "/clips/" || url.pathname === "/clips") {
@@ -166,6 +167,12 @@ const httpServer = http.createServer(async (req, res) => {
     if (/^www\./i.test(req.headers.host || "")) { res.writeHead(301, { location: `https://${req.headers.host.replace(/^www\./i, "")}${url.pathname}${url.search}`, ...SECURITY }); return res.end(); }
     if (url.pathname === "/clips" || url.pathname.startsWith("/clips/")) { if (url.pathname === "/clips" || url.pathname === "/clips/" || CLIP_RE.test(url.pathname)) return await handleClip(req, res, url); res.writeHead(404, SECURITY); return res.end(); }
     if (REDIRECTS[url.pathname]) { res.writeHead(301, { location: REDIRECTS[url.pathname] + url.search, ...SECURITY }); return res.end(); }  // keep ?query (e.g. ?error=login) through the redirect
+    if (url.pathname === "/api/tiktok/upload") {
+      if (req.method !== "PUT") { res.writeHead(405, SECURITY); return res.end(); }
+      const [status, body] = await creatorUpload.receive(req);
+      if (status >= 400) req.resume();   // drain what the browser is still sending so it can read the answer
+      res.writeHead(status, { "content-type": "application/json", "cache-control": "no-store", ...SECURITY }); return res.end(JSON.stringify(body));
+    }
     const fn = routes.get(url.pathname);
     if (fn) {
       const chunks = []; let size = 0;
