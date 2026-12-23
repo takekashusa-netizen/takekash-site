@@ -183,11 +183,14 @@
 <footer><a href="/privacy-policy">Privacy Policy</a> · <a href="/terms-of-service">Terms of Service</a> · <a href="/contact/">Contact</a> · © TakeKash</footer>
 <script>
 const $ = (id) => document.getElementById(id);
-let st = null, clip = null, busy = false, tt = null, canDraft = false, maxMb = 95;
+let st = null, clip = null, busy = false, tt = null, canDraft = false, maxMb = 95, desk = false;
 const MUC = '<a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener">Music Usage Confirmation</a>';
 const BCP = '<a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank" rel="noopener">Branded Content Policy</a>';
 const LABELS = { PUBLIC_TO_EVERYONE: "Everyone", MUTUAL_FOLLOW_FRIENDS: "Friends", FOLLOWER_OF_CREATOR: "Followers", SELF_ONLY: "Only me" };
 const q = new URLSearchParams(location.search);
+// The owner's desk is remembered on this browser once opened with ?desk=1 (?desk=0 closes it). Network logins come back to it.
+let wantDesk = q.get("desk") === "1" || !!q.get("missing") || (!!q.get("connected") && q.get("connected") !== "tiktok");
+try { if (q.get("desk") === "0") localStorage.removeItem("tk-desk"); else if (wantDesk) localStorage.setItem("tk-desk", "1"); else wantDesk = localStorage.getItem("tk-desk") === "1"; } catch {}
 const notice = { connected: (p) => `${p} connected.`, expired: "That login link expired. Please try again.", denied: "Access wasn't approved, so nothing was connected.", login: "Login didn't finish. Please try again.", scope: "Please allow posting permission so TakeKash can publish your videos." };
 if (q.get("missing")) show(`${q.get("connected")} is signed in but cannot post yet: Meta did not grant ${q.get("missing").replace(/[^a-z_,]/g, "").replaceAll(",", ", ")}. Press Disconnect, then Connect again and leave every permission switched on.`, false);
 else if (q.get("connected")) show(notice.connected(q.get("connected")), true);
@@ -196,11 +199,11 @@ function show(t, ok) { const m = $("msg"); m.style.display = "block"; m.innerHTM
 
 async function load() {
   const [r, t] = await Promise.all([fetch("/api/social/status", { credentials: "same-origin" }), fetch("/api/tiktok/me", { credentials: "same-origin" }).catch(() => null)]);
-  st = await r.json(); const td = t ? await t.json().catch(() => ({})) : {};
+  st = await r.json(); desk = !!st.owner && wantDesk; const td = t ? await t.json().catch(() => ({})) : {};
   tt = td.connected ? td.creator : null; canDraft = !!td.drafts; if (td.maxUploadMb) $("maxmb").textContent = maxMb = td.maxUploadMb;
   $("plats").innerHTML = "";
   for (const p of st.platforms) {
-    if (p.id === "tiktok" || !st.owner) continue;
+    if (p.id === "tiktok" || !desk) continue;
     const d = document.createElement("div"); d.className = "plat" + (p.configured ? "" : " off");
     const action = !p.configured ? `<small>Not switched on yet</small>`
       : p.connected ? `<small>Connected as ${escapeHtml(p.label || "")}</small><a class="ghost" href="#" data-dc="${p.id}">Disconnect</a>`
@@ -219,9 +222,9 @@ async function load() {
     load();
   };
   $("loginNote").style.display = tt ? "none" : "block";
-  $("composer").style.display = tt || st.owner ? "block" : "none";
-  document.querySelectorAll(".ownerOnly").forEach((x) => (x.style.display = st.owner ? "block" : "none"));
-  if (!tt && !st.owner) { $("auto").style.display = $("drafts").style.display = "none"; return; }
+  $("composer").style.display = tt || desk ? "block" : "none";
+  document.querySelectorAll(".ownerOnly").forEach((x) => (x.style.display = desk ? "block" : "none"));
+  if (!tt && !desk) { $("auto").style.display = $("drafts").style.display = "none"; return; }
   $("targets").innerHTML = "";
   { const l = document.createElement("label"); const ok = tt && tt.can_post !== false; l.className = "chk" + (ok ? "" : " off");
     l.innerHTML = `<input type="checkbox" value="tiktok" ${ok ? "" : "disabled"} /> TikTok`; $("targets").appendChild(l); }
@@ -247,7 +250,7 @@ async function load() {
   }
   $("targets").onchange = render; render();
   $("draft").style.display = tt ? "inline-block" : "none";
-  if (st.owner) { $("auto").style.display = "block"; autoLoad(); draftsLoad(); } else $("auto").style.display = $("drafts").style.display = "none";
+  if (desk) { $("auto").style.display = "block"; autoLoad(); draftsLoad(); } else $("auto").style.display = $("drafts").style.display = "none";
 }
 
 // ---- auto-post and SEO rules ----
@@ -330,7 +333,7 @@ async function send(path, fields) {
   c.upload = null; return d;
 }
 // Which networks the Post button goes to: creators and device videos are TikTok only.
-const picked = () => (!st.owner || (clip && clip.file) ? ["tiktok"] : [...document.querySelectorAll("#targets input:checked")].map((x) => x.value));
+const picked = () => (!desk || (clip && clip.file) ? ["tiktok"] : [...document.querySelectorAll("#targets input:checked")].map((x) => x.value));
 $("link").addEventListener("change", async () => {
   $("errs").textContent = ""; const u = $("link").value.trim(); if (!u) return;
   const m = u.match(/\/clips\/([^/?#]+\.mp4)$/); if (!m) { $("errs").textContent = "Paste a takekash.com/clips/ link."; return; }
@@ -340,7 +343,7 @@ function render() {
   if (!st) return;
   const local = !!(clip && clip.file);
   $("targets").style.display = local ? "none" : "";
-  $("filenote").style.display = local && st.owner ? "block" : "none";
+  $("filenote").style.display = local && desk ? "block" : "none";
   const sel = picked();
   const x = sel.includes("x") ? ((($("text").value || $("title").value) || "").length) : 0;
   const onTT = sel.includes("tiktok"); $("tt").style.display = onTT ? "block" : "none";
@@ -359,7 +362,7 @@ function render() {
   if (discMissing && !msg) msg = "You need to indicate if your content promotes yourself, a third party, or both.";
   $("errs").textContent = msg;
   $("draft").disabled = busy || !clip;
-  const needTitle = st.owner && !local;
+  const needTitle = desk && !local;
   $("go").textContent = sel.every((p) => p === "tiktok") ? "Post to TikTok" : "Post to selected";
   $("go").disabled = busy || !clip || !sel.length || (needTitle && !$("title").value.trim()) || x > 280 || (onTT && (!tt || tt.can_post === false || !$("ttprivacy").value || tooLong || discMissing));
 }
@@ -372,7 +375,7 @@ $("go").onclick = async () => {
   const line = (x) => `<div>${x.ok ? `<span class="ok">✓</span> ${x.platform}` + (x.url ? ` · <a href="${x.url}" target="_blank" rel="noopener">view</a>` : "") + (x.note ? ` <span class="note" id="${x.id || ""}">${x.note}</span>` : "") : `<span class="err">✗</span> ${x.platform}: ${escapeHtml(x.error || "failed")}`}</div>`;
   const jobs = [];
   if (all.includes("tiktok")) jobs.push((async () => {
-    const body = { title: $("text").value || (st.owner ? $("title").value : ""), privacy_level: $("ttprivacy").value, allow_comment: $("comment").checked, allow_duet: $("duet").checked, allow_stitch: $("stitch").checked,
+    const body = { title: $("text").value || (desk ? $("title").value : ""), privacy_level: $("ttprivacy").value, allow_comment: $("comment").checked, allow_duet: $("duet").checked, allow_stitch: $("stitch").checked,
       disclose: $("disclose").checked, brand_organic: $("yourbrand").checked, brand_content: $("branded").checked, consent: true };
     try {
       const d = await send("/api/tiktok/post", body);
@@ -399,7 +402,7 @@ $("draft").onclick = async () => {
   try {
     const d = await send("/api/tiktok/draft", { title: $("title").value, caption: $("text").value });
     $("res").innerHTML = '<div><span class="ok">✓</span> TikTok <span class="note" id="ttst">Status: uploading</span></div>';
-    poll(d.publish_id, 0); if (st.owner) draftsLoad();
+    poll(d.publish_id, 0); if (desk) draftsLoad();
   } catch (e) { $("res").innerHTML = ""; $("errs").textContent = e.message; }
   busy = false; render();
 };
