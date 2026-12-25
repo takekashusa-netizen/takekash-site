@@ -13,7 +13,11 @@ const walk = (d) => fs.readdirSync(root + d, { withFileTypes: true }).flatMap((e
 
 test("no served or posted file uses the old brand", () => {
   const bad = walk("").filter((f) => /\.(html|js|mjs|cjs|json|txt|xml|css|svg|webmanifest)$/.test(f) && !ALLOW.test(f))
-    .filter((f) => /gtax[ _-]?zombies/i.test(f + "\n" + fs.readFileSync(root + f, "utf8")));
+    .filter((f) => {
+      const s = f + "\n" + fs.readFileSync(root + f, "utf8");
+      // Also look with tags removed, so a name split across elements (Gtax<b>Zombies</b>) is caught.
+      return /gtax[ _-]?zombies/i.test(s) || /gtax[ _-]?zombies/i.test(s.replace(/<\/?(b|i|em|strong|span)\b[^>]*>/gi, ""));
+    });
   assert.deepEqual(bad, []);
 });
 
