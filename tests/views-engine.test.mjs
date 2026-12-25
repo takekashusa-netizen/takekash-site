@@ -22,11 +22,11 @@ test("hours learned from views come first", () => {
 });
 test("clips spread across accounts and record meta for learning", async () => {
   const store = mem(), now = new Date("2026-12-05T09:00:00Z");
-  await store.setJSON("config:accounts", ["gtaxzombies", "wzclips.daily", "takekashgaming"]);
+  await store.setJSON("config:accounts", ["kashclips", "wzclips.daily", "takekashgaming"]);
   const clips = [1, 2, 3, 4, 5, 6].map((i) => ({ contentId: `c${i}`, mediaUrl: `https://b.example/c${i}.mp4`, title: "Warzone win" }));
   const r = await A.schedule(store, clips, now, { rand: () => 0.5 });
   assert.equal(r.scheduled.length, 6);
-  assert.deepEqual(new Set(r.scheduled.map((x) => x.account)), new Set(["gtaxzombies", "wzclips.daily", "takekashgaming"]));
+  assert.deepEqual(new Set(r.scheduled.map((x) => x.account)), new Set(["kashclips", "wzclips.daily", "takekashgaming"]));
   const meta = await store.get(`meta:${r.scheduled[0].id}`); assert.equal(meta.topic, "warzone"); assert.ok(Number.isInteger(meta.hour));
   const claimed = await S.claimDue(store, { claim: false, now: new Date("2026-12-20T00:00:00Z") });
   assert.ok(claimed.every((p) => p.account));
@@ -56,7 +56,7 @@ test("allegation-framed clips are held for review and never scheduled", async ()
   assert.equal(VE.compose({ title: "Rapper charged with assault" }, [], () => 0).review, true);
   assert.equal(VE.compose({ title: "Warzone clutch" }, [], () => 0).review, false);
   const store = mem(), now = new Date("2026-12-05T09:00:00Z");
-  await store.setJSON("config:accounts", ["gtaxzombies"]);
+  await store.setJSON("config:accounts", ["takekashgaming"]);
   const clips = [{ contentId: "L1", mediaUrl: "https://b.example/l1.mp4", title: "Rapper charged with assault" },
     { contentId: "W1", mediaUrl: "https://b.example/w1.mp4", title: "Warzone clutch" }];
   const r = await A.schedule(store, clips, now, { rand: () => 0.5 });

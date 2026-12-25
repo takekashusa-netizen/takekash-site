@@ -10,7 +10,7 @@
     { k: "business", href: "/business", label: "Business", t: "For businesses & professionals", d: "Clips for professionals, churches, public meetings, webinars and events, plus AI agents from $100 a month.",
       m: /^\/(business|pros|agents|kashtown|town|talk|keynote-clips|webinar-clips|podcast-clips|conference-clips|course-clips|meeting-clips|sermon-clips|events|build|brands|press|contact)(\/|$)/ },
     { k: "shop", href: "/shop", label: "Shop", t: "Shop TakeKash", d: "Clips, overlays, SEO tools, prompt packs and AI agents, all in one place.", m: /^\/(shop|store|ebooks|deals|plans)(\/|$)/ },
-    { k: "watch", href: "/watch", label: "Watch", t: "Watch GtaxZombies", d: "Live Warzone, Apex, 2K and MW4, plus the clips that made it to TikTok and YouTube.", m: /^\/watch(\/|$)/ },
+    { k: "watch", href: "/watch", label: "Watch", t: "Watch TakeKash Gaming", d: "Live Warzone, Apex, 2K and MW4, plus the clips that made it to TikTok and YouTube.", m: /^\/watch(\/|$)/ },
     { k: "guides", href: "/guides", label: "Learn", t: "Guides & blog", d: "Gear guides, growth playbooks and title ideas to grow your stream from zero.", m: /^\/(guides|blog)(\/|$)/ }
   ];
   var path = location.pathname.replace(/\/+$/, "") || "/";
