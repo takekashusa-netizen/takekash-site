@@ -91,6 +91,7 @@ const SECURITY = { "x-site-version": VERSION, "x-content-type-options": "nosniff
 const CLIP_DIR = path.join(process.env.DATA_DIR || "/data", "clips");
 const CLIP_RE = /^\/clips\/([A-Za-z0-9][A-Za-z0-9._-]{0,119}\.mp4)$/;
 const CLIP_MAX = 200 * 1024 * 1024, CLIP_BUDGET = 420 * 1024 * 1024, CLIP_TTL = 21 * 864e5;
+const clipStore = require("../lib/clipstore.cjs"), CS = clipStore.config();   // CLIP_STORE=bucket: clips live in the bucket, not on the volume
 function clipAuth(req) {
   const want = process.env.CLIP_UPLOAD_TOKEN || "", got = String(req.headers.authorization || "").replace(/^Bearer /, "");
   if (want.length < 24 || got.length !== want.length) return false;
@@ -109,14 +110,17 @@ function pruneClips() {
   const now = Date.now(); let files = clipList();
   for (const f of files) if (now - f.mtime > CLIP_TTL) fs.rmSync(path.join(CLIP_DIR, f.name), { force: true });
   files = clipList().sort((a, b) => a.mtime - b.mtime); let total = files.reduce((t, f) => t + f.size, 0);
-  while ((total > CLIP_BUDGET || freeBytes() < CLIP_RESERVE) && files.length) { const f = files.shift(); fs.rmSync(path.join(CLIP_DIR, f.name), { force: true }); total -= f.size; }
+  const strict = !CS || CS.ok === false;   // bucket mode: the volume only keeps a small floor free; if the bucket is down, the normal limits apply
+  while ((total > (strict ? CLIP_BUDGET : Infinity) || freeBytes() < (strict ? CLIP_RESERVE : 20 * 1048576)) && files.length) { const f = files.shift(); fs.rmSync(path.join(CLIP_DIR, f.name), { force: true }); total -= f.size; }
 }
 // Run before anything else writes at boot, so a full volume can never keep the site in a crash loop.
 try { pruneClips(); console.log(`clips: ${clipList().length} kept, ${Math.round(freeBytes() / 1048576)} MB free`); } catch (e) { console.error("clip prune failed", e); }
+if (CS) clipStore.start(CS, { dir: CLIP_DIR }).catch((e) => console.error("clip bucket start failed", e));
 function macBeat() { try { fs.writeFileSync(path.join(process.env.DATA_DIR || "/data", "mac-heartbeat.json"), JSON.stringify({ at: new Date().toISOString() })); } catch {} }   // the Mac uploader's hourly call = proof it is awake
 const creatorUpload = require("../lib/ttupload.cjs");   // a TikTok creator's own video, streamed to the temp folder
 async function handleClip(req, res, url) {
   const host = `https://${req.headers.host || "takekash.com"}`;
+  if (CS && await clipStore.handle(CS, req, res, url, { host, clipAuth, SECURITY, CLIP_RE, CLIP_MAX, localDir: CLIP_DIR, macBeat })) return;
   if (url.pathname === "/clips/" || url.pathname === "/clips") {
     if (req.method !== "GET" || !clipAuth(req)) { res.writeHead(401, SECURITY); return res.end(); }
     macBeat();
