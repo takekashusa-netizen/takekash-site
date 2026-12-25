@@ -2,6 +2,14 @@
 
 Final decisions only, newest first. One line each: date, decision, why.
 
+## 2026-12-25: Clips live in the storage bucket, not the 500 MB site volume
+- **Decision (owner):** keep the site running without hitting the 500 MB volume limit by moving the clip files out to the storage bucket (4 GB budget, 21-day keep), and shrinking the clips we make.
+- **Why:** the volume sat at about 432 of 500 MB and clip uploads to takekash.com were refused (507), which stalled the posting queue.
+- **Built:** lib/clipstore.cjs (bucket storage for clips: upload, download with Range, list, delete, trim by age and size, move old volume clips across at boot, safe fallback to the volume if the bucket is down; 14 tests), switched on with CLIP_STORE=bucket (PR #144). All 26 clips moved (353 MB); the volume dropped to about 63 MB used.
+- **Smaller clips:** the 26 NBA 2K Raquan Game 1 clips were re-encoded to about half size (119 MB instead of 239 MB, same 1080x1920 and length) in events_g1/vertical_small, and stage_raquan.sh now uploads from there.
+- **Visible status:** takekash.com/clips/status (PR #145) is one readable page showing where clips are stored, how many, space used and left, and where any one clip is (add ?name=clip.mp4). Clip downloads carry an x-clip-source header (bucket or volume). 5 tests.
+- **Left as is:** the safety reserve (60 MB) was not lowered, it was not needed. Do not remove CLIP_STORE: the moved clips exist only in the bucket.
+
 ## 2026-12-21: KashTown, the Kash Bots' neighborhood
 - **Decision (owner):** build our own town where each AI agent lives like a person in an American neighborhood, all-black look, set in Rancho Cucamonga, CA. Assignments are Task Force missions: the officers squad up, lace up and deploy until the task is complete, and the zombies (the GtaxZombies tie-in) get through only when work is blocked.
 - **Built:** lib/kashtown.cjs (deterministic town from the bots' real reports: houses, jobs, daily routine on Pacific time, ranks from finished steps, squads, zombie waves, outbreak contained), /api/town (owner sign-in or worker token only), /town page with a preview roster until you sign in, 9 tests, link from the Admin Hub's Kash Bots card.
