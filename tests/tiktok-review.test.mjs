@@ -15,5 +15,6 @@ test("post page shows TikTok's required consent and disclosure wording", () => {
 test("homepage never says TikTok posts are watermarked", () => {
   const h = read("index.html");
   assert.doesNotMatch(h, /Every clip carries a small/);
-  assert.match(h, /Clips we send to TikTok through its posting API go without it/);
+  assert.match(h, /Free-trial clips carry a small takekash\.com tag\. Clip Club and paid clips are clean\./);
+  assert.match(h, /exactly as you chose it, with nothing added/);
 });
