@@ -118,7 +118,8 @@
         "community",
         "discord"
       ],
-      "status": "todo"
+      "status": "done",
+      "slug": "discord-server-for-streamers"
     },
     {
       "title": "Streaming on a laptop: what actually works",
