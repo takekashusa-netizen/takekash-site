@@ -91,7 +91,7 @@ const SECURITY = { "x-site-version": VERSION, "x-content-type-options": "nosniff
 const CLIP_DIR = path.join(process.env.DATA_DIR || "/data", "clips");
 const CLIP_RE = /^\/clips\/([A-Za-z0-9][A-Za-z0-9._-]{0,119}\.mp4)$/;
 const CLIP_MAX = 200 * 1024 * 1024, CLIP_BUDGET = 420 * 1024 * 1024, CLIP_TTL = 21 * 864e5;
-const clipStore = require("../lib/clipstore.cjs"), CS = clipStore.config();   // CLIP_STORE=bucket: clips live in the bucket, not on the volume
+const clipStore = require("../lib/clipstore.cjs"), clipStatus = require("../lib/clipstatus.cjs"), CS = clipStore.config();   // CLIP_STORE=bucket: clips live in the bucket, not on the volume
 function clipAuth(req) {
   const want = process.env.CLIP_UPLOAD_TOKEN || "", got = String(req.headers.authorization || "").replace(/^Bearer /, "");
   if (want.length < 24 || got.length !== want.length) return false;
@@ -120,6 +120,8 @@ function macBeat() { try { fs.writeFileSync(path.join(process.env.DATA_DIR || "/
 const creatorUpload = require("../lib/ttupload.cjs");   // a TikTok creator's own video, streamed to the temp folder
 async function handleClip(req, res, url) {
   const host = `https://${req.headers.host || "takekash.com"}`;
+  if (url.pathname === "/clips/status") return clipStatus.respond(req, res, url, { store: clipStore, cfg: CS, volume: { dir: CLIP_DIR, list: clipList, free: freeBytes }, host, SECURITY, version: VERSION });
+  if (CS) res.setHeader("x-clip-source", CS.ok === true ? "bucket" : "volume");   // the volume code below overrides this when it serves the file
   if (CS && await clipStore.handle(CS, req, res, url, { host, clipAuth, SECURITY, CLIP_RE, CLIP_MAX, localDir: CLIP_DIR, macBeat })) return;
   if (url.pathname === "/clips/" || url.pathname === "/clips") {
     if (req.method !== "GET" || !clipAuth(req)) { res.writeHead(401, SECURITY); return res.end(); }
@@ -152,7 +154,7 @@ async function handleClip(req, res, url) {
   }
   if (!["GET", "HEAD"].includes(req.method)) { res.writeHead(405, SECURITY); return res.end(); }
   let st; try { st = fs.statSync(file); } catch { res.writeHead(404, SECURITY); return res.end(); }
-  const head = { "content-type": "video/mp4", "accept-ranges": "bytes", "cache-control": "public, max-age=86400", ...SECURITY };
+  const head = { "content-type": "video/mp4", "accept-ranges": "bytes", "cache-control": "public, max-age=86400", "x-clip-source": "volume", ...SECURITY };
   const m = String(req.headers.range || "").match(/^bytes=(\d*)-(\d*)$/);
   if (m && (m[1] || m[2])) {
     let start = m[1] ? +m[1] : Math.max(0, st.size - +m[2]), end = m[1] && m[2] ? Math.min(+m[2], st.size - 1) : st.size - 1;
@@ -169,7 +171,7 @@ const httpServer = http.createServer(async (req, res) => {
     const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
     // one canonical host: www.takekash.com -> takekash.com
     if (/^www\./i.test(req.headers.host || "")) { res.writeHead(301, { location: `https://${req.headers.host.replace(/^www\./i, "")}${url.pathname}${url.search}`, ...SECURITY }); return res.end(); }
-    if (url.pathname === "/clips" || url.pathname.startsWith("/clips/")) { if (url.pathname === "/clips" || url.pathname === "/clips/" || CLIP_RE.test(url.pathname)) return await handleClip(req, res, url); res.writeHead(404, SECURITY); return res.end(); }
+    if (url.pathname === "/clips" || url.pathname.startsWith("/clips/")) { if (url.pathname === "/clips" || url.pathname === "/clips/" || url.pathname === "/clips/status" || CLIP_RE.test(url.pathname)) return await handleClip(req, res, url); res.writeHead(404, SECURITY); return res.end(); }
     if (REDIRECTS[url.pathname]) { res.writeHead(301, { location: REDIRECTS[url.pathname] + url.search, ...SECURITY }); return res.end(); }  // keep ?query (e.g. ?error=login) through the redirect
     if (url.pathname === "/api/tiktok/upload") {
       if (req.method !== "PUT") { res.writeHead(405, SECURITY); return res.end(); }
