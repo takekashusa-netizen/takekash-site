@@ -354,13 +354,14 @@ function render() {
   let msg = x > 280 ? `X posts are capped at 280 characters (${x} now).` : "";
   if (disc && bc && $("ttprivacy").value === "SELF_ONLY") { $("ttprivacy").value = ""; msg = "Branded content visibility cannot be set to private. Choose who can view this video on TikTok."; }
   $("labelline").textContent = !disc ? "" : bc ? "Your photo/video will be labeled as 'Paid partnership'" : yb ? "Your photo/video will be labeled as 'Promotional content'" : "";
-  $("declare").innerHTML = disc && bc ? `By posting to TikTok, you agree to TikTok's ${BCP} and ${MUC}.` : `By posting to TikTok, you agree to TikTok's ${MUC}.`;
+  $("declare").innerHTML = disc && bc ? `By posting, you agree to TikTok's ${BCP} and ${MUC}.` : `By posting, you agree to TikTok's ${MUC}.`;
   const max = tt && tt.max_video_post_duration_sec, tooLong = onTT && clip && clip.seconds && max && clip.seconds > max;
   $("ttdur").textContent = onTT && max ? `This TikTok account can post videos up to ${max}s.` + (tooLong ? " This clip is too long for TikTok." : "") : "";
   $("ttdur").className = tooLong ? "err" : "note";
   const discMissing = onTT && disc && !yb && !bc;
   if (discMissing && !msg) msg = "You need to indicate if your content promotes yourself, a third party, or both.";
   $("errs").textContent = msg;
+  $("go").title = discMissing ? "You need to indicate if your content promotes yourself, a third party, or both." : "";
   $("draft").disabled = busy || !clip;
   const needTitle = desk && !local;
   $("go").textContent = sel.every((p) => p === "tiktok") ? "Post to TikTok" : "Post to selected";
