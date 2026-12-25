@@ -32,7 +32,7 @@
   const hist = [];
   const linkify = (t) => esc(t).replace(/(^|[\s(])(\/[a-z0-9\-\/#?=&]*)/gi, (m, a, u) => `${a}<a href="${u}">${u}</a>`);
   const say = (cls, html) => { const d = document.createElement("div"); d.className = "q " + cls; d.innerHTML = html; $m.appendChild(d); $m.scrollTop = $m.scrollHeight; return d; };
-  const human = () => { fa.hidden = true; f.hidden = false; say("o", "Leave your email and message and GtaxZombies will reply here and by email."); f.message.focus(); };
+  const human = () => { fa.hidden = true; f.hidden = false; say("o", "Leave your email and message and TakeKash will reply here and by email."); f.message.focus(); };
   fa.querySelector(".h").onclick = human;
   fa.q.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); fa.requestSubmit ? fa.requestSubmit() : fa.querySelector(".s").click(); } });
   fa.onsubmit = async (e) => {

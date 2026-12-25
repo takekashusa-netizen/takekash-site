@@ -43,7 +43,7 @@ ok((await call(`/api/site-ads/me?t=bad.token`)).status === 403, "bad link refuse
 
 // build
 globalThis.__mailLog = [];
-const save = await call(`/api/site-ads/setup?t=${T}`, "POST", { title: "Acme Energy: zero crash", text: "Clean energy for long streams. 20% off for GtaxZombies viewers.", url: "https://acme.example/gamers", slot: "deals_top" });
+const save = await call(`/api/site-ads/setup?t=${T}`, "POST", { title: "Acme Energy: zero crash", text: "Clean energy for long streams. 20% off for TakeKash viewers.", url: "https://acme.example/gamers", slot: "deals_top" });
 ok(save.status === 200 && (await save.json()).status === "pending", "ad saved, in review");
 ok(globalThis.__mailLog.some((m) => m.to === "maya@acme.example" && /live by/.test(m.subject)), "brand gets their preview + go-live time");
 const review = globalThis.__mailLog.find((m) => m.to === "takekashusa@gmail.com" && /Ad to review/.test(m.subject)); ok(review, "owner gets review email");

@@ -284,3 +284,6 @@ Final decisions only, newest first. One line each: date, decision, why.
 - /post looks the same to everyone. The owner opens the desk (clips, other networks, auto-post, drafts list) once per browser with takekash.com/post/?desk=1.
 - Owner-only stays owner-only: TakeKash's clips, the other six networks, auto-post, SEO rules, unattended drafts. (Before this change any logged-in TikTok account could post or preview a TakeKash clip by name; that is closed.)
 - Login always shows TikTok's permission screen (disable_auto_auth=1); Disconnect revokes a creator's grant on TikTok's side.
+
+## 2026-12-25 — One brand: TakeKash
+Decision: every public name on the site, in captions and in posting accounts is TakeKash / TakeKash Gaming. Queued and stored captions are renamed on the way out (lib/brand.cjs); tests/brand.test.mjs blocks the old name from coming back.
