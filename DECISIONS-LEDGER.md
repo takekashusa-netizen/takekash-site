@@ -311,3 +311,10 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - Stripe: "(Monthly)" removed from the names of the Grow, Scale and Unlimited clip products, because their yearly checkouts showed it too.
 - The YouTube stats feed is tried three times on a 5xx. Buyer email checked: the Gmail sender is collecting from the outbox. The local website checkout had no completed sales, so no buyer got the wrong email.
 - Still open: Stripe product text and site pages promise auto-posting to clients' accounts.
+
+## 2026-12-26 Posting plan instead of posting for the client
+- Decision (approved by the owner): plans no longer promise that TakeKash posts to a client's accounts. They promise a posting plan: captions, hashtags and suggested times per platform, and the client posts.
+- Why: no system posts to client accounts yet, so the old wording sold something that could not be delivered.
+- Changed: clip studio, plans, services, shop, store, home, membership, agents, sermon, pros and creators pages, llms.txt, two trial/creator emails (saved copies are reworded on their next run). "Captions + Post Everywhere" is now "Captions + Posting Plan".
+- Unchanged: the /post TikTok tool, where creators post their own clips.
+- Guard: tests/posting-wording.test.mjs fails if a posting promise returns to those files.
