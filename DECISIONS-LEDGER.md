@@ -308,3 +308,6 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - The $249 + $29/mo local website checkout was missing from lib/store-links.cjs, so its buyer would have been handled as an EditFlow Pro sale and emailed EditFlow access. It now has its own welcome and brief.
 - Guard: EditFlow Pro is only fulfilled for the link pinned in EDITFLOW_PAYMENT_LINK_ID. Any other unlisted checkout alerts the owner and sends the buyer nothing.
 - Checked 2026-12-26: every buy button on the site points at an active link in the TakeKash Stripe account.
+- Stripe: "(Monthly)" removed from the names of the Grow, Scale and Unlimited clip products, because their yearly checkouts showed it too.
+- The YouTube stats feed is tried three times on a 5xx. Buyer email checked: the Gmail sender is collecting from the outbox. The local website checkout had no completed sales, so no buyer got the wrong email.
+- Still open: Stripe product text and site pages promise auto-posting to clients' accounts.
