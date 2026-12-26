@@ -287,3 +287,11 @@ Final decisions only, newest first. One line each: date, decision, why.
 
 ## 2026-12-25 — One brand: TakeKash
 Decision: every public name on the site, in captions and in posting accounts is TakeKash / TakeKash Gaming. Queued and stored captions are renamed on the way out (lib/brand.cjs); tests/brand.test.mjs blocks the old name from coming back.
+
+## 2026-12-26: TakeKash rebrand sweep
+
+- Brand is TakeKash / TakeKash Gaming everywhere. 11 MailerLite funnel emails (all switched off) renamed, links and footers updated. AdWhispr brand profile and the sign-up group renamed.
+- Kept on purpose: the youtube.com/@gtaxzombies and kick.com/gtaxzombies addresses, because those handles have not been changed.
+- Typefully errors: the free plan's 10 posts a month were used up (resets 2027-01-01). Nothing was re-queued.
+- MailerLite cannot send as takekash.com until its 3 DNS records are added. DNS is in the older DNSimple account.
+- takekash.com registry expiry is now 2027-12-14 (renewed).
