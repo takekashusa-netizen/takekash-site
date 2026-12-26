@@ -318,3 +318,10 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - Changed: clip studio, plans, services, shop, store, home, membership, agents, sermon, pros and creators pages, llms.txt, two trial/creator emails (saved copies are reworded on their next run). "Captions + Post Everywhere" is now "Captions + Posting Plan".
 - Unchanged: the /post TikTok tool, where creators post their own clips.
 - Guard: tests/posting-wording.test.mjs fails if a posting promise returns to those files.
+
+## 2026-12-26 Queued posts spread to 10 a month
+- Decision (approved by the owner): the queued Typefully posts go out at 10 a month, the free plan's limit, instead of bunching up in late December and early January.
+- Done: 33 posts rescheduled with the same text. January 10, February 10, March 10, April 3 (last one April 8).
+- Held: the year-end LinkedIn post (draft 12709230, "next year's content in January") is saved as a draft until the owner chooses what to do with it.
+- Checked: the Stripe checkout page for the captions product shows the new "Posting Plan" name.
+- Open: the trial emails still quote $9.99 and $500 plans that the site does not sell.
