@@ -295,3 +295,10 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - Typefully errors: the free plan's 10 posts a month were used up (resets 2027-01-01). Nothing was re-queued.
 - MailerLite cannot send as takekash.com until its 3 DNS records are added. DNS is in the older DNSimple account.
 - takekash.com registry expiry is now 2027-12-14 (renewed).
+
+## 2026-12-26: Fiverr drafts, Twitch prefix, EditFlow button
+
+- Fiverr: the gaming, podcast and overlay gig drafts carry TakeKash media. No gig promises auto-posting (a posting plan is sold instead). Saved as drafts, not published.
+- Twitch emote prefix changed from gtaxzo to takeka1 (permanent). The daily Twitch whisper task is off.
+- Home page: the hidden EditFlow section's $19/mo button pointed at a Stripe link that is not in the connected TakeKash account (its checkout shows an old web address as the business name), so this account's webhook would never see the sale. It now opens /editflow-app. Old link: https://buy.stripe.com/6oU28r5C7eK5ajWgQnc3m01
+- Open: paid plans on the site still promise clips "posted for you"; the Typefully queue holds more than 10 posts a month.
