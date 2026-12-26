@@ -1,0 +1,39 @@
+// Every "$X a month" or "$X/mo" in an automated email must be a price the site shows.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const root = new URL("..", import.meta.url);
+const { SEQUENCES } = require("../lib/lists-seed.cjs");
+const PRICE = /\$\d+(?:,\d{3})*(?:\.\d{2})?/g;
+const MONTHLY = /\$\d+(?:,\d{3})*(?:\.\d{2})?(?= a month|\/mo)/g;
+const onSite = new Set(["index.html", "plans/index.html", "clip-studio/index.html"]
+  .flatMap((f) => readFileSync(new URL(f, root), "utf8").match(PRICE) || []));
+
+test("email prices match the site", () => {
+  for (const q of SEQUENCES) for (const s of q.steps)
+    for (const price of `${s.subject} ${s.html}`.match(MONTHLY) || [])
+      assert.ok(onSite.has(price), `${q.id} "${s.subject}": ${price} is not a price on the site`);
+});
+
+test("a saved sequence with the old prices is reworded once", async () => {
+  const { ensureDefaults } = require("../lib/lists.cjs");
+  const old = { id: "trial-to-paid", name: "t", steps: [
+    { delayHours: 72, subject: "Keep clipping for $9.99 a month", html: "<p>TakeKash Pro is $9.99 a month: unlimited clips from every stream, auto captions, vertical crops with face tracking, and auto-posting to TikTok, YouTube Shorts and Instagram.</p><a>Go Pro for $9.99</a>" },
+    { delayHours: 96, subject: "s", html: "<p>Plans start at $500 a month for 20 posted clips.</p>" },
+  ] };
+  const db = new Map([["seq:trial-to-paid", old]]);
+  let writes = 0;
+  const store = { get: async (k) => (db.has(k) ? structuredClone(db.get(k)) : null), setJSON: async (k, v) => { if (k === "seq:trial-to-paid") writes++; db.set(k, v); } };
+  await ensureDefaults(store);
+  await ensureDefaults(store);
+  const [a, b] = db.get("seq:trial-to-paid").steps;
+  assert.equal(a.subject, "Keep clipping from $19 a month");
+  assert.match(a.html, /Pro is \$49 a month/);
+  assert.match(a.html, />See the plans</);
+  assert.match(b.html, /start at \$179 a month for 80 clips/);
+  assert.doesNotMatch(a.html + a.subject + b.html, /\$9\.99|\$500/);
+  assert.equal(writes, 1);
+});
