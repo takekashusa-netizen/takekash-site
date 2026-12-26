@@ -302,3 +302,9 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - Twitch emote prefix changed from gtaxzo to takeka1 (permanent). The daily Twitch whisper task is off.
 - Home page: the hidden EditFlow section's $19/mo button pointed at a Stripe link that is not in the connected TakeKash account (its checkout shows an old web address as the business name), so this account's webhook would never see the sale. It now opens /editflow-app. Old link: https://buy.stripe.com/6oU28r5C7eK5ajWgQnc3m01
 - Open: paid plans on the site still promise clips "posted for you"; the Typefully queue holds more than 10 posts a month.
+
+## 2026-12-26: Every paid checkout gets the right delivery
+
+- The $249 + $29/mo local website checkout was missing from lib/store-links.cjs, so its buyer would have been handled as an EditFlow Pro sale and emailed EditFlow access. It now has its own welcome and brief.
+- Guard: EditFlow Pro is only fulfilled for the link pinned in EDITFLOW_PAYMENT_LINK_ID. Any other unlisted checkout alerts the owner and sends the buyer nothing.
+- Checked 2026-12-26: every buy button on the site points at an active link in the TakeKash Stripe account.
