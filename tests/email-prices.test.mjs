@@ -37,3 +37,24 @@ test("a saved sequence with the old prices is reworded once", async () => {
   assert.doesNotMatch(a.html + a.subject + b.html, /\$9\.99|\$500/);
   assert.equal(writes, 1);
 });
+
+test("the scheduled sender rewords a saved sequence before sending it", async () => {
+  process.env.MAIL_PROVIDER = "log";
+  process.env.SEO_TOKEN_SECRET = "price-test-secret-price-test-secret";
+  const { runDue } = require("../lib/lists.cjs");
+  const db = new Map([
+    ["seq:trial-to-paid", { id: "trial-to-paid", name: "t", steps: [{ delayHours: 72, subject: "Keep clipping for $9.99 a month", html: "<a>Go Pro for $9.99</a>" }] }],
+    ["sub:a@example.com", { email: "a@example.com", status: "active" }],
+    ["enr:trial-to-paid:a@example.com", { email: "a@example.com", seq: "trial-to-paid", step: 0, nextAt: 0 }],
+  ]);
+  const store = {
+    get: async (k) => (db.has(k) ? structuredClone(db.get(k)) : null),
+    setJSON: async (k, v) => void db.set(k, v),
+    delete: async (k) => void db.delete(k),
+    list: async ({ prefix }) => ({ blobs: [...db.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })) }),
+  };
+  assert.equal((await runDue(store, process.env)).sent, 1);
+  const mail = globalThis.__mailLog.at(-1);
+  assert.equal(mail.subject, "Keep clipping from $19 a month");
+  assert.match(mail.html, /See the plans/);
+});
