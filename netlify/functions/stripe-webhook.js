@@ -12,7 +12,7 @@
 //   APP_ACCESS_URL          (optional) link to the app; also derives the Starter Pack link (<url>/starter-pack/). If unset, the buyer is told access follows personally
 //   PACK_URL                (optional) override the Starter Pack link
 //   PORTAL_URL              (optional) Stripe customer-portal link; if unset the email says to reply to cancel
-//   EDITFLOW_PAYMENT_LINK_ID (optional) plink_... to pin this to one specific payment link
+//   EDITFLOW_PAYMENT_LINK_ID plink_... of the EditFlow Pro link; without it no sale is treated as EditFlow
 
 const crypto = require("crypto");
 const { connectLambda, getStore } = require("@netlify/blobs");
@@ -240,9 +240,17 @@ exports.handler = async (event) => {
     return { statusCode: 200, body: `store sale: ${link.kind}` };
   }
 
+  // EditFlow Pro only when this sale came from the one link pinned in EDITFLOW_PAYMENT_LINK_ID. Any other
+  // unlisted link alerts the owner and sends the buyer nothing, so nobody gets another product's welcome.
   const pinned = process.env.EDITFLOW_PAYMENT_LINK_ID;
-  if (!s.payment_link || (pinned && s.payment_link !== pinned)) {
-    return { statusCode: 200, body: "not an EditFlow payment link" };
+  if (!s.payment_link) return { statusCode: 200, body: "not a payment link" };
+  if (!pinned || s.payment_link !== pinned) {
+    const who = (s.customer_details && s.customer_details.email) || "(no email)";
+    try {
+      await sendEmail({ to: seoAccess.ownerEmail(process.env), subject: `ACTION NEEDED: sale from an unlisted checkout (${who})`,
+        html: `<p>A payment came in from a checkout link that is not in lib/store-links.cjs, so the buyer got no welcome or page.</p><p>Email: ${esc(who)}<br>Link: ${esc(s.payment_link)}<br>Session: ${esc(s.id)}</p>` });
+    } catch (err) { console.error("Unlisted sale alert failed:", err); return { statusCode: 500, body: "owner alert failed" }; }
+    return { statusCode: 200, body: "unlisted payment link" };
   }
 
   const email = s.customer_details && s.customer_details.email;

@@ -40,6 +40,16 @@ globalThis.__mailLog = [];
 const club = await send({ type: "checkout.session.completed", data: { object: { id: "cs_test_club", payment_status: "paid", amount_total: 500, payment_link: "plink_1UicvYETAghtnxCvsdyJJc1D", customer_details: { email: "kid@x.com" } } } });
 ok(club.body === "store sale: clip_club" && globalThis.__mailLog.some((m) => m.to === "kid@x.com" && /Clip Club page/.test(m.subject)) && !globalThis.__mailLog.some((m) => m.to === "kid@x.com" && /EditFlow/.test(m.subject)), "Clip Club buyer gets their own page, never the EditFlow email");
 
+// The local website checkout gets its own welcome; a link nobody listed only alerts the owner.
+delete process.env.EDITFLOW_PAYMENT_LINK_ID;
+globalThis.__mailLog = [];
+const site = await send({ type: "checkout.session.completed", data: { object: { id: "cs_test_site", payment_status: "paid", amount_total: 27800, payment_link: "plink_1UoeHTETAghtnxCvuO6WikUN", customer_details: { email: "shop@x.com", business_name: "Acme Cuts" } } } });
+ok(site.body === "store sale: website" && globalThis.__mailLog.some((m) => m.to === "shop@x.com" && /brief about Acme Cuts/.test(m.html)), "website buyer gets the website brief");
+ok(!globalThis.__mailLog.some((m) => /EditFlow/.test(m.subject)), "website buyer never gets the EditFlow email");
+globalThis.__mailLog = [];
+const unlisted = await send({ type: "checkout.session.completed", data: { object: { id: "cs_test_unlisted", payment_status: "paid", amount_total: 900, payment_link: "plink_1NotListed", customer_details: { email: "new@x.com" } } } });
+ok(unlisted.body === "unlisted payment link" && globalThis.__mailLog.some((m) => /ACTION NEEDED/.test(m.subject)) && !globalThis.__mailLog.some((m) => m.to === "new@x.com"), "unlisted link: owner alerted, buyer sent nothing");
+
 // No signing secret on the host: the body is never trusted; the event is re-read from Stripe by id.
 delete process.env.STRIPE_WEBHOOK_SECRET; process.env.STRIPE_SECRET_KEY = "sk_test_x";
 const realFetch = globalThis.fetch; const asked = [];
