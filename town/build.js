@@ -141,7 +141,7 @@ window.KashBuild = (() => {
       dot.style.background = COL[b.status] || "#fff"; n.textContent = b.title; n.prepend(dot); if (s.big) n.style.padding = "3px 4px"; e.append(n); const w = dr ? 100 : s.big ? 106 : 164, h = dr ? 74 : 124; e.style.cssText = `left:${(s.x - w / 2) * scale}px;top:${(s.y - (dr ? 28 : 96)) * scale}px;width:${w * scale}px;height:${h * scale}px`; e.onclick = () => pick(b.id); box.append(e); if (had === b.id) e.focus({ preventScroll: true });
     }
   }
-  function pick(id) { picked = id; host.querySelectorAll("[data-bot]").forEach((e) => e.setAttribute("aria-pressed", String(e.dataset.bot === id))); frame.force = true; onPick(id); }
+  function pick(id, quiet) { picked = id; host.querySelectorAll("[data-bot]").forEach((e) => e.setAttribute("aria-pressed", String(e.dataset.bot === id))); frame.force = true; if (!quiet) onPick(id); }
   function update(s) { crew = s.crew || []; jobs = s.jobs24 || 0; spots = place(crew); if (cv && scale) plates(); frame.force = true; }
   function start(el, cb) { host = el; onPick = cb; cv = host.querySelector("canvas"); g = cv.getContext("2d"); new ResizeObserver(fit).observe(host); addEventListener("resize", fit); fit(); raf = requestAnimationFrame(frame); }
   return { start, update, fit, pick };

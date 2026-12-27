@@ -383,3 +383,9 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - The health email tells the owner if no copy reaches Drive for 48 hours.
 - To open one: `node scripts/backup-open.mjs <file.tkb> <new folder>` with BACKUP_PASSPHRASE set. That passphrase must also be kept outside Railway, or no copy can be opened.
 - Guard: tests/backup-offsite.test.mjs.
+
+## 2026-12-27 KashTown opens on the ancient town, a live 3D model
+- Decision (owner: "update it to the ancient town and 3d live model and description"): /town opens on a 3D model of the Time Vault world. The build site and the street map stay as the other two views.
+- town/ancient.js builds it in code with three.js (same version and host as /kashtown/3d/). Each of the 17 bots has its own ancient workplace, and the Beacon's Seven are the tablets around the obelisk. The fire over a roof is the bot's real status. The sun follows the clock in Rancho Cucamonga.
+- Every place is described in text on the page, so it can be read, searched and used without 3D. If 3D cannot load, the page shows the build site.
+- Guard: tests/town-ancient.test.mjs fails if a new bot has no building or no description.
