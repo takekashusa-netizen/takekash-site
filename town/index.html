@@ -17,18 +17,24 @@ aside{padding:14px 16px;max-height:calc(100vh - 60px);overflow:auto}h2{font-size
 .dot{width:9px;height:9px;border-radius:50%;flex:none}.log{border-left:2px solid #1f1f1f;padding:2px 0 2px 10px;margin:0 0 6px;color:#cfcfcf;font-size:13px}
 #empty{padding:30px;color:#8a8a8a}a{color:#f5a623}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}aside{max-height:none;overflow:visible}nav{margin-left:0;width:100%}#wrap{border-right:0}}#wrap{scrollbar-width:thin;scrollbar-color:#333 #000}canvas{margin:0 auto}
+#crew{border-top:1px solid #1c1c1c;padding:28px 18px 48px}#crew[hidden]{display:none}#crew>h2{font-size:24px;letter-spacing:0;color:#fff;margin:0 0 4px}#crew>p{max-width:70ch;margin:0 0 6px;color:#b5b5b5;font-size:16px}
+#crew h3{font-size:18px;margin:26px 0 2px;color:#f5a623}#crew .lane{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px;margin-top:10px}
+.bot{border:1px solid #262626;border-radius:10px;padding:12px 14px;background:#070707;font-size:15px;scroll-margin:20px}.bot.hit{border-color:#f5a623;box-shadow:0 0 0 1px #f5a623}.bot h4{margin:0;font-size:16px;display:flex;gap:8px;align-items:center}.bot h4 span:last-child{margin-left:auto;font-weight:400;font-size:13px;color:#b5b5b5}
+.bot p{margin:4px 0 10px;color:#cfcfcf}.bot dl{margin:0;display:grid;grid-template-columns:74px minmax(0,1fr);gap:4px 8px;font-size:14px}.bot dt{color:#949494}.bot dd{margin:0}.bot button{font:inherit;color:#f5a623;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-align:left}
 </style></head><body>
 <header><h1>KASH<b>TOWN</b></h1><span class="sub">Every Kash Bot lives here. Real work moves the town.</span><span class="pill" id="clock">...</span><span class="sub" id="wx"></span><span id="live">Live</span><span id="demo">Preview town with sample bots. The live feed is not answering right now.</span><nav aria-label="Site"><a href="/">TakeKash home</a><a href="/kashtown/">About KashTown</a><a href="/agents">Get your own bots</a></nav></header>
 <main><div id="wrap"><canvas id="cv" role="img" aria-label="Live map of KashTown. The residents and what each one is doing are listed beside it."></canvas><div id="tip"></div></div>
 <aside><h2>TOWN</h2><div class="card m" id="stats"></div><h2>THE STORY SO FAR</h2><div class="card" id="lore"></div><h2>RESIDENT</h2><div class="card" id="who"><span class="m">Tap or click a house or a resident.</span></div><h2>RESIDENTS</h2><div id="list"></div><h2>AROUND TOWN</h2><div id="log"></div></aside></main>
+<section id="crew" hidden><h2>The whole crew, and who covers for whom</h2><p>Every bot passes its work to the next one, and every bot has an alternate route for when it goes down. Tap a name to follow the chain.</p><div id="lanes"></div></section>
 <script>
 const cv=document.getElementById("cv"),g=cv.getContext("2d"),$=id=>document.getElementById(id);
-const COL={working:"#f5a623",idle:"#ffffff",blocked:"#ff4d4d",done:"#00ff88",offline:"#555"};
+const COL={working:"#f5a623",idle:"#ffffff",blocked:"#ff4d4d",done:"#00ff88",offline:"#555",none:"#333"};
 let S=null,R=new Map(),sel=null,scale=1,t0=performance.now();
 function token(){try{return localStorage.getItem("tk_admin")}catch{return null}}
 async function load(){let s=null,live="";const tk=token();
   if(tk){try{const r=await fetch("/api/town",{headers:{Authorization:"Bearer "+tk}});if(r.ok){s=await r.json();live="Live, owner view"}}catch{}}
-  if(!s){try{const r=await fetch("/api/town/public");if(r.ok){const p=await r.json();if(p.residents&&p.residents.length){s=p;live="Live: real bots, updated every 30 seconds"}}}catch{}}
+  if(!s){try{const r=await fetch("/api/town/public");if(r.ok){const p=await r.json();if(p.residents&&p.residents.length){s=p;live="Live: real bots, updated every 30 seconds";try{localStorage.setItem("tk_town",JSON.stringify(p))}catch{}}}}catch{}}
+  if(!s&&!S){try{const p=JSON.parse(localStorage.getItem("tk_town"));if(p&&p.residents&&p.residents.length){s=p;live="The live feed is not answering. Last seen "+new Date(p.now).toLocaleString()}}catch{}}
   if(!s&&S&&!S.demo)return;
   if(!s){try{s=await (await fetch("/town/demo.json")).json()}catch{}}
   if(!s)return;S=s;$("demo").style.display=live?"none":"inline";$("live").style.display=live?"inline":"none";$("live").textContent=live;
@@ -38,8 +44,13 @@ async function load(){let s=null,live="";const tk=token();
   $("lore").innerHTML=`<span class="m">Chapter ${s.lore.chapter} of ${s.lore.of}</span><br><b>${esc(s.lore.title)}</b><br>${esc(s.lore.text)}`;
   $("list").innerHTML=s.residents.length?s.residents.map(r=>`<div class="row${sel===r.id?" on":""}" data-id="${r.id}"><span class="dot" style="background:${COL[r.status]};box-shadow:0 0 8px ${COL[r.status]}"></span><span><b>${esc(r.rank)} ${esc(r.first)}</b> <span class="m">${esc(r.title)}</span><br><span class="m">${esc(r.activity)}</span></span></div>`).join(""):'<div id="empty">Nobody lives here yet. The first Kash Bot to report in moves into a house.</div>';
   $("log").innerHTML=s.log.length?s.log.map(l=>`<div class="log">${esc(l.text)}</div>`).join(""):'<span class="m">A quiet street.</span>';
-  document.querySelectorAll(".row").forEach(e=>e.onclick=()=>pick(e.dataset.id));showWho()}
+  document.querySelectorAll(".row").forEach(e=>e.onclick=()=>pick(e.dataset.id));showWho();showCrew(s)}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let crewKey="";
+function showCrew(s){const c=s.crew||[];$("crew").hidden=!c.length;const key=JSON.stringify(c.map(b=>[b.id,b.state]));if(key===crewKey)return;crewKey=key;
+  const link=x=>c.some(b=>b.id===x.id)?`<button type="button" data-to="${esc(x.id)}">${esc(x.name)}</button>`:esc(x.name);
+  $("lanes").innerHTML=Object.entries(s.lanes||{}).map(([k,l])=>`<h3>${esc(l.name)}</h3><span class="m" style="font-size:14px">${esc(l.where)}</span><div class="lane">${c.filter(b=>b.lane===k).map(b=>`<article class="bot" id="bot-${esc(b.id)}" tabindex="-1"><h4><span class="dot" style="background:${COL[b.status]||"#fff"}"></span><span>${esc(b.title)}</span><span>${esc(b.state)}</span></h4><p>${esc(b.job)}</p><dl><dt>Runs</dt><dd>${esc(b.when)}</dd><dt>Hands to</dt><dd>${b.feeds.map(link).join(", ")}</dd><dt>If down</dt><dd>${link({id:b.alt.by,name:b.alt.name})}${b.alt.auto?" covers":" steps in by hand"}: ${esc(b.alt.how)}</dd></dl></article>`).join("")}</div>`).join("");
+  $("lanes").querySelectorAll("[data-to]").forEach(e=>e.onclick=()=>{const t=$("bot-"+e.dataset.to);document.querySelectorAll(".bot.hit").forEach(x=>x.classList.remove("hit"));t.classList.add("hit");t.focus({preventScroll:true});t.scrollIntoView({block:"center",behavior:CALM?"auto":"smooth"})})}
 function pick(id){sel=id;showWho();document.querySelectorAll(".row").forEach(e=>e.classList.toggle("on",e.dataset.id===id))}
 function showWho(){const r=S&&S.residents.find(x=>x.id===sel);if(!r){return}
   $("who").innerHTML=`<b>${esc(r.first)}</b> <span class="m">· ${esc(r.title)}</span><br><span class="m">${esc(r.rank)} · ${r.kills} kills · ${esc(r.address)} · ${esc(r.trait)}</span><p style="margin:8px 0">${esc(r.quirk)}</p><div class="m">Assignment</div>${esc(r.assignment)}<div class="m" style="margin-top:6px">Right now</div>${esc(r.activity)} <span class="m">(${esc(r.place)})</span><div class="m" style="margin-top:6px">On their mind</div>${esc(r.thought)}${r.latest?`<div class="m" style="margin-top:6px">Last thing done</div>${esc(r.latest)}`:""}<div class="m" style="margin-top:6px">Job</div>${esc(r.job||"No job set")}<div class="m" style="margin-top:6px">Mood ${esc(r.moodLabel)} · energy ${r.energy}%</div>`}
