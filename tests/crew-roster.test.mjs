@@ -15,7 +15,7 @@ test("every bot is named, labelled, linked and has an alternate route that is no
   for (const r of R.ROSTER) assert.ok(reach.has(r.id), `${r.id} does not lead back to the owner`);
   assert.doesNotMatch(JSON.stringify([R.ROSTER, R.LANES]), /@|https?:|netlify|railway|zapier|claude|github|opus/i);
 });
-test("the Mac being on makes its on-demand bots ready, but never vouches for a backup", () => {
+test("the Mac being on makes its on-demand bots ready, but never vouches for a scheduled one", () => {
   const down = [bot("clip-cutter", { online: false }), bot("backup-keeper", { online: false }), bot("operator", { online: false })];
   const on = R.withMac(down, { macAt: new Date(now - 3600e3).toISOString(), now }), off = R.withMac(down, { macAt: new Date(now - 5 * 3600e3).toISOString(), now });
   assert.deepEqual(on.map((x) => x.online), [true, false, false]); assert.deepEqual(off.map((x) => x.online), [false, false, false]);
