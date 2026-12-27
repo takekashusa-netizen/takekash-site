@@ -330,4 +330,9 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - Decision (approved by the owner): the two trial emails quote the prices the site sells: Creator $19 (50 clips), Pro $49 (unlimited), done-for-you from $179 (80 clips). Saved copies are reworded before the next scheduled send (the sender now refreshes them first; before that only a sign-up or an admin visit did).
 - Guard: tests/email-prices.test.mjs fails if an email quotes a monthly price the site does not show.
 - Decision (approved by the owner): the year-end LinkedIn post now says "this year" and "last year" for January and goes out January 3. The January 28 streamers post moved to April 11. Monthly counts stay at 10, 10, 10 and 4.
-- Open: several emails say only clips scoring 90+ go out, while the paid plans on the site say 85+.
+- Found: several emails said only clips scoring 90+ go out, while the paid plans on the site say 85+ (fixed, next entry).
+
+## 2026-12-26 Clip score standard
+- Decision (owner): 85+ is the standard; 90+ is for Premium (the $90 clip pack). The three emails that said 90 now say this, saved copies included.
+- Guard: tests/email-prices.test.mjs fails if an email quotes another score, or 90 without naming Premium.
+- Open: the $25 Basic pack still says 80+ (lib/store.cjs).
