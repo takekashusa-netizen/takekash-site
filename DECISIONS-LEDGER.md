@@ -336,3 +336,8 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - Decision (owner): 85+ is the standard; 90+ is for Premium (the $90 clip pack). The three emails that said 90 now say this, saved copies included.
 - Guard: tests/email-prices.test.mjs fails if an email quotes another score, or 90 without naming Premium.
 - Open: the $25 Basic pack still says 80+ (lib/store.cjs).
+
+## 2026-12-27 Premium clip pack back on the Clip Studio page
+- Decision (owner): promote Premium on the same page as the plans, with the website's numbers. $90 one time, up to 25 clips from 2.5 hours, 90+ only (existing Stripe product and link).
+- This changes the Dec 20 "free, monthly, annual only" wording: Plans, Services and Clip Studio now name the one pack. Basic and Standard stay off the site.
+- Emails that quote a price now link to a page that shows it. Guard: tests/email-prices.test.mjs checks each link, price and anchor.
