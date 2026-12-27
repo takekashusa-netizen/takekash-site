@@ -381,5 +381,5 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - Route: our own Google Apps Script in the owner's account (drive-backup/), like the Gmail sender. No Zapier tasks and no stored key: the site checks Google's signed identity for the owner's email, pinned to that one script, then gives a 30-minute link to the encrypted file.
 - The script can see only files it made. Every 6 hours it copies a new backup, and the copy counts only if Google's SHA-256 matches the backup the site opened and checked. It keeps 30 copies, up to 3 GB.
 - The health email tells the owner if no copy reaches Drive for 48 hours.
-- To open one: `node scripts/mac-host/backup.mjs restore <file.tkb> <new folder>` with BACKUP_PASSPHRASE set. That passphrase must also be kept outside Railway, or no copy can be opened.
+- To open one: `node scripts/backup-open.mjs <file.tkb> <new folder>` with BACKUP_PASSPHRASE set. That passphrase must also be kept outside Railway, or no copy can be opened.
 - Guard: tests/backup-offsite.test.mjs.
