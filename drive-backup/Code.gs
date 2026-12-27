@@ -2,7 +2,7 @@
  * TakeKash Drive backup: runs inside the owner's Google account (Apps Script), free.
  * Every 6 hours it asks takekash.com for the newest checked backup and saves it to the Drive folder "TakeKash site backups".
  * The file is encrypted before it gets here. This script can only see files it made itself, never the rest of the Drive.
- * Setup: run setup() once and tap Allow. Opening a copy: node scripts/mac-host/backup.mjs restore <file.tkb> <new folder>
+ * Setup: run setup() once and tap Allow. Opening a copy: node scripts/backup-open.mjs <file.tkb> <new folder>
  */
 var SITE = 'https://takekash.com', FOLDER = 'TakeKash site backups', PART = 16 * 1024 * 1024, KEEP = 30, KEEP_BYTES = 3 * 1024 * 1024 * 1024;
 var API = 'https://www.googleapis.com/drive/v3/files', UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
