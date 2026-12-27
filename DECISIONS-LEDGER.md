@@ -375,3 +375,11 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - town/build.js draws it from the live crew list. Left tower = Cloud crew, right tower = Mac crew, ground = Site crew, drones = the Beacon's Seven. Working = welding or hammering, on call = standing by, stuck = red warning, finished = green check, offline = powered down.
 - The blueprint lights one panel per step the bots finished in the last 24 hours (40 panels). The street map stays as a second view, and a visitor's choice is remembered.
 - Guard: tests/town-build.test.mjs.
+
+## 2026-12-27 A second copy of every site backup goes to Google Drive
+- Decision (owner: "yes"): keep an encrypted copy outside Railway, so losing that account does not lose the backups too.
+- Route: our own Google Apps Script in the owner's account (drive-backup/), like the Gmail sender. No Zapier tasks and no stored key: the site checks Google's signed identity for the owner's email, pinned to that one script, then gives a 30-minute link to the encrypted file.
+- The script can see only files it made. Every 6 hours it copies a new backup, and the copy counts only if Google's SHA-256 matches the backup the site opened and checked. It keeps 30 copies, up to 3 GB.
+- The health email tells the owner if no copy reaches Drive for 48 hours.
+- To open one: `node scripts/backup-open.mjs <file.tkb> <new folder>` with BACKUP_PASSPHRASE set. That passphrase must also be kept outside Railway, or no copy can be opened.
+- Guard: tests/backup-offsite.test.mjs.

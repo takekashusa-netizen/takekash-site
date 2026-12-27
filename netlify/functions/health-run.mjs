@@ -4,6 +4,7 @@ import { getStore } from "@netlify/blobs";
 import health from "../../lib/health.cjs";
 import backupStatus from "../../lib/backup-status.cjs";
 import backupLive from "../../lib/backup-live.cjs";
+import offsite from "../../lib/backup-offsite.cjs";
 import disk from "../../lib/disk.cjs";
 import behind from "../../lib/site-behind.cjs";
 import notify from "../../lib/notify.cjs";
@@ -20,7 +21,7 @@ function backupState() {
 function macSeen() { try { return JSON.parse(fs.readFileSync(path.join(process.env.DATA_DIR || "/data", "mac-heartbeat.json"), "utf8")).at; } catch { return undefined; } }
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export default async () => {
-  const env = process.env, problems = [...await health.check({ requests: getStore("clip-requests"), outbox: getStore("mail-outbox"), macAt: macSeen() }), ...health.autoUpdateProblems(autoUpdateState()), ...backupStatus.problems(backupState()), ...backupLive.problems(backupLive.read()), ...disk.problems(disk.read()), ...await behind.check(getStore("health"), { served: env.SITE_VERSION, main: await behind.mainSha() })];
+  const env = process.env, problems = [...await health.check({ requests: getStore("clip-requests"), outbox: getStore("mail-outbox"), macAt: macSeen() }), ...health.autoUpdateProblems(autoUpdateState()), ...backupStatus.problems(backupState()), ...backupLive.problems(backupLive.read()), ...offsite.problems(await offsite.state(getStore("backup-offsite"))), ...disk.problems(disk.read()), ...await behind.check(getStore("health"), { served: env.SITE_VERSION, main: await behind.mainSha() })];
   const now = await health.due(getStore("health"), problems);
   if (now.length) {
     try { await mail.send(env, { to: access.ownerEmail(env), subject: `⚠️ TakeKash needs attention (${now.length})`, html: `<ul>${now.map((p) => `<li>${esc(p.text)}</li>`).join("")}</ul><p><a href="${env.SITE_URL || "https://takekash.com"}/admin/hub">Open the Admin Hub →</a></p>` }); await notify.telegram(env, `TakeKash needs attention:\n${now.map((p) => "- " + p.text).join("\n")}`); }
