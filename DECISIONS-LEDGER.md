@@ -354,3 +354,12 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - A run that never signs off shows as stuck after 3 hours. A task that misses its schedule shows as offline.
 - /town has site navigation, fits the window on a desktop, no longer has a scroll area inside a scroll area, and can be found by search engines.
 - Guard: tests/crew-checkin.test.mjs.
+
+## 2026-12-27 One roster for every Kash Bot, with alternate routes
+- Decision (owner): every bot is listed and labelled, tied into one system, and has an alternate route.
+- One list: lib/crew-roster.cjs (24 bots in 4 crews: Site, Cloud, Mac, the Beacon's Seven). KashTown, the public feed, the check-ins and the hand-off sweep all read it. The unnamed "Crew Members" were the Mac crew from the pipeline's roster: Clip Cutter, Dead Space Scout, Clip Reviewer, Clip Uploader, Keep Awake and Heartbeat.
+- takekash.com/town shows the whole crew under the map: status, when it runs, who it hands work to, and who covers when it is down.
+- Alternate routes that run by themselves: Connector Guard re-runs a cloud task that missed or got stuck (once, the next morning); a quiet or stuck scheduled bot opens a hand-off task that closes itself; check-ins have a second address; the Mac's hourly call stands in for on-demand Mac bots that do not report; the town page falls back to the last live copy, then the sample.
+- Backup Keeper registered once on the Mac and nothing reports for it since, so its offline status does not say whether backups run.
+- Found: the live site's data volume on Railway has no backups and no backup schedule. Open.
+- Guard: tests/crew-roster.test.mjs.
