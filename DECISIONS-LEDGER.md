@@ -341,3 +341,9 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - Decision (owner): promote Premium on the same page as the plans, with the website's numbers. $90 one time, up to 25 clips from 2.5 hours, 90+ only (existing Stripe product and link).
 - This changes the Dec 20 "free, monthly, annual only" wording: Plans, Services and Clip Studio now name the one pack. Basic and Standard stay off the site.
 - Emails that quote a price now link to a page that shows it. Guard: tests/email-prices.test.mjs checks each link, price and anchor.
+
+## 2026-12-27 KashTown is live to the public
+- Decision (owner: "public"): takekash.com/town shows the real Kash Bots to everyone, instead of a canned preview unless the owner signs in.
+- How: GET /api/town/public sends status and timing only. Titles and wording come from a fixed list (lib/town-public.cjs); nothing a bot typed is passed through, and an unlisted bot shows as "Crew Member". The owner feed (/api/town) still needs a sign-in.
+- Residents are walking pixel people instead of dots, and the map scrolls sideways on a phone so its labels are readable.
+- If the live feed is down or empty, the page shows the sample town and says so. Guard: tests/town-public.test.mjs.
