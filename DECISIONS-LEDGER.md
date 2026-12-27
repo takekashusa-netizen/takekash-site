@@ -347,3 +347,10 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - How: GET /api/town/public sends status and timing only. Titles and wording come from a fixed list (lib/town-public.cjs); nothing a bot typed is passed through, and an unlisted bot shows as "Crew Member". The owner feed (/api/town) still needs a sign-in.
 - Residents are walking pixel people instead of dots, and the map scrolls sideways on a phone so its labels are readable.
 - If the live feed is down or empty, the page shows the sample town and says so. Guard: tests/town-public.test.mjs.
+
+## 2026-12-27 Scheduled Claude tasks live in KashTown, and the town works as a normal web page
+- Decision (owner): the scheduled tasks check in to KashTown. Residents: Operator, Connector Guard, Outreach Writer, Reply Triage, Blog Writer, Tool Scout, Business Review.
+- How: each task updates crew/<id>.json on the "crew-status" branch when it starts and ends. The site reads those files every 5 minutes (lib/crew-checkin.cjs). No token in any prompt, no redeploys, and only status and time are read.
+- A run that never signs off shows as stuck after 3 hours. A task that misses its schedule shows as offline.
+- /town has site navigation, fits the window on a desktop, no longer has a scroll area inside a scroll area, and can be found by search engines.
+- Guard: tests/crew-checkin.test.mjs.
