@@ -58,3 +58,25 @@ test("the scheduled sender rewords a saved sequence before sending it", async ()
   assert.equal(mail.subject, "Keep clipping from $19 a month");
   assert.match(mail.html, /See the plans/);
 });
+
+test("emails quote the score standard: 85+, and 90+ only for Premium", async () => {
+  const { ensureDefaults } = require("../lib/lists.cjs");
+  const SCORE = /(?:\b([5-9]\d)(?=\+|% or better| or better)|under ([5-9]\d)\b)/g;
+  const check = (q) => {
+    for (const s of q.steps)
+      for (const line of `${s.subject}. ${s.html}`.replace(/<[^>]+>/g, ". ").split(/(?<=[.!?])\s+/))
+        for (const m of line.matchAll(SCORE)) {
+          const n = m[1] || m[2];
+          assert.ok(n === "85" || (n === "90" && line.includes("Premium")), `${q.id}: "${line}"`);
+        }
+  };
+  SEQUENCES.forEach(check);
+  const old = { id: "trial-to-paid", name: "t", steps: [
+    { delayHours: 48, subject: "Why I only post clips that score 90+", html: "<p>On my own channels, nothing under 90 gets posted.</p>" },
+    { delayHours: 96, subject: "s", html: "<p>Checked, and only clips scoring 90+ go out.</p><p>Only clips that score 90% or better make the cut, the same standard used on the TakeKash Gaming channels.</p>" },
+  ] };
+  assert.throws(() => check(old));
+  const db = new Map([["seq:trial-to-paid", old]]);
+  await ensureDefaults({ get: async (k) => (db.has(k) ? structuredClone(db.get(k)) : null), setJSON: async (k, v) => void db.set(k, v) });
+  check(db.get("seq:trial-to-paid"));
+});
