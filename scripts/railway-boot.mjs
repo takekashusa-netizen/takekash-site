@@ -59,7 +59,7 @@ async function verifyNow() {
   try {
     const { verify } = await import(APP + "/scripts/backup-verify.mjs"), v = await verify("latest", { env: benv }), live = countFiles(DATA);
     if (v.files < live * 0.9) throw new Error(`backup holds ${v.files} files but the site has ${live}`);
-    saveState({ verifiedAt: new Date().toISOString(), files: v.files, bytes: v.bytes, error: "" });
+    saveState({ verifiedAt: new Date().toISOString(), files: v.files, bytes: v.bytes, sha256: v.sha256, error: "" });
     console.log(`backup verified: opens and lists ${v.files} files (${live} live)`);
   } catch (e) { const m = String(e && e.message || e).slice(0, 200); saveState({ error: `check failed: ${m}`, errorAt: new Date().toISOString() }); console.error("backup check FAILED:", m); }
 }
@@ -78,7 +78,7 @@ async function backupNow() {
   finally { backingUp = false; }
 }
 // The last backup has not been proven yet (first boot with this check, or the check was interrupted): prove it without making a new one.
-const unproven = () => { const s = readState(), at = lastBackup(); return at && !(Date.parse(s.verifiedAt || "") >= at); };
+const unproven = () => { const s = readState(), at = lastBackup(); return at && !(Date.parse(s.verifiedAt || "") >= at && s.sha256); };
 const tend = async () => { if (Date.now() - lastBackup() > 20 * 3600e3) return backupNow(); if (!backingUp && unproven()) { backingUp = true; try { saveState({ at: new Date(lastBackup()).toISOString() }); await verifyNow(); } finally { backingUp = false; } } };
 // On the free plan the host sleeps when idle (timers pause), so also back up on every wake if the last one is >20 h old.
 const lastBackup = () => { try { return Number(fs.readFileSync(path.join(ROOT, ".last-backup"), "utf8")) || 0; } catch { return 0; } };
