@@ -1,5 +1,5 @@
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "fs"; import os from "os"; import path from "path"; import vm from "vm"; import crypto from "crypto"; import { createRequire } from "module";
-import * as B from "../scripts/mac-host/backup.mjs"; import { verify } from "../scripts/backup-verify.mjs"; import route from "../netlify/functions/backup-offsite.mjs";
+import * as B from "../scripts/mac-host/backup.mjs"; import { verify } from "../scripts/backup-verify.mjs"; import { open } from "../scripts/backup-open.mjs"; import route from "../netlify/functions/backup-offsite.mjs";
 const O = createRequire(import.meta.url)("../lib/backup-offsite.cjs"), now = Date.parse("2026-12-28T12:00:00Z"), ago = (h) => new Date(now - h * 3600e3).toISOString();
 const env = { MOVE_ENDPOINT: "https://b.example", MOVE_BUCKET: "b", MOVE_KEY_ID: "k", MOVE_SECRET: "topsecret" }, sha = (b) => crypto.createHash("sha256").update(b).digest("hex");
 const mem = () => { const m = new Map(); return { get: async (k) => (m.has(k) ? JSON.parse(m.get(k)) : null), setJSON: async (k, v) => void m.set(k, JSON.stringify(v)) }; };
@@ -50,5 +50,5 @@ test("the script asks Google for its own files only, never the whole Drive", () 
 test("a copy downloaded from Drive restores with only the passphrase, and its checksum is the one the site checked", async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "bo-")), data = path.join(tmp, "site-data"), P = "correct horse battery staple!!"; fs.mkdirSync(data); fs.writeFileSync(path.join(data, "a.json"), "hello");
   const e = { BACKUP_PASSPHRASE: P, BACKUP_DIR: path.join(tmp, "out") }; await B.run({ env: e, dataDir: data, extra: [] }); const f = path.join(tmp, "from-drive.tkb"); fs.copyFileSync(path.join(tmp, "out/backups/latest.tkb"), f);
-  assert.equal((await verify("latest", { env: e })).sha256, sha(fs.readFileSync(f))); await B.restore(f, path.join(tmp, "back"), { env: { ...e, BACKUP_ENDPOINT: "https://gone.example" } }); assert.equal(fs.readFileSync(path.join(tmp, "back/site-data/a.json"), "utf8"), "hello");
+  assert.equal((await verify("latest", { env: e })).sha256, sha(fs.readFileSync(f))); open(f, path.join(tmp, "back"), P); assert.throws(() => open(f, path.join(tmp, "no"), "another passphrase 12345")); assert.equal(fs.readFileSync(path.join(tmp, "back/site-data/a.json"), "utf8"), "hello");
 });
