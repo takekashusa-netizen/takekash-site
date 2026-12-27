@@ -1,7 +1,7 @@
 // Every "$X a month" or "$X/mo" in an automated email must be a price the site shows.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -64,7 +64,7 @@ test("emails quote the score standard: 85+, and 90+ only for Premium", async () 
   const SCORE = /(?:\b([5-9]\d)(?=\+|% or better| or better)|under ([5-9]\d)\b)/g;
   const check = (q) => {
     for (const s of q.steps)
-      for (const line of `${s.subject}. ${s.html}`.replace(/<[^>]+>/g, ". ").split(/(?<=[.!?])\s+/))
+      for (const line of `${s.subject}. ${s.html}`.replace(/<\/?a\b[^>]*>/g, "").replace(/<[^>]+>/g, ". ").split(/(?<=[.!?])\s+/))
         for (const m of line.matchAll(SCORE)) {
           const n = m[1] || m[2];
           assert.ok(n === "85" || (n === "90" && line.includes("Premium")), `${q.id}: "${line}"`);
@@ -79,4 +79,19 @@ test("emails quote the score standard: 85+, and 90+ only for Premium", async () 
   const db = new Map([["seq:trial-to-paid", old]]);
   await ensureDefaults({ get: async (k) => (db.has(k) ? structuredClone(db.get(k)) : null), setJSON: async (k, v) => void db.set(k, v) });
   check(db.get("seq:trial-to-paid"));
+});
+
+test("an email that quotes a price links to a page that shows it", () => {
+  const page = (path) => {
+    const p = path.replace(/^\/|\/$/g, "");
+    for (const f of p ? [`${p}/index.html`, `${p}.html`] : ["index.html"]) if (existsSync(new URL(f, root))) return readFileSync(new URL(f, root), "utf8");
+    assert.fail(`email links to a missing page: /${p}`);
+  };
+  for (const q of SEQUENCES) for (const s of q.steps) {
+    const links = [...s.html.matchAll(/href="(https:\/\/takekash\.com[^"]*)"/g)].map((m) => new URL(m[1]));
+    for (const u of links) if (u.hash) assert.ok(page(u.pathname).includes(`id="${u.hash.slice(1)}"`), `${q.id}: no ${u.hash} on ${u.pathname}`);
+    const quoted = `${s.subject} ${s.html}`.match(/\$\d+(?= a month|\/mo)|\$90\b/g) || [];
+    for (const price of quoted)
+      assert.ok(links.some((u) => page(u.pathname).includes(price)), `${q.id} "${s.subject}": no linked page shows ${price}`);
+  }
 });
