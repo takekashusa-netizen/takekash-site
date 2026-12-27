@@ -359,7 +359,8 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - Decision (owner): every bot is listed and labelled, tied into one system, and has an alternate route.
 - One list: lib/crew-roster.cjs (24 bots in 4 crews: Site, Cloud, Mac, the Beacon's Seven). KashTown, the public feed, the check-ins and the hand-off sweep all read it. The unnamed "Crew Members" were the Mac crew from the pipeline's roster: Clip Cutter, Dead Space Scout, Clip Reviewer, Clip Uploader, Keep Awake and Heartbeat.
 - takekash.com/town shows the whole crew under the map: status, when it runs, who it hands work to, and who covers when it is down.
-- Alternate routes that run by themselves: Connector Guard re-runs a cloud task that missed or got stuck (once, the next morning); a quiet or stuck scheduled bot opens a hand-off task that closes itself; check-ins have a second address; the Mac's hourly call stands in for on-demand Mac bots that do not report; the town page falls back to the last live copy, then the sample.
+- Alternate routes that run by themselves: a quiet or stuck scheduled bot opens a hand-off task that closes itself, and a cloud task still open after about a day goes to the owner; check-ins have a second address; the Mac's hourly call stands in for on-demand Mac bots that do not report; the town page falls back to the last live copy, then the sample.
+- Waiting on the owner: letting Connector Guard re-run a missed cloud task once, the next morning.
 - Backup Keeper registered once on the Mac and nothing reports for it since, so its offline status does not say whether backups run.
 - Found: the live site's data volume on Railway has no backups and no backup schedule. Open.
 - Guard: tests/crew-roster.test.mjs.
