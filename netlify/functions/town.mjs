@@ -12,7 +12,8 @@ const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(Strin
 
 const macAt = () => { try { return JSON.parse(fs.readFileSync(path.join(process.env.DATA_DIR || "/data", "mac-heartbeat.json"), "utf8")).at; } catch { return ""; } };
 const crew = async () => roster.withMac(await kashbots.list(getStore("handoff")), { macAt: macAt() });
-const extra = (bots) => ({ crew: roster.board(bots), lanes: roster.LANES });
+const DAY = 86400e3, jobs24 = (bots) => bots.reduce((n, x) => n + (x.trail || []).filter((t) => Date.now() - Date.parse(t.at) < DAY).length, 0);   // steps the bots really finished: lights the blueprint
+const extra = (bots) => ({ jobs24: jobs24(bots), crew: roster.board(bots), lanes: roster.LANES });
 // One shared answer for 20 seconds, so public traffic never adds load on the bot store.
 let cached = null, cachedAt = 0;
 async function publicTown(env) {
