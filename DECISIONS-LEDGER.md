@@ -369,3 +369,9 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - After each backup the stored copy is downloaded, decrypted and listed, and must hold at least 90% of the live files. A failed backup or check is tried again every 15 minutes.
 - The result is kept on the data volume. Backup Keeper reports it in KashTown (now Site crew), and the health email tells the owner if a copy fails or none was made for 30 hours.
 - By hand: `node scripts/backup-verify.mjs latest`. Guard: tests/backup-live.test.mjs.
+
+## 2026-12-27 KashTown is a robot build site
+- Decision (owner, from a reference picture): /town shows the crew as robots building at night, with drones and a glowing blueprint. Drawn from scratch in black and gold; the stock picture itself is not used.
+- town/build.js draws it from the live crew list. Left tower = Cloud crew, right tower = Mac crew, ground = Site crew, drones = the Beacon's Seven. Working = welding or hammering, on call = standing by, stuck = red warning, finished = green check, offline = powered down.
+- The blueprint lights one panel per step the bots finished in the last 24 hours (40 panels). The street map stays as a second view, and a visitor's choice is remembered.
+- Guard: tests/town-build.test.mjs.
