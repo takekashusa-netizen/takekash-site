@@ -361,6 +361,11 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - takekash.com/town shows the whole crew under the map: status, when it runs, who it hands work to, and who covers when it is down.
 - Alternate routes that run by themselves: a quiet or stuck scheduled bot opens a hand-off task that closes itself, and a cloud task still open after about a day goes to the owner; check-ins have a second address; the Mac's hourly call stands in for on-demand Mac bots that do not report; the town page falls back to the last live copy, then the sample.
 - Approved by the owner the same day: Connector Guard restarts a missed or stuck cloud run once, the next morning (at most 2 a morning, never a task the owner turned off, not when its next run is due within 12 hours). The daily Operator therefore catches up on its own next run.
-- Backup Keeper registered once on the Mac and nothing reports for it since, so its offline status does not say whether backups run.
-- Found: the live site's data volume on Railway has no backups and no backup schedule. Open.
+- Corrected the same day: the live site IS backed up (encrypted, daily, to the bucket, by scripts/railway-boot.mjs). An earlier version of this entry said it was not, because only Railway's own volume backups were checked.
 - Guard: tests/crew-roster.test.mjs.
+
+## 2026-12-27 Every backup is proven to open, and a stopped backup is noticed
+- Decision (owner: "do both"): prove and report the live site's backups. The daily encrypted copy already existed; nothing checked it, reported it or noticed if it stopped (its log lives in the container and is lost on each deploy).
+- After each backup the stored copy is downloaded, decrypted and listed, and must hold at least 90% of the live files. A failed backup or check is tried again every 15 minutes.
+- The result is kept on the data volume. Backup Keeper reports it in KashTown (now Site crew), and the health email tells the owner if a copy fails or none was made for 30 hours.
+- By hand: `node scripts/backup-verify.mjs latest`. Guard: tests/backup-live.test.mjs.
