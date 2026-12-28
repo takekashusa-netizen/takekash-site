@@ -24,9 +24,9 @@ keys we own that don't expire.
    - console.cloud.google.com, project "TakeKash Hub". Enable the Gmail, Docs, Sheets, Drive, Calendar and YouTube Data APIs.
    - OAuth consent screen: External, add yourself as a user, then **Publish app → In production**. Testing mode kills logins every 7 days.
    - Credentials, then OAuth client ID (Web). Redirect URI: `<PUBLIC_URL>/oauth/google/callback`. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
-   - Open `<PUBLIC_URL>/oauth/google/start?key=<HUB_TOKEN>`, sign in, then put the refresh token it shows into `GOOGLE_REFRESH_TOKEN`.
+   - Open `<PUBLIC_URL>/oauth/google/start?key=<HUB_TOKEN>`, sign in, and the hub saves the token into its own Vercel variables (set `VERCEL_TOKEN` and redeploy first; without it, the page shows the token to paste into `GOOGLE_REFRESH_TOKEN`). Redeploy after.
    - Optional: an API key restricted to the YouTube Data API, as `YT_API_KEY`.
-4. GitHub: a fine-grained token for takekash-site and autoclip-pipeline with Contents, Pull requests and Checks set to read/write (Checks read). Set it as `GITHUB_TOKEN`.
+4. GitHub: a fine-grained token for takekash-site and autoclip-pipeline with Contents and Pull requests read/write, Actions and Commit statuses read (fine-grained tokens have no Checks permission). Set it as `GITHUB_TOKEN`.
 5. Stripe: a restricted key, read-only on everything, as `STRIPE_KEY`.
 6. Vercel: an account token, as `VERCEL_TOKEN`. Railway: an account token, as `RAILWAY_API_TOKEN`.
 7. Claude: Settings, Connectors, Add custom connector. URL: `<PUBLIC_URL>/mcp/<HUB_TOKEN>`.

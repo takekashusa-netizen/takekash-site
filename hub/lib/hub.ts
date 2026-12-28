@@ -125,6 +125,20 @@ function gh(path: string, init: RequestInit = {}) {
     headers: { authorization: `Bearer ${need("GITHUB_TOKEN", "GitHub")}`, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "takekash-hub", ...(init.headers || {}) },
   }, "GitHub");
 }
+
+// Test results for a commit. Fine-grained GitHub tokens can't call the Checks API, so read Actions runs and
+// commit statuses instead. Either call failing throws, so a merge never runs on results it couldn't see.
+async function checksFor(r: string, sha: string) {
+  const [act, st] = await Promise.all([
+    gh(`/repos/${r}/actions/runs?head_sha=${sha}&per_page=100`),
+    gh(`/repos/${r}/commits/${sha}/status?per_page=100`),
+  ]);
+  return [
+    ...(act.workflow_runs || []).map((c: any) => ({ name: c.name, status: c.status, conclusion: c.conclusion })),
+    ...(st.statuses || []).map((c: any) => ({ name: c.context, status: c.state === "pending" ? "in_progress" : "completed", conclusion: c.state === "pending" ? null : c.state })),
+  ];
+}
+
 const repoPath = (repo: string) => {
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo || "")) throw new ToolError("repo must look like owner/name.");
   return repo;
@@ -353,27 +367,25 @@ const tools: Tool[] = [
   },
   {
     name: "github_pr_status",
-    description: "Show a pull request's state and its check runs (tests).",
+    description: "Show a pull request's state and its test results (Actions runs and commit statuses).",
     inputSchema: S({ repo: str("owner/name"), number: num("PR number") }, ["repo", "number"]),
     readOnly: true,
     run: async (a) => {
       const r = repoPath(a.repo);
       const pr = await gh(`/repos/${r}/pulls/${a.number}`);
-      const checks = await gh(`/repos/${r}/commits/${pr.head.sha}/check-runs`);
-      return { state: pr.state, merged: pr.merged, mergeable: pr.mergeable, title: pr.title, checks: (checks.check_runs || []).map((c: any) => ({ name: c.name, status: c.status, conclusion: c.conclusion })) };
+      return { state: pr.state, merged: pr.merged, mergeable: pr.mergeable, title: pr.title, checks: await checksFor(r, pr.head.sha) };
     },
   },
   {
     name: "github_merge_pr",
-    description: "Squash-merge a pull request, but only when every check run has passed.",
+    description: "Squash-merge a pull request, but only when every test run and commit status has passed.",
     inputSchema: S({ repo: str("owner/name"), number: num("PR number") }, ["repo", "number"]),
     run: async (a) => {
       const r = repoPath(a.repo);
       const pr = await gh(`/repos/${r}/pulls/${a.number}`);
-      const runs = (await gh(`/repos/${r}/commits/${pr.head.sha}/check-runs`)).check_runs || [];
-      const bad = runs.filter((c: any) => c.status !== "completed" || !["success", "skipped", "neutral"].includes(c.conclusion));
+      const bad = (await checksFor(r, pr.head.sha)).filter((c: any) => c.status !== "completed" || !["success", "skipped", "neutral"].includes(c.conclusion));
       if (bad.length) throw new ToolError(`Not merging: checks not passed yet (${bad.map((c: any) => `${c.name}=${c.conclusion || c.status}`).join(", ")}).`);
-      const m = await gh(`/repos/${r}/pulls/${a.number}/merge`, { method: "PUT", body: JSON.stringify({ merge_method: "squash" }) });
+      const m = await gh(`/repos/${r}/pulls/${a.number}/merge`, { method: "PUT", body: JSON.stringify({ merge_method: "squash", sha: pr.head.sha }) });
       return { merged: m.merged, sha: m.sha };
     },
   },
@@ -466,6 +478,16 @@ async function googleCallback(url: URL) {
   if (env("RAILWAY_API_TOKEN") && env("RAILWAY_PROJECT_ID") && env("RAILWAY_ENVIRONMENT_ID") && env("RAILWAY_SERVICE_ID")) {
     await railway(`mutation($i: VariableUpsertInput!) { variableUpsert(input: $i) }`, { i: { projectId: env("RAILWAY_PROJECT_ID"), environmentId: env("RAILWAY_ENVIRONMENT_ID"), serviceId: env("RAILWAY_SERVICE_ID"), name: "GOOGLE_REFRESH_TOKEN", value: tok.refresh_token } });
     return new Response("<h2>Google connected.</h2><p>Saved to the hub. It restarts in about a minute. You can close this tab.</p>", { headers: { "content-type": "text/html" } });
+  }
+  // On Vercel, save it into this project's own variables so nobody has to copy it. Any failure falls back to showing it.
+  if (env("VERCEL_TOKEN")) {
+    try {
+      await call(`https://api.vercel.com/v10/projects/${env("VERCEL_PROJECT_ID") || "takekash-hub"}/env?upsert=true&slug=${env("VERCEL_TEAM_SLUG") || "take-kash"}`, {
+        method: "POST", headers: { authorization: `Bearer ${env("VERCEL_TOKEN")}`, "content-type": "application/json" },
+        body: JSON.stringify({ key: "GOOGLE_REFRESH_TOKEN", value: tok.refresh_token, type: "encrypted", target: ["production"] }),
+      }, "Vercel");
+      return new Response("<h2>Google connected.</h2><p>Saved to the hub. It goes live with the next deployment. You can close this tab.</p>", { headers: { "content-type": "text/html" } });
+    } catch { /* show it instead */ }
   }
   return new Response(`<h2>Google connected.</h2><p>Copy this into the hub's variable <b>GOOGLE_REFRESH_TOKEN</b>:</p><textarea rows=4 cols=80 readonly>${tok.refresh_token.replace(/[<>&"]/g, "")}</textarea>`, { headers: { "content-type": "text/html" } });
 }
