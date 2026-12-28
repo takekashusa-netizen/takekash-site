@@ -389,3 +389,5 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - town/ancient.js builds it in code with three.js (same version and host as /kashtown/3d/). Each of the 17 bots has its own ancient workplace, and the Beacon's Seven are the tablets around the obelisk. The fire over a roof is the bot's real status. The sun follows the clock in Rancho Cucamonga.
 - Every place is described in text on the page, so it can be read, searched and used without 3D. If 3D cannot load, the page shows the build site.
 - Guard: tests/town-ancient.test.mjs fails if a new bot has no building or no description.
+
+- 2026-12-28 — AdSense turned on for content pages (/watch, /deals, /guides, /blog) with ad unit 8374457538. A paid sponsor still comes first; if Google serves nothing, our own "Your brand here" ad shows instead.

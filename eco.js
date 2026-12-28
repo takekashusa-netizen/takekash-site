@@ -46,8 +46,13 @@
       el.innerHTML = '<ins class="adsbygoogle" style="display:block;margin:18px 0" data-ad-client="' + esc(CFG.adsenseClient) + '" data-ad-slot="' + esc(CFG.adsenseSlot) + '" data-ad-format="auto" data-full-width-responsive="true"></ins>';
       if (!window.__tkAds) { window.__tkAds = 1; var s = document.createElement("script"); s.async = true; s.crossOrigin = "anonymous"; s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + encodeURIComponent(CFG.adsenseClient); document.head.appendChild(s); }
       try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+      // No Google ad after 6s (site still in review, or nothing to fill): show our own ad instead of an empty gap.
+      setTimeout(function () { var i = el.querySelector("ins.adsbygoogle"); if (i && i.getAttribute("data-ad-status") !== "filled") house(el, slot); }, 6000);
       view("adsense_view_" + slot); return;
     }
+    house(el, slot);
+  }
+  function house(el, slot) {
     el.innerHTML = '<a class="tka house" href="/brands#site-ads" data-ad="' + slot + '"><small>AD SPACE</small><b>Your brand here</b><span>Put your product in front of gamers and streamers on this page. $10 per 1,000 views.</span></a>';
   }
   function adEvent(id, type) { try { fetch("/api/site-ads/event", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: id, type: type }), keepalive: true }); } catch (e) {} }
