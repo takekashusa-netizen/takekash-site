@@ -391,3 +391,11 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - Guard: tests/town-ancient.test.mjs fails if a new bot has no building or no description.
 
 - 2026-12-28 — AdSense turned on for content pages (/watch, /deals, /guides, /blog) with ad unit 8374457538. A paid sponsor still comes first; if Google serves nothing, our own "Your brand here" ad shows instead.
+
+## 2026-12-28 One "tk" command finds files on the Mac, Downloads first
+- Problem (owner: "that's been a big problem for us"): commands failed because Terminal was in the wrong folder, or a downloaded file had a changed name.
+- Decision: scripts/tk.mjs, installed once with scripts/install-tk.sh. It works from any folder, always looks in Downloads first, then Desktop, Documents and the rest of the home folder. "(1)", " copy" and an added .txt never stop a match. It finds project folders by their GitHub address, so moving one does not break it.
+- It reads, unzips, applies patches to the project they fit, and proves backups. A downloaded script or patch runs only after a "y". If the Mac blocks Terminal from Downloads, it says which setting to change.
+- `tk backup` checks a backup in memory, so no unlocked copy is left on the disk.
+- New commands for the owner should use tk, not paths that depend on the folder.
+- Guard: tests/tk.test.mjs.
