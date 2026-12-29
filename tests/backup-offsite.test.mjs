@@ -52,3 +52,9 @@ test("a copy downloaded from Drive restores with only the passphrase, and its ch
   const e = { BACKUP_PASSPHRASE: P, BACKUP_DIR: path.join(tmp, "out") }; await B.run({ env: e, dataDir: data, extra: [] }); const f = path.join(tmp, "from-drive.tkb"); fs.copyFileSync(path.join(tmp, "out/backups/latest.tkb"), f);
   assert.equal((await verify("latest", { env: e })).sha256, sha(fs.readFileSync(f))); open(f, path.join(tmp, "back"), P); assert.throws(() => open(f, path.join(tmp, "no"), "another passphrase 12345")); assert.equal(fs.readFileSync(path.join(tmp, "back/site-data/a.json"), "utf8"), "hello");
 });
+test("the restore script really runs when started through a shortcut path, as in a Mac temp folder, and never passes on nothing", async () => {
+  const { spawnSync } = await import("child_process"), root = path.resolve(import.meta.dirname, ".."), tmp = fs.mkdtempSync(path.join(os.tmpdir(), "bs-")), data = path.join(tmp, "site-data"), P = "correct horse battery staple!!"; fs.mkdirSync(data); fs.writeFileSync(path.join(data, "a.json"), "hello");
+  await B.run({ env: { BACKUP_PASSPHRASE: P, BACKUP_DIR: path.join(tmp, "out") }, dataDir: data, extra: [] }); fs.symlinkSync(root, path.join(tmp, "link"));
+  const go = (dir, pass) => spawnSync(process.execPath, [path.join(tmp, "link/scripts/backup-open.mjs"), path.join(tmp, "out/backups/latest.tkb"), path.join(tmp, dir)], { env: { ...process.env, BACKUP_PASSPHRASE: pass }, encoding: "utf8" });
+  const ok = go("r1", P); assert.equal(ok.status, 0); assert.match(ok.stdout, /^PASS: 1 files/); const bad = go("r2", "another passphrase 12345"); assert.equal(bad.status, 1); assert.match(bad.stderr, /^FAIL/); assert.ok(!/PASS/.test(bad.stdout));
+});
