@@ -235,3 +235,39 @@ test("a hold names the permission Meta never granted", async () => {
   await Q.runDue(st, { f, env, now: at("2026-12-22T15:01:00Z") });
   assert.match((await Q.loadHolds(st)).instagram.fix, /Meta has not granted: instagram_content_publish/);
 });
+
+test("a planned date moves a waiting copy once, and a lifted hold never moves a future planned post", async () => {
+  const s = mem();
+  await Q.seed(s, [{ id: "p", text: "plan", at: "2026-12-31T18:00:00Z" }, { id: "late", text: "late", at: "2026-12-18T18:00:00Z" }]);
+  await Q.seed(s, [{ id: "p", text: "plan", at: "2027-02-07T18:00:00Z", fixed: true }]);
+  assert.equal((await s.get("xq:p")).at, "2027-02-07T18:00:00.000Z");
+  await Q.seed(s, [{ id: "p", text: "plan", at: "2027-03-01T18:00:00Z", fixed: true }]);
+  assert.equal((await s.get("xq:p")).at, "2027-02-07T18:00:00.000Z");
+  await Q.respread(s, "x", at("2026-12-30T12:00:00Z"));
+  assert.equal((await s.get("xq:p")).at, "2027-02-07T18:00:00.000Z");
+  assert.ok((await s.get("xq:late")).at > "2026-12-30T12:00:00.000Z");
+});
+
+test("every planned post in content/ passes the network's checks", async () => {
+  const s = mem(), items = JSON.parse((await import("node:fs")).readFileSync(new URL("../content/planned-queue.json", import.meta.url)));
+  assert.equal(await Q.seed(s, items), 41);
+  assert.deepEqual((await Q.list(s)).filter((i) => i.status !== "scheduled"), []);
+});
+
+test("a crash while preparing the video is retried; a crash while sending is not", async () => {
+  const s = mem(), old = "2026-12-30T11:00:00Z";
+  const base = { platform: "youtube", text: "t", mediaUrl: "https://takekash.com/clips/a.mp4", at: "2026-12-30T11:00:00.000Z", status: "posting", claimedAt: old, tries: 1 };
+  await s.setJSON("xq:prep", { ...base, id: "prep", sending: false }); await s.setJSON("xq:sent", { ...base, id: "sent", sending: true });
+  await Q.runDue(s, { f: async () => ({ ok: false, status: 503, json: async () => ({}) }), env, now: at("2026-12-30T12:00:00Z") });
+  assert.notEqual((await s.get("xq:prep")).status, "unknown");
+  assert.equal((await s.get("xq:sent")).status, "unknown");
+});
+
+test("the owner's view keeps upcoming planned posts even behind hundreds of older ones", () => {
+  const items = [...Array(200)].map((_, i) => ({ id: "old" + i, status: "posted", at: "2026-12-01" })).concat({ id: "plan", status: "scheduled", at: "2027-04-11" });
+  assert.equal(Q.view(items).at(-1).id, "plan");
+});
+test("thumbnails are drawn with one thread so the 512 MB server is not killed", () => {
+  const T = createRequire(import.meta.url)("../lib/thumb.cjs");
+  assert.deepEqual(T.LIGHT, ["-threads", "1", "-filter_threads", "1", "-filter_complex_threads", "1"]);
+});

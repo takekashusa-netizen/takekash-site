@@ -1,7 +1,7 @@
 // Every 5 minutes: add new posts from content/, give every queued video its missing networks, then send what is due.
 import { getStore } from "@netlify/blobs"; import fs from "fs"; import path from "path"; import { fileURLToPath } from "url"; import { createRequire } from "module";
 const req = createRequire(import.meta.url), Q = req("../../lib/xqueue.cjs"), mail = req("../../lib/mail.cjs"), access = req("../../lib/seo/access.cjs"), feed = req("../../lib/autofeed.cjs"), tt = req("../../lib/ttdrafts.cjs");
-const SEEDS = ["x-queue.json", "clip-queue.json"].map((n) => path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../content/" + n));
+const SEEDS = ["x-queue.json", "clip-queue.json", "planned-queue.json"].map((n) => path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../content/" + n));
 export default async () => {
   const env = process.env, store = getStore("social");
   let seeded = 0;
