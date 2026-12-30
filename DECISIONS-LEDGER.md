@@ -424,3 +424,11 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - Rules on the page and for delivery: only the client's own voice, with written OK, used on their clips only, deleted on request.
 - The voice model is Pocket TTS by Kyutai (CC BY 4.0), which needs a credit and the speaker's consent. The credit is on the page.
 - Delivery today is hands-on with the narrator kit (autoclip-pipeline/voice). It is not self-serve yet.
+
+## Dec 30, 2026: free 3 clips offer launched
+- Approved by owner: publish the offer today, find 20 small streamers, keep the clip campaign running, no paid Supermetrics, hold Eneba.
+- Published: offer post with the takekash.com/#get-clips link on X (@TakeKashStudios), posted directly on X. Typefully refused (link policy on direct publish; free plan limit of 10 posts a month).
+- Outreach: 20 streamers with public business emails listed (not stored here), none previously contacted. Not sent: the email footer needs a postal address that is safe to publish.
+- Earlier outreach: 43 emails since Dec 5, no human reply found, 2 bounced.
+- Engine check: customer-job polls the site and succeeds; no run in the last 100 lasted long enough to have made clips. A real free request is still unproven end to end. Scheduled runs are hours apart, not every 5 minutes.
+- Facebook: 7 posts scheduled in Supermetrics are blocked (3 on hold) without a subscription. The signed-in Meta Business Suite does not have that Page, so they were not moved.
