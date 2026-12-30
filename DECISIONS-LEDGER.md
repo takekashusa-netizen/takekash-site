@@ -416,3 +416,5 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - A new payment link goes in content/buy-links.json and lib/store-links.cjs. The tests fail if a page uses a link that is missing from either.
 - Hand-off board: posts that failed for the same reason are one task instead of one each. A standing task that is ticked off stays off. Removed two finished ones: Stripe products and webhook, and the first clips of Dec 19.
 - Guard: tests/buy-check.test.mjs (runs a paid order through every link on the site), tests/handoff.test.mjs.
+- First live run (09:22 UTC) found SITE_URL still held the temporary Railway address from the move, so links emailed to buyers did not show takekash.com. lib/env-clean.cjs now swaps such an address for the real domain at boot, whatever the dashboard says. Guard: tests/env-clean.test.mjs.
+- The check waits 3 minutes after a deploy and asks a slow or restarting site up to three times before calling it broken.
