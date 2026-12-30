@@ -33,7 +33,7 @@ test("sweep opens a task for a missing variable, emails once, and closes it when
   const ctx = (e) => ({ social: s, xq, env: e, f: async () => ({ ok: true }) });
   await H.sweep(s, ctx(env), { now: T0, notify });
   assert.ok((await H.list(s)).find((t) => t.key === "vars" && t.owner === "you"));
-  const n1 = mails.length; assert.equal(n1, 1); assert.match(mails[0][1], /STRIPE_SECRET_KEY/);
+  const n1 = mails.length; assert.equal(n1, 1); assert.match(mails[0][1], /ANTHROPIC_API_KEY/);
   await H.sweep(s, ctx(env), { now: later(0.25), notify }); assert.equal(mails.length, 1, "no repeat email");
   const full = { ...env, STRIPE_SECRET_KEY: "x", STRIPE_WEBHOOK_SECRET: "x", ANTHROPIC_API_KEY: "x", GITHUB_DISPATCH_TOKEN: "x" };
   await H.sweep(s, ctx(full), { now: later(0.5), notify });
@@ -53,7 +53,7 @@ test("a failed post caused by login goes to the owner; other failures go to Clau
   const s = mem(); await xq.seed(s, [{ id: "a", text: "x", at: later(-1).toISOString() }, { id: "b", text: "y", at: later(-1).toISOString() }]);
   for (const [id, error] of [["a", "Facebook is not connected for the queue"], ["b", "Graph API error 500"]]) { const p = await s.get(`xq:${id}`); p.status = "failed"; p.error = error; await s.setJSON(`xq:${id}`, p); }
   await H.sweep(s, { social: s, xq, env, f: async () => ({ ok: true }) }, { now: T0 });
-  const owners = Object.fromEntries((await H.list(s)).filter((t) => t.key.startsWith("post:")).map((t) => [t.key.split(":")[1], t.owner])); assert.deepEqual(owners, { a: "you", b: "claude" });
+  const owners = Object.fromEntries((await H.list(s)).filter((t) => t.key.startsWith("post:")).map((t) => [/not connected/.test(t.detail) ? "a" : "b", t.owner])); assert.deepEqual(owners, { a: "you", b: "claude" });
 });
 
 test("the brief carries the rules, who owns each step, and the open work", async () => {
@@ -102,4 +102,13 @@ test("Kash Bots: a bot that reports every 3 hours stays online for about 4 hours
   const l = await B.list(s, { now: later(3) });
   assert.deepEqual(l.map((b) => [b.who, b.online]), [["Site Fixer", true], ["Auto Poster", false]]);
   assert.ok(!(await B.list(s, { now: later(5) })).find((b) => b.who === "Site Fixer").online);
+});
+
+test("posts that failed for one reason are one task, and a standing task you tick off does not come back", async () => {
+  const s = mem(), run = (now) => H.sweep(s, { social: s, xq, env, f: async () => ({ ok: true }), standing: [{ key: "st:a", title: "Do A", owner: "you" }] }, { now });
+  await xq.seed(s, [1, 2, 3, 4].map((n) => ({ id: "p" + n, text: "t" + n, at: later(-1).toISOString() })));
+  for (const n of [1, 2, 3, 4]) { const p = await s.get(`xq:p${n}`); p.status = "failed"; p.error = n === 4 ? "Video too long" : `Graph API error ${500 + n} on https://x.example/${n}`; await s.setJSON(`xq:p${n}`, p); }
+  await run(T0); const posts = (await H.list(s)).filter((t) => t.key.startsWith("post:")); assert.equal(posts.length, 2); assert.ok(posts.some((t) => /^3 X posts failed/.test(t.title)));
+  await H.complete(s, (await H.list(s)).find((t) => t.key === "st:a").id, "", { now: T0 }); await run(later(1)); await run(later(24 * 8)); await run(later(24 * 8 + 1));
+  assert.ok(!(await H.list(s)).some((t) => t.key === "st:a" && t.status === "open"));
 });

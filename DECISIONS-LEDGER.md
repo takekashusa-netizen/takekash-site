@@ -408,3 +408,11 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - Open: STRIPE_WEBHOOK_SECRET must be set on Railway by the owner; until then paid orders are not delivered automatically.
 - Update (2026-12-30): the webhook signing secret is now set on the site service and the endpoint rejects bad signatures. First real sale will confirm delivery.
 - Joined the Content Rewards campaign "SEGA - Stranger Than Heaven, Minami Story Trailer" (official footage only, no added music or AI voice, logo and exact caption required).
+
+## 2026-12-30 Every buy button is tested daily, and the Hand-off board only holds real work
+- Decision (owner: "yes"): lib/buy-check.cjs tests every way to buy, from button to delivery. Daily while all is well, hourly while something is broken. Problems go into the health email and onto the Hand-off board as priority 1, and clear by themselves.
+- It checks each payment link is on the delivery list and switched on in Stripe, starts one real ebook checkout (nobody is charged), checks the ebook files are there, and sends the sale webhook a forged and a signed event.
+- Found on the first pass: STRIPE_SECRET_KEY on Railway holds example text, so the ebook Buy buttons and Manage billing do not work. All 21 payment links on the site are active in Stripe (read through the Stripe connector on 2026-12-30).
+- A new payment link goes in content/buy-links.json and lib/store-links.cjs. The tests fail if a page uses a link that is missing from either.
+- Hand-off board: posts that failed for the same reason are one task instead of one each. A standing task that is ticked off stays off. Removed two finished ones: Stripe products and webhook, and the first clips of Dec 19.
+- Guard: tests/buy-check.test.mjs (runs a paid order through every link on the site), tests/handoff.test.mjs.
