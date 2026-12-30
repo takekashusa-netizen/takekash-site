@@ -399,3 +399,10 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - `tk backup` checks a backup in memory, so no unlocked copy is left on the disk.
 - New commands for the owner should use tk, not paths that depend on the folder.
 - Guard: tests/tk.test.mjs.
+
+## 2026-12-30: funnel and navigation finished (PR #183)
+- The $19 and $49 buttons were broken (unknown price IDs, placeholder key). They now use Stripe payment links.
+- Creator delivers 50 clips a month plus SEO Studio; Pro delivers "unlimited" clips (granted as 1,000 a month) plus SEO Studio.
+- Fixed the stream overlay tool, removed unreachable homepage pages, added the section bar to more pages.
+- Health check now warns when sales cannot be delivered.
+- Open: STRIPE_WEBHOOK_SECRET must be set on Railway by the owner; until then paid orders are not delivered automatically.
