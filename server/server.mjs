@@ -55,7 +55,7 @@ routes.set("/api/admin-data", async (req) => {
 routes.set("/healthz", async () => new Response('{"ok":true}', { headers: { "content-type": "application/json" } }));
 
 // ---- static ----
-const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".xml": "application/xml", ".txt": "text/plain", ".webp": "image/webp" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".xml": "application/xml", ".txt": "text/plain", ".webp": "image/webp", ".mp4": "video/mp4" };
 const BLOCK = /^\/(netlify|lib|server|scripts|tests|edge|node_modules|\.git)(\/|$)|^\/(package(-lock)?\.json|Dockerfile|ADMIN-SETUP\.txt|README\.md|DECISIONS-LEDGER\.md|_redirects|vercel\.json)$|\/\./;
 const REDIRECTS = { "/privacy": "/privacy-policy", "/terms": "/terms-of-service", "/tiktok": "/post/", "/tiktok/": "/post/" };
 function staticFile(p) {
@@ -201,6 +201,16 @@ const httpServer = http.createServer(async (req, res) => {
       const body = compressed(file, enc);
       res.writeHead(200, { ...head, "content-encoding": enc, "content-length": body.length, vary: "Accept-Encoding" });
       return res.end(req.method === "HEAD" ? undefined : body);
+    }
+    if (file.endsWith(".mp4")) {   // iPhone Safari only plays video from a server that answers byte ranges
+      const size = fs.statSync(file).size, m = String(req.headers.range || "").match(/^bytes=(\d*)-(\d*)$/); head["accept-ranges"] = "bytes";
+      if (m && (m[1] || m[2])) {
+        const start = m[1] ? +m[1] : Math.max(0, size - +m[2]), end = m[1] && m[2] ? Math.min(+m[2], size - 1) : size - 1;
+        if (start > end || start >= size) { res.writeHead(416, { "content-range": `bytes */${size}`, ...SECURITY }); return res.end(); }
+        res.writeHead(206, { ...head, "content-range": `bytes ${start}-${end}/${size}`, "content-length": end - start + 1 });
+        return req.method === "HEAD" ? res.end() : fs.createReadStream(file, { start, end }).pipe(res);
+      }
+      head["content-length"] = size;
     }
     res.writeHead(200, head);
     if (req.method === "HEAD") return res.end();
