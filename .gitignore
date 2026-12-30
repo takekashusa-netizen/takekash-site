@@ -8,3 +8,4 @@ clips/
 *.mov
 clips/
 *.mp4
+!your-voice/*.mp4

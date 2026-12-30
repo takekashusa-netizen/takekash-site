@@ -418,3 +418,9 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - Guard: tests/buy-check.test.mjs (runs a paid order through every link on the site), tests/handoff.test.mjs.
 - First live run (09:22 UTC) found SITE_URL still held the temporary Railway address from the move, so links emailed to buyers did not show takekash.com. lib/env-clean.cjs now swaps such an address for the real domain at boot, whatever the dashboard says. Guard: tests/env-clean.test.mjs.
 - The check waits 3 minutes after a deploy and asks a slow or restarting site up to three times before calling it broken.
+
+## 2026-12-30 "Your voice" narration added as a service
+- Decision (owner: "let's make them all happen"): /your-voice sells clips narrated in the client's own voice. It is part of All-Access Annual, so there is no new price and the free/monthly/annual rule holds.
+- Rules on the page and for delivery: only the client's own voice, with written OK, used on their clips only, deleted on request.
+- The voice model is Pocket TTS by Kyutai (CC BY 4.0), which needs a credit and the speaker's consent. The credit is on the page.
+- Delivery today is hands-on with the narrator kit (autoclip-pipeline/voice). It is not self-serve yet.
