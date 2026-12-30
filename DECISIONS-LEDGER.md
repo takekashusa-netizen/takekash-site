@@ -432,3 +432,10 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - Earlier outreach: 43 emails since Dec 5, no human reply found, 2 bounced.
 - Engine check: customer-job polls the site and succeeds; no run in the last 100 lasted long enough to have made clips. A real free request is still unproven end to end. Scheduled runs are hours apart, not every 5 minutes.
 - Facebook: 7 posts scheduled in Supermetrics are blocked (3 on hold) without a subscription. The signed-in Meta Business Suite does not have that Page, so they were not moved.
+
+## Dec 30, 2026: one scheduler (ours) for everything planned
+- Decision (owner): everything planned lives on our own poster on takekash.com, same dates, times and words. Copies in Typefully and Supermetrics are unscheduled after the deploy.
+- Moved: 41 planned posts in content/planned-queue.json (16 X, 13 LinkedIn, 5 Threads, 7 Facebook). The three Facebook posts missed on Dec 25, 28 and 30 run Dec 31, Jan 1 and Jan 2 at 10 AM Central.
+- Stays native: TikTok Studio and YouTube Studio schedules, because API uploads stay private until those platforms approve the app.
+- Not live yet: X needs paid API credits (about $7 for what is queued), Instagram needs a reconnect, LinkedIn and Threads are not connected.
+- Fixed: YouTube posts ending as "unknown". The 512 MB server restarted during posts with no deploy; the likely cause is memory. Thumbnails now use one thread, uploads stream from disk, and a restart before anything was sent is retried.
