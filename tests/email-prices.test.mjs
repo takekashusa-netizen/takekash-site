@@ -59,7 +59,7 @@ test("the scheduled sender rewords a saved sequence before sending it", async ()
   assert.match(mail.html, /See the plans/);
 });
 
-test("emails quote the score standard: 85+, and 90+ only for Premium", async () => {
+test("emails quote the score standard: 85+, and 90+ only for Premium and All-Access Annual", async () => {
   const { ensureDefaults } = require("../lib/lists.cjs");
   const SCORE = /(?:\b([5-9]\d)(?=\+|% or better| or better)|under ([5-9]\d)\b)/g;
   const check = (q) => {
@@ -67,7 +67,7 @@ test("emails quote the score standard: 85+, and 90+ only for Premium", async () 
       for (const line of `${s.subject}. ${s.html}`.replace(/<\/?a\b[^>]*>/g, "").replace(/<[^>]+>/g, ". ").split(/(?<=[.!?])\s+/))
         for (const m of line.matchAll(SCORE)) {
           const n = m[1] || m[2];
-          assert.ok(n === "85" || (n === "90" && line.includes("Premium")), `${q.id}: "${line}"`);
+          assert.ok(n === "85" || (n === "90" && /Premium|All-Access Annual/.test(line)), `${q.id}: "${line}"`);
         }
   };
   SEQUENCES.forEach(check);

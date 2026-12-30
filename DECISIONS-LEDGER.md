@@ -439,3 +439,9 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - Stays native: TikTok Studio and YouTube Studio schedules, because API uploads stay private until those platforms approve the app.
 - Not live yet: X needs paid API credits (about $7 for what is queued), Instagram needs a reconnect, LinkedIn and Threads are not connected.
 - Fixed: YouTube posts ending as "unknown". The 512 MB server restarted during posts with no deploy; the likely cause is memory. Thumbnails now use one thread, uploads stream from disk, and a restart before anything was sent is retried.
+
+## 2026-12-30 Clip score standard: 85+, yearly 90+
+- Decision (owner): every plan ships clips scoring 85+, except the yearly plan (All-Access Annual), which ships 90+ only.
+- Changed: Plans, Services, Clip Studio (cards and questions), llms.txt, the emails and their saved copies, and the $25 Basic pack (80+ is now 85+, closing the Dec 26 open item).
+- The $90 Premium pack stays 90+ only, as decided Dec 26 and 27.
+- Guard: tests/score-standard.test.mjs fails if a page quotes the yearly plan at anything but 90+, or any other plan at anything but 85+.
