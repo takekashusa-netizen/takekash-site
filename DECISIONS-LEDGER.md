@@ -406,3 +406,5 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - Fixed the stream overlay tool, removed unreachable homepage pages, added the section bar to more pages.
 - Health check now warns when sales cannot be delivered.
 - Open: STRIPE_WEBHOOK_SECRET must be set on Railway by the owner; until then paid orders are not delivered automatically.
+- Update (2026-12-30): the webhook signing secret is now set on the site service and the endpoint rejects bad signatures. First real sale will confirm delivery.
+- Joined the Content Rewards campaign "SEGA - Stranger Than Heaven, Minami Story Trailer" (official footage only, no added music or AI voice, logo and exact caption required).
