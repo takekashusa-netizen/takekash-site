@@ -173,7 +173,7 @@ footer{color:var(--mute);font-size:12px;margin-top:30px;border-top:1px solid var
   var $ = function(id){return document.getElementById(id);};
   // Same API from takekash.netlify.app or a page embedded on takekash.com (Universe).
   var API = '';
-  var PLAN_PRICE = 'price_1TusrSEzp7cPN80JFqijvMhd'; // Creator $19/mo — same plan the homepage sells
+  var PLAN_LINK = 'https://buy.stripe.com/eVq7sL6Ke7LIc836kRdMI0G'; // Creator $19/mo — same Stripe payment link the homepage uses
   var CATS = [['gaming','Gaming'],['tech','Tech & Software'],['business','Business & Marketing'],['creator','Content Creation'],['music','Music'],['sports','Sports'],['fitness','Fitness & Health'],['food','Food & Cooking'],['beauty','Beauty & Fashion'],['education','Education & How-To'],['finance','Finance & Money'],['comedy','Comedy & Entertainment'],['podcast','Podcast & Interviews'],['auto','Cars & Automotive'],['home','Home, DIY & Products'],['travel','Travel & Lifestyle']];
   var PLATS = [['all','All platforms'],['youtube','YouTube'],['shorts','YouTube Shorts'],['tiktok','TikTok'],['instagram','Instagram'],['twitch','Twitch'],['website','Website / Google']];
   function hashify(s){ return '#' + String(s).toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''); }
@@ -253,9 +253,7 @@ footer{color:var(--mute);font-size:12px;margin-top:30px;border-top:1px solid var
   track('page_seo');
   function buy(btn){ track('unlock_click');
     if (btn) { btn.disabled = true; btn.textContent = 'Opening checkout…'; }
-    fetch(API + '/api/create-checkout-session', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ priceId: PLAN_PRICE, returnPath: '/seo' }) })
-      .then(function(r){ return r.json(); }).then(function(d){ if (d.url) location.href = d.url; else throw new Error(d.error || 'Checkout failed'); })
-      .catch(function(e){ say(e.message || 'Checkout failed. Try again.', true); if (btn) { btn.disabled=false; btn.textContent='Unlock full access'; } });
+    location.href = PLAN_LINK;
   }
   document.addEventListener('click', function(e){ var b=e.target.closest('[data-buy]'); if(b) buy(b); });
   $('signin').addEventListener('submit', function(e){ e.preventDefault(); say('Sending…');

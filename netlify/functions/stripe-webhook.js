@@ -221,6 +221,11 @@ exports.handler = async (event) => {
         }
       } catch (err) { console.error("site ad setup failed", err); return { statusCode: 500, body: "site ad setup failed" }; }
     }
+    // Creator and Pro include SEO Studio. 500 -> Stripe retries rather than leave a paid customer locked out.
+    if (link.seo && email) {
+      try { await seoAccess.grant(seoStore, email, s.subscription, Date.now(), link.seo); }
+      catch (err) { console.error("SEO access grant failed:", err); return { statusCode: 500, body: "access grant failed" }; }
+    }
     if (link.kind !== "site_ad") {
       // Every other buyer gets their own custom job: a private page, a brief built for what they bought,
       // and (Clip Club) this month's clips on their account right away. 500 -> Stripe retries; all steps are idempotent.
