@@ -140,4 +140,5 @@ let buf="";addEventListener("keydown",e=>{buf=(buf+e.key.toLowerCase()).slice(-4
 const rf=$("refform");if(rf)rf.addEventListener("submit",e=>{e.preventDefault();const c=($("refname").value||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40);if(!c){$("reflink").textContent="Enter a name or code first.";return}const u="https://buy.stripe.com/bJe14nfgKfeac835gNdMI0A?client_reference_id=ref-"+c;$("reflink").textContent=u;try{navigator.clipboard.writeText(u).then(()=>{$("reflink").textContent=u+"  (copied)"}).catch(()=>{})}catch(_){}});
 }
 </script>
+<script src="/eco.js" defer></script>
 </body></html>
