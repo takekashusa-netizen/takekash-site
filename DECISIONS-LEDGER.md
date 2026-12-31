@@ -480,3 +480,6 @@ Decision: every public name on the site, in captions and in posting accounts is 
 
 ## Dec 31, 2026: Schedule 1 shorts, third five
 - Five clips from episode 4 post Jan 2 at 9 AM, noon, 3 PM, 6 PM and 8:30 PM Central, same setup as the first ten. All footage is from the owner's own game (second save), and every dollar figure was read off the screen.
+
+## Dec 31, 2026: Schedule 1 shorts, fourth five
+- Five clips from episode 5 post Jan 3 at 9 AM, noon, 3 PM, 6 PM and 8:30 PM Central, same setup as before. All footage is from the owner's own game (second save), and every dollar figure was read off the screen.

@@ -663,5 +663,60 @@
   "text": "He Only Had $60 for Me",
   "mediaUrl": "https://takekash.com/shorts/schedule-1-he-only-had-60-dollars.mp4",
   "fixed": true
+ },
+ {
+  "id": "s1-short-16",
+  "platform": "facebook",
+  "at": "2027-01-03T15:00:00Z",
+  "label": "He Wanted Half Price So I Told Him No Deal",
+  "title": "He Wanted Half Price So I Told Him No Deal",
+  "category": "schedule1",
+  "text": "He Wanted Half Price So I Told Him No Deal",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-half-price-no-deal.mp4",
+  "fixed": true
+ },
+ {
+  "id": "s1-short-17",
+  "platform": "facebook",
+  "at": "2027-01-03T18:00:00Z",
+  "label": "I Bought a Laundromat and Never Washed a Shirt",
+  "title": "I Bought a Laundromat and Never Washed a Shirt",
+  "category": "schedule1",
+  "text": "I Bought a Laundromat and Never Washed a Shirt",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-i-bought-a-laundromat.mp4",
+  "fixed": true
+ },
+ {
+  "id": "s1-short-18",
+  "platform": "facebook",
+  "at": "2027-01-03T21:00:00Z",
+  "label": "This Door Only Opens at Night",
+  "title": "This Door Only Opens at Night",
+  "category": "schedule1",
+  "text": "This Door Only Opens at Night",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-door-only-opens-at-night.mp4",
+  "fixed": true
+ },
+ {
+  "id": "s1-short-19",
+  "platform": "facebook",
+  "at": "2027-01-04T00:00:00Z",
+  "label": "I Paid Him $500 and He Will Not Work",
+  "title": "I Paid Him $500 and He Will Not Work",
+  "category": "schedule1",
+  "text": "I Paid Him $500 and He Will Not Work",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-i-hired-him-he-wont-work.mp4",
+  "fixed": true
+ },
+ {
+  "id": "s1-short-20",
+  "platform": "facebook",
+  "at": "2027-01-04T02:30:00Z",
+  "label": "Wanted Dead or Alive So I Went to Bed",
+  "title": "Wanted Dead or Alive So I Went to Bed",
+  "category": "schedule1",
+  "text": "Wanted Dead or Alive So I Went to Bed",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-wanted-dead-or-alive.mp4",
+  "fixed": true
  }
 ]
