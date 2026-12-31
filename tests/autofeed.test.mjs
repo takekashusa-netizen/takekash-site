@@ -115,3 +115,19 @@ test("Meta check names an unticked Instagram account and the Business Portfolio 
   assert.equal(X.metaWhy("instagram", fine), "");
   assert.ok(!JSON.stringify(fine).includes('"u"') && !JSON.stringify(fine).includes('"p"'), "no tokens in the result");
 });
+
+test("Schedule 1 shorts: own words, own cover, read from the site's folder, and a post on every connected network", async () => {
+  assert.equal(PB.detect({ title: "My Van Blew Up on Day One in Schedule 1" }), "schedule1");
+  assert.equal(PB.detect({ title: "Our posting schedule is live" }) === "schedule1", false);
+  const planned = JSON.parse(fs.readFileSync(new URL("../content/planned-queue.json", import.meta.url), "utf8")).filter((i) => i.category === "schedule1");
+  assert.ok(planned.length >= 5);
+  for (const i of planned) { const own = thumb.short(i.mediaUrl); assert.ok(own?.video && own.cover, `${i.mediaUrl} needs its video and cover in shorts/`); assert.ok(fs.statSync(own.video).size < 20e6); }
+  assert.equal(thumb.short("https://takekash.com/shorts/../lib/x.mp4"), null); assert.equal(thumb.short("https://evil.example/shorts/a.mp4"), null);
+  const s = mem(); await connect(s, ["facebook", "youtube", "instagram"]);
+  await Q.seed(s, planned); await F.mirror(s, env, new Date("2026-12-31T12:00:00Z")); await F.mirror(s, env, new Date("2026-12-31T12:05:00Z"));
+  const all = await Q.list(s);
+  for (const net of ["facebook", "youtube", "instagram"]) assert.equal(all.filter((i) => i.platform === net).length, planned.length, net);
+  const f = async () => { throw new Error("must not download our own file"); };
+  assert.equal((await Q.videoFile(f, planned[0].mediaUrl, true)).file, thumb.short(planned[0].mediaUrl).video);
+  const yt = PB.compose("youtube", planned[0]); assert.match(yt.title, /Schedule 1.*#Shorts$/); assert.ok(yt.title.length <= 100); console.log(yt.title, "|", PB.compose("tiktok", planned[0]).text);
+});

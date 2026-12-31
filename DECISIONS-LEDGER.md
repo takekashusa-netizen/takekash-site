@@ -445,3 +445,11 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - Changed: Plans, Services, Clip Studio (cards and questions), llms.txt, the emails and their saved copies, and the $25 Basic pack (80+ is now 85+, closing the Dec 26 open item).
 - The $90 Premium pack stays 90+ only, as decided Dec 26 and 27.
 - Guard: tests/score-standard.test.mjs fails if a page quotes the yearly plan at anything but 90+, or any other plan at anything but 85+.
+
+## Dec 30, 2026: Schedule 1 shorts go through our own poster
+- Decision (owner: "yes finish everything needed"): five vertical clips from episodes 1 and 2 post Dec 31 at 9 AM, noon, 3 PM, 6 PM and 8:30 PM Central, on every connected network.
+- The videos and their hand-made covers live in shorts/ on this site, so no upload from the Mac is needed. A cover is the .jpg with the same name; it wins over the drawn thumbnail.
+- One Facebook entry per clip in content/planned-queue.json; lib/autofeed.cjs adds the other networks. Do not also put these in the Mac YouTube queue, or they post twice.
+- New category schedule1 in lib/playbook.cjs and lib/views-engine.cjs with its own search words, hashtags and questions.
+- YouTube copies upload as private until the owner makes them public.
+- Guard: tests/autofeed.test.mjs.
