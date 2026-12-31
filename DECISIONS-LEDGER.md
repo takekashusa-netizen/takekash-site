@@ -462,5 +462,6 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - Orders start by email and are paid by invoice. No payment link yet, so nothing needs automatic delivery.
 - Client samples: add YouTube ids to SAMPLES in pros/index.html, with the client's OK. The section is hidden while the list is empty.
 - The free-clip delivery email and the site assistant quote the same two prices.
-- Open: the owner's first name is not on the page (not given yet). /agents and other pages still sell the $100 Clip Agent.
+- The owner is named on /pros as Take Kash (owner's choice, Dec 31, 2026).
+- Open: /agents and other pages still sell the $100 Clip Agent.
 - Guard: tests/pros-funnel.test.mjs.
