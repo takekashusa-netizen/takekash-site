@@ -57,3 +57,11 @@ test("the Mac bridge is not handed TikTok once the server sends drafts", async (
   const got = await social.claimDue(s, { now: NOW, claim: false, skip: ["tiktok"] });
   assert.deepEqual(got[0].platforms, ["youtube"]);
 });
+
+test("our own series (shorts/) gets the TikTok draft slots before the older backlog", async () => {
+  const s = mem(); connect("video.publish,video.upload");
+  await add(s, 1, "2026-12-22T08:00:00Z");
+  await social.upsert(s, { platforms: ["tiktok"], caption: "own", title: "Van", mediaUrl: "https://takekash.com/shorts/schedule-1-van-blew-up.mp4", scheduledAt: "2026-12-22T20:00:00Z", schedule: true, quiet: true }, NOW);
+  assert.equal((await TT.run(s, { f: tiktok([]), env: {}, now: NOW })).sent, 1);
+  assert.deepEqual((await social.list(s)).filter((p) => p.results.tiktok?.status === "inbox").map((p) => p.title), ["Van"]);
+});
