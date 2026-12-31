@@ -42,19 +42,20 @@ input:focus{outline:2px solid var(--kash);outline-offset:-1px;border-color:trans
 .who{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.who div{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}.who b{display:block;margin-bottom:2px}@media(max-width:640px){.who{grid-template-columns:1fr}}
 details{border-top:1px solid var(--line);padding:12px 0}details:first-of-type{border-top:0}summary{cursor:pointer;font-weight:600}details p{color:var(--mute);margin:8px 0 0}</style>
 <meta property="og:type" content="website"><meta property="og:url" content="https://takekash.com/pros"><meta property="og:title" content="Video clips for busy professionals | TakeKash"><meta property="og:description" content="You already record talks, updates and webinars. We turn each one into captioned clips you approve, so your content keeps working without more of your time."><meta property="og:image" content="https://takekash.com/og/clip-studio.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://takekash.com/og/clip-studio.png">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Service", "name": "Clip Agent for professionals", "description": "You already record talks, updates and webinars. We turn each one into captioned clips you approve, so your content keeps working without more of your time.", "url": "https://takekash.com/pros", "provider": {"@type": "Organization", "name": "TakeKash", "url": "https://takekash.com"}, "areaServed": "US", "offers": {"@type": "Offer", "price": "100", "priceCurrency": "USD", "description": "Clip Agent, monthly"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Service", "name": "Video clips for professionals", "description": "You already record talks, updates and webinars. We turn each one into captioned clips you approve, so your content keeps working without more of your time.", "url": "https://takekash.com/pros", "provider": {"@type": "Organization", "name": "TakeKash", "url": "https://takekash.com"}, "areaServed": "US", "email": "takekashusa@gmail.com", "offers": [{"@type": "Offer", "price": "150", "priceCurrency": "USD", "description": "Starter pack: 5 clips, one time"}, {"@type": "Offer", "price": "600", "priceCurrency": "USD", "description": "Monthly clips: 10 to 20 clips a month"}]}</script>
 </head><body><div class="wrap">
 <header class="top"><a class="logo" href="/">Take<b>Kash</b></a><a class="pill" href="#send">Get 3 free clips</a></header>
 <p class="for">For founders, advisors, agents, attorneys and practice owners</p>
 <h1>You already record. <em>We make it work all week.</em></h1>
 <p class="lede">Your market updates, webinars, talks and podcast episodes each hold a few moments worth sharing on their own. We find them, cut them to 15–60 seconds, caption every word and send them to you to approve. You keep doing what you already do. Your content keeps working without taking more of your time.</p>
-<div class="row" style="margin-bottom:22px"><a class="btn" href="#send">Send one video, get 3 clips free</a><a class="btn ghost" href="#plan">See the plan</a></div>
+<div class="row" style="margin-bottom:22px"><a class="btn" href="#send">Send one video, get 3 clips free</a><a class="btn ghost" href="#plan">See prices</a></div>
 
 <div class="card"><b>Who it's for</b><p class="meta">People whose hour is worth more than the work of clipping it.</p>
 <div class="who">
-<div><b>Founders and CEOs</b><span class="meta">Podcast episodes, interviews, all-hands and conference talks.</span></div>
+<div><b>Podcasters</b><span class="meta">Interviews and solo episodes recorded on video.</span></div>
+<div><b>Founders and CEOs</b><span class="meta">Interviews, all-hands and conference talks.</span></div>
 <div><b>Financial advisors and wealth managers</b><span class="meta">Market updates, client webinars, year-end outlooks.</span></div>
-<div><b>Real estate agents and teams</b><span class="meta">Market updates, property tours, buyer and seller explainers.</span></div>
+<div><b>Real estate agents and teams</b><span class="meta">Market updates, property tours, buyer and seller explainers. Your name and brokerage stay on screen.</span></div>
 <div><b>Attorneys and law firms</b><span class="meta">Explainer videos, webinars, recorded talks.</span></div>
 <div><b>Practice owners</b><span class="meta">Medical, dental, med-spa and chiropractic education videos.</span></div>
 <div><b>Coaches, consultants and speakers</b><span class="meta">Keynotes, workshops, course lessons and webinar replays.</span></div>
@@ -68,16 +69,18 @@ details{border-top:1px solid var(--line);padding:12px 0}details:first-of-type{bo
 <li><span><b>You approve.</b> <span class="meta">Clips come to you first. Name a compliance reviewer and they get them too. Nothing is posted in your name without your OK.</span></span></li>
 </ol></div>
 
-<div class="card" id="plan"><b>The Clip Agent</b>
-<div class="row" style="align-items:baseline;margin:8px 0"><span class="price">$100<small>/month</small></span><span class="meta">Cancel anytime. Card or bank account.</span></div>
-<ul class="meta" style="margin:0 0 14px;padding-left:18px">
-<li>Every new video you record, turned into captioned clips on a steady schedule.</li>
-<li>Your clip volume is set with you during setup, based on how much you record.</li>
-<li>Clips sent to you (and your reviewer) for approval before anything goes out.</li>
-<li>Set up within 72 hours of signing up, with a short report every month.</li>
-</ul>
-<div class="row"><a class="btn" href="https://buy.stripe.com/8x2bJ18Sm5DAegb6kRdMI0i" id="buy">Start the Clip Agent</a><span class="meta">At checkout, pick "Clip Agent".</span></div>
-<p class="meta" style="margin:12px 0 0">Not sure yet? Start with the free sample below. No call needed.</p></div>
+<div class="card" id="samples" hidden><b>Recent client clips</b><div class="proof" id="sampleGrid" style="margin-top:12px"></div></div>
+
+<div id="plan"><h2 style="font:700 26px 'Space Grotesk',sans-serif;margin:26px 0 12px">Two simple prices</h2>
+<div class="pk" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))">
+<div class="card"><b>Starter pack</b><span class="price">$150</span><span class="meta">One time. 5 clips, $30 each.</span>
+<ul class="meta" style="margin:0;padding-left:18px"><li>Cut from any of your videos.</li><li>Captioned word for word, vertical or square.</li><li>You approve each clip. Changes are included.</li></ul>
+<a class="btn" data-buy href="mailto:takekashusa@gmail.com?subject=Starter%20pack%20(5%20clips%2C%20%24150)" style="margin-top:auto">Email to start a pack</a></div>
+<div class="card"><b>Monthly clips</b><span class="price">$600<small>/month</small></span><span class="meta">10 to 20 clips a month, based on how much you record.</span>
+<ul class="meta" style="margin:0;padding-left:18px"><li>New clips from each video you put out.</li><li>Captions, titles and a posting plan.</li><li>You and your reviewer approve every clip.</li><li>Cancel anytime.</li></ul>
+<a class="btn" data-buy href="mailto:takekashusa@gmail.com?subject=Monthly%20clips%20(%24600%20a%20month)" style="margin-top:auto">Email to start monthly</a></div>
+</div>
+<p class="meta">Email <a href="mailto:takekashusa@gmail.com">takekashusa@gmail.com</a> with a link to your video. We confirm the details, then send you an invoice. Not sure yet? Start with the free clips below.</p></div>
 
 <div class="card" id="send"><b>Send one video. Get 3 clips back, free.</b>
 <p class="meta">Sent privately to your inbox. We never post your video or your clips anywhere.</p>
@@ -87,20 +90,23 @@ details{border-top:1px solid var(--line);padding:12px 0}details:first-of-type{bo
 
 <div class="card"><b>Questions</b>
 <details><summary>How much of my time does this take?</summary><p>About the time it takes to paste a link. After that, you just approve the clips you like.</p></details>
-<details><summary>My industry has rules about what we can post.</summary><p>That's why every clip comes to you first. Add your compliance reviewer during setup and they get every clip too. We don't decide what's approved; you and your firm do.</p></details>
+<details><summary>My industry has rules about what we can post.</summary><p>That's why every clip comes to you first. Tell us who your compliance reviewer is and they get every clip too. We don't decide what's approved; you and your firm do.</p></details>
 <details><summary>Do you post for me?</summary><p>No. You or your team post them. Every clip comes to you for approval first, with a posting plan of captions, hashtags and suggested times.</p></details>
-<details><summary>What happens after I sign up?</summary><p>You get a short setup form: your business, where the clips go, who approves them and what a great first month looks like. The agent is live within 72 hours.</p></details>
-<details><summary>Who's behind this?</summary><p>TakeKash is run by the working streamer behind TakeKash Gaming, who built his own clip engine. Every clip is checked by a person before it's delivered.</p></details>
-<details><summary>Can I cancel?</summary><p>Yes, anytime. The plan renews monthly until you cancel.</p></details>
+<details><summary>What happens after I email?</summary><p>We reply to confirm which videos to use, where the clips will go and who approves them. Then you get an invoice, and we start once it's paid.</p></details>
+<details><summary>Who's behind this?</summary><p>TakeKash is a small clip shop in Texas, run by its owner. He makes videos himself as TakeKash Gaming and built his own clip tools. We're new to business clients, which is why your first clips are free: you can judge the work itself. Questions go straight to <a href="mailto:takekashusa@gmail.com">takekashusa@gmail.com</a>.</p></details>
+<details><summary>Can I cancel?</summary><p>Yes, anytime. The starter pack is one time, and the monthly plan stops when you tell us.</p></details>
 </div>
-<p class="meta">Also: <a href="/keynote-clips">keynote clips</a> · <a href="/webinar-clips">webinar clips</a> · <a href="/podcast-clips">podcast clips</a> · <a href="/agents">all TakeKash agents</a> · <a href="/">all of TakeKash</a></p>
+<p class="meta">Also: <a href="/keynote-clips">keynote clips</a> · <a href="/webinar-clips">webinar clips</a> · <a href="/podcast-clips">podcast clips</a> · <a href="/">all of TakeKash</a></p>
 </div>
 <script>
 (function(){var q=new URLSearchParams(location.search),r=(q.get('ref')||q.get('utm_source')||'').toLowerCase(),src=r||((/(^|\.)(google|bing|duckduckgo|yahoo|ecosia)\./.test((function(){try{return new URL(document.referrer).hostname}catch(e){return ''}})()))?'search':'');
 var map={yt:'youtube',tt:'tiktok',ig:'instagram',gads:'paid_search',cpc:'paid_search',ppc:'paid_search',press:'press',email:'email',li:'linkedin'};var s=map[src]||src;
 var t=function(ev){try{fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:ev}),keepalive:true}).catch(function(){});}catch(e){}};
 if(s)t('src_'+s);t('page_pros');
-document.getElementById('buy').addEventListener('click',function(){t('pros_buy_click');});
+document.querySelectorAll('[data-buy]').forEach(function(b){b.addEventListener('click',function(){t('pros_buy_click');});});
+// Business samples: add YouTube ids of client clips (with the client's OK). The section stays hidden while this is empty.
+var SAMPLES=[];
+if(SAMPLES.length){document.getElementById('sampleGrid').innerHTML=SAMPLES.map(function(id,i){return '<iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/'+id+'" title="Client clip '+(i+1)+'" allowfullscreen></iframe>';}).join('');document.getElementById('samples').hidden=false;}
 var ref=null;try{var k=JSON.parse(localStorage.getItem('tk_ref')||'null');ref=k&&k.t>Date.now()-30*864e5?k.c:null;}catch(e){}
 document.getElementById('f').addEventListener('submit',function(ev){ev.preventDefault();var m=document.getElementById('m');m.className='msg';m.textContent='Sending…';
 var b={url:document.getElementById('u').value.trim(),email:document.getElementById('e').value.trim(),kind:'podcast',seg:'pro'};if(s)b.src=s;if(ref)b.ref=ref;

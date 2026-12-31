@@ -455,3 +455,12 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - Guard: tests/autofeed.test.mjs.
 - Our own series goes first: a video in shorts/ keeps its planned day on every network (30 minutes later when the backlog holds that minute) and takes the 4 daily TikTok drafts before the older interview clips. Found because the backlog had pushed the five clips to Jan 8 on YouTube.
 - Holds on this date: Instagram refuses posts until the owner reconnects it with every permission on (102 waiting); X has no API credits (138 waiting).
+
+## Dec 31, 2026: business clip prices on /pros
+- Decision (owner: "yes update them"): /pros sells a $150 starter pack (5 clips, one time) and $600 monthly clips (10 to 20 a month). The $100 Clip Agent is off that page. The contact email is takekashusa@gmail.com.
+- Why: outreach to Texas podcasts and real estate channels quotes $150 for 5 clips, and the page has to match.
+- Orders start by email and are paid by invoice. No payment link yet, so nothing needs automatic delivery.
+- Client samples: add YouTube ids to SAMPLES in pros/index.html, with the client's OK. The section is hidden while the list is empty.
+- The free-clip delivery email and the site assistant quote the same two prices.
+- Open: the owner's first name is not on the page (not given yet). /agents and other pages still sell the $100 Clip Agent.
+- Guard: tests/pros-funnel.test.mjs.

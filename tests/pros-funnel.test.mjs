@@ -1,5 +1,5 @@
 // node tests/pros-funnel.test.mjs — the professional funnel (takekash.com/pros) is wired end to end:
-// page -> free sample tagged "pro" -> talk-mode clips -> approval-first delivery email -> $100 Clip Agent -> brief with approver.
+// page -> free sample tagged "pro" -> talk-mode clips -> approval-first delivery email -> $150 pack or $600 monthly -> brief with approver.
 import fs from "fs"; import path from "path"; import { fileURLToPath } from "url"; import { createRequire } from "module";
 const require = createRequire(import.meta.url);
 let pass = 0; const ok = (c, m) => { if (!c) { console.error("FAIL:", m); process.exit(1); } pass++; console.log("ok -", m); };
@@ -7,7 +7,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const page = fs.readFileSync(path.join(root, "pros/index.html"), "utf8");
 
 ok(page.includes('rel="canonical" href="https://takekash.com/pros"'), "page has its canonical URL");
-ok(page.includes("https://buy.stripe.com/8x2bJ18Sm5DAegb6kRdMI0i"), "page sells the $100 Clip Agent (Business Agent Starter link)");
+ok(/\$150/.test(page) && /\$600/.test(page) && !/\$100\b/.test(page), "page sells the $150 starter pack and $600 monthly clips, and no longer the $100 plan");
+ok(page.includes("mailto:takekashusa@gmail.com"), "page shows a contact email");
+ok(/id="samples" hidden/.test(page) && /var SAMPLES=\[/.test(page), "client samples stay hidden until there are some");
 ok(/seg:'pro'/.test(page) && /kind:'podcast'/.test(page), "free-sample form tags the order as a professional, talk-mode job");
 ok(/approve/i.test(page) && /compliance reviewer/i.test(page), "page promises approval before anything posts, with a compliance reviewer");
 ok(!/\b(opus|vizard|klap|submagic|descript)\b/i.test(page), "no competitor names on the page");
@@ -30,7 +32,7 @@ const done = fs.readFileSync(path.join(root, "netlify/functions/clip-job-done.mj
 ok(/r\.seg === "pro"/.test(done) && /PRO LEAD: clips delivered/.test(done), "delivery branches for professionals and alerts the owner to follow up");
 const html = new Function("esc", `return (${done.match(/export function proDeliveryHtml[\s\S]*?\n}\n/)[0].replace("export function proDeliveryHtml", "function")})`)((s) => String(s));
 const out = html({ delivered: 3, url: "https://youtu.be/x", download: "https://dl/x", site: "https://takekash.com" });
-ok(/Nothing has been posted/.test(out) && /\/pros#plan/.test(out) && /\$100 a month/.test(out) && !/partners|creator/i.test(out), "pro delivery email: approval-first, one next step, no creator upsells");
+ok(/Nothing has been posted/.test(out) && /\/pros#plan/.test(out) && /\$150/.test(out) && /\$600/.test(out) && !/\$100\b/.test(out) && !/partners|creator/i.test(out), "pro delivery email: approval-first, one next step, no creator upsells");
 
 const C = require("../lib/clients.cjs");
 ok(C.BRIEF.agent.includes("approver") && C.BRIEF.agent.includes("platforms") && C.Q.platforms.options.includes("LinkedIn"), "Clip Agent brief asks who approves and includes LinkedIn");

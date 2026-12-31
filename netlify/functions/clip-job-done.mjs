@@ -15,8 +15,8 @@ export function proDeliveryHtml({ delivered, url, download, site = "https://take
   const from = String(url).startsWith("upload://") ? "your video" : `<a href="${esc(url)}">your video</a>`;
   return `<p>Your ${delivered} free clip${delivered === 1 ? " is" : "s are"} ready from ${from}. Each one was checked by a person before it reached you:</p>` +
     `<p><a href="${esc(download)}"><b>Review your clips →</b></a></p><p>The link works for 7 days. Nothing has been posted anywhere. They're yours to approve, share with your compliance reviewer, or post.</p>` +
-    `<p>Want this for every video you record? The Clip Agent turns each new video into clips on a steady schedule, sent to you to approve first. It's $100 a month, set up within 72 hours, cancel anytime:</p>` +
-    `<p><a href="${site}/pros#plan"><b>Start the Clip Agent →</b></a></p><p>Questions, or want the clips cut differently? Just reply to this email.</p><p>TakeKash Gaming</p>`;
+    `<p>Want this for every video you record? A starter pack is 5 clips for $150, one time. Monthly clips are $600 for 10 to 20 clips a month, cancel anytime. You approve every clip first:</p>` +
+    `<p><a href="${site}/pros#plan"><b>See both options →</b></a></p><p>Questions, or want the clips cut differently? Just reply to this email.</p><p>TakeKash Gaming</p>`;
 }
 
 const sendEmail = (env, to, subject, html) => mail.send(env, { to, subject, html });   // one mail layer: own relay | Resend | log
@@ -57,7 +57,7 @@ export default async (req) => {
       await sendEmail(env, r.email, `Your ${delivered} free clip${delivered === 1 ? "" : "s"} are ready to review`, proDeliveryHtml({ delivered, url: r.url, download: p.download, site }));
       await funnel.track(getStore("funnel"), "pros_delivered");
       try { await sendEmail(env, access.ownerEmail(env), `PRO LEAD: clips delivered to ${r.email}`,
-        `<p>${delivered} free clip(s) were delivered to ${esc(r.email)} from <a href="${esc(r.url)}">${esc(r.url)}</a>.</p><p>Follow up personally in 2 days if they haven't replied or started the Clip Agent ($100/mo). They came from /pros${r.source ? ` via ${esc(r.source)}` : ""}.</p>`); }
+        `<p>${delivered} free clip(s) were delivered to ${esc(r.email)} from <a href="${esc(r.url)}">${esc(r.url)}</a>.</p><p>Follow up personally in 2 days if they haven't replied or asked for the $150 starter pack or $600 monthly clips. They came from /pros${r.source ? ` via ${esc(r.source)}` : ""}.</p>`); }
       catch (e) { console.error("pro delivered alert failed", e); }
     } else if (r.status === "delivered") {
       await sendEmail(env, r.email, `Your ${delivered} clip${delivered === 1 ? "" : "s"} are ready`,
