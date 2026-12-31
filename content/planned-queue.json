@@ -553,5 +553,60 @@
   "text": "This Customer Followed Me Home",
   "mediaUrl": "https://takekash.com/shorts/schedule-1-he-followed-me-home.mp4",
   "fixed": true
+ },
+ {
+  "id": "s1-short-06",
+  "platform": "facebook",
+  "at": "2027-01-01T15:00:00Z",
+  "label": "My Uncle Called While I Was Getting Arrested",
+  "title": "My Uncle Called While I Was Getting Arrested",
+  "category": "schedule1",
+  "text": "My Uncle Called While I Was Getting Arrested",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-uncle-called-during-arrest.mp4",
+  "fixed": true
+ },
+ {
+  "id": "s1-short-07",
+  "platform": "facebook",
+  "at": "2027-01-01T18:00:00Z",
+  "label": "They Blew Up My Van but It Was Already Empty",
+  "title": "They Blew Up My Van but It Was Already Empty",
+  "category": "schedule1",
+  "text": "They Blew Up My Van but It Was Already Empty",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-they-blew-up-an-empty-van.mp4",
+  "fixed": true
+ },
+ {
+  "id": "s1-short-08",
+  "platform": "facebook",
+  "at": "2027-01-01T21:00:00Z",
+  "label": "He Wanted $500 Before He Would Work for Me",
+  "title": "He Wanted $500 Before He Would Work for Me",
+  "category": "schedule1",
+  "text": "He Wanted $500 Before He Would Work for Me",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-he-wanted-500-first.mp4",
+  "fixed": true
+ },
+ {
+  "id": "s1-short-09",
+  "platform": "facebook",
+  "at": "2027-01-02T00:00:00Z",
+  "label": "She Said My Product Was Not Her Taste",
+  "title": "She Said My Product Was Not Her Taste",
+  "category": "schedule1",
+  "text": "She Said My Product Was Not Her Taste",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-not-her-taste.mp4",
+  "fixed": true
+ },
+ {
+  "id": "s1-short-10",
+  "platform": "facebook",
+  "at": "2027-01-02T02:30:00Z",
+  "label": "My Customer Is Now My Landlord",
+  "title": "My Customer Is Now My Landlord",
+  "category": "schedule1",
+  "text": "My Customer Is Now My Landlord",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-my-customer-is-my-landlord.mp4",
+  "fixed": true
  }
 ]

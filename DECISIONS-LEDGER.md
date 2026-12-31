@@ -465,3 +465,6 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - The owner is named on /pros as Take Kash (owner's choice, Dec 31, 2026).
 - Open: /agents and other pages still sell the $100 Clip Agent.
 - Guard: tests/pros-funnel.test.mjs.
+
+## Dec 31, 2026: Schedule 1 shorts, second five
+- Five clips from episode 3 post Jan 1 at 9 AM, noon, 3 PM, 6 PM and 8:30 PM Central, same setup as the first five. All footage is from the owner's own game (second save).
