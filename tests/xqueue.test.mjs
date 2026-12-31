@@ -250,7 +250,7 @@ test("a planned date moves a waiting copy once, and a lifted hold never moves a 
 
 test("every planned post in content/ passes the network's checks", async () => {
   const s = mem(), items = JSON.parse((await import("node:fs")).readFileSync(new URL("../content/planned-queue.json", import.meta.url)));
-  assert.equal(await Q.seed(s, items), 41);
+  assert.equal(await Q.seed(s, items), items.length); assert.equal(items.filter((i) => !i.mediaUrl).length, 41);   // the 41 moved text posts are all still there
   assert.deepEqual((await Q.list(s)).filter((i) => i.status !== "scheduled"), []);
 });
 
