@@ -388,5 +388,170 @@
   "text": "This Customer Followed Me Home",
   "mediaUrl": "https://takekash.com/shorts/schedule-1-he-followed-me-home.mp4",
   "fixed": true
+ },
+ {
+  "id": "af-instagram-u-8ac142a5-25606e69",
+  "platform": "instagram",
+  "at": "2026-12-31T15:00:00.000Z",
+  "label": "My Van Blew Up on Day One",
+  "title": "My Van Blew Up on Day One",
+  "category": "schedule1",
+  "text": "My Van Blew Up on Day One",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-van-blew-up.mp4",
+  "fixed": true
+ },
+ {
+  "id": "af-instagram-u-ec059da6-b74e8305",
+  "platform": "instagram",
+  "at": "2026-12-31T18:00:00.000Z",
+  "label": "I Made Her Pay for My Own Room",
+  "title": "I Made Her Pay for My Own Room",
+  "category": "schedule1",
+  "text": "I Made Her Pay for My Own Room",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-she-paid-for-my-room.mp4",
+  "fixed": true
+ },
+ {
+  "id": "af-instagram-u-edcdadd4-59cd4f52",
+  "platform": "instagram",
+  "at": "2026-12-31T21:00:00.000Z",
+  "label": "I Kept Selling While Getting Arrested",
+  "title": "I Kept Selling While Getting Arrested",
+  "category": "schedule1",
+  "text": "I Kept Selling While Getting Arrested",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-selling-in-handcuffs.mp4",
+  "fixed": true
+ },
+ {
+  "id": "af-instagram-u-066ffc93-b0008b53",
+  "platform": "instagram",
+  "at": "2027-01-01T00:00:00.000Z",
+  "label": "I Put a Gas Station Donut in My Mix",
+  "title": "I Put a Gas Station Donut in My Mix",
+  "category": "schedule1",
+  "text": "I Put a Gas Station Donut in My Mix",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-mixed-in-a-donut.mp4",
+  "fixed": true
+ },
+ {
+  "id": "af-instagram-u-5c8b5a0f-0dfe55cd",
+  "platform": "instagram",
+  "at": "2027-01-01T02:30:00.000Z",
+  "label": "This Customer Followed Me Home",
+  "title": "This Customer Followed Me Home",
+  "category": "schedule1",
+  "text": "This Customer Followed Me Home",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-he-followed-me-home.mp4",
+  "fixed": true
+ },
+ {
+  "id": "af-youtube-u-8ac142a5-25606e69",
+  "platform": "youtube",
+  "at": "2026-12-31T15:35:00.000Z",
+  "label": "My Van Blew Up on Day One",
+  "title": "My Van Blew Up on Day One",
+  "category": "schedule1",
+  "text": "My Van Blew Up on Day One",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-van-blew-up.mp4",
+  "fixed": true
+ },
+ {
+  "id": "af-youtube-u-ec059da6-b74e8305",
+  "platform": "youtube",
+  "at": "2026-12-31T18:35:00.000Z",
+  "label": "I Made Her Pay for My Own Room",
+  "title": "I Made Her Pay for My Own Room",
+  "category": "schedule1",
+  "text": "I Made Her Pay for My Own Room",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-she-paid-for-my-room.mp4",
+  "fixed": true
+ },
+ {
+  "id": "af-youtube-u-edcdadd4-59cd4f52",
+  "platform": "youtube",
+  "at": "2026-12-31T21:35:00.000Z",
+  "label": "I Kept Selling While Getting Arrested",
+  "title": "I Kept Selling While Getting Arrested",
+  "category": "schedule1",
+  "text": "I Kept Selling While Getting Arrested",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-selling-in-handcuffs.mp4",
+  "fixed": true
+ },
+ {
+  "id": "af-youtube-u-066ffc93-b0008b53",
+  "platform": "youtube",
+  "at": "2027-01-01T00:35:00.000Z",
+  "label": "I Put a Gas Station Donut in My Mix",
+  "title": "I Put a Gas Station Donut in My Mix",
+  "category": "schedule1",
+  "text": "I Put a Gas Station Donut in My Mix",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-mixed-in-a-donut.mp4",
+  "fixed": true
+ },
+ {
+  "id": "af-youtube-u-5c8b5a0f-0dfe55cd",
+  "platform": "youtube",
+  "at": "2027-01-01T03:05:00.000Z",
+  "label": "This Customer Followed Me Home",
+  "title": "This Customer Followed Me Home",
+  "category": "schedule1",
+  "text": "This Customer Followed Me Home",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-he-followed-me-home.mp4",
+  "fixed": true
+ },
+ {
+  "id": "af-x-u-8ac142a5-25606e69",
+  "platform": "x",
+  "at": "2026-12-31T15:10:00.000Z",
+  "label": "My Van Blew Up on Day One",
+  "title": "My Van Blew Up on Day One",
+  "category": "schedule1",
+  "text": "My Van Blew Up on Day One",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-van-blew-up.mp4",
+  "fixed": true
+ },
+ {
+  "id": "af-x-u-ec059da6-b74e8305",
+  "platform": "x",
+  "at": "2026-12-31T18:10:00.000Z",
+  "label": "I Made Her Pay for My Own Room",
+  "title": "I Made Her Pay for My Own Room",
+  "category": "schedule1",
+  "text": "I Made Her Pay for My Own Room",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-she-paid-for-my-room.mp4",
+  "fixed": true
+ },
+ {
+  "id": "af-x-u-edcdadd4-59cd4f52",
+  "platform": "x",
+  "at": "2026-12-31T21:10:00.000Z",
+  "label": "I Kept Selling While Getting Arrested",
+  "title": "I Kept Selling While Getting Arrested",
+  "category": "schedule1",
+  "text": "I Kept Selling While Getting Arrested",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-selling-in-handcuffs.mp4",
+  "fixed": true
+ },
+ {
+  "id": "af-x-u-066ffc93-b0008b53",
+  "platform": "x",
+  "at": "2027-01-01T00:10:00.000Z",
+  "label": "I Put a Gas Station Donut in My Mix",
+  "title": "I Put a Gas Station Donut in My Mix",
+  "category": "schedule1",
+  "text": "I Put a Gas Station Donut in My Mix",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-mixed-in-a-donut.mp4",
+  "fixed": true
+ },
+ {
+  "id": "af-x-u-5c8b5a0f-0dfe55cd",
+  "platform": "x",
+  "at": "2027-01-01T02:40:00.000Z",
+  "label": "This Customer Followed Me Home",
+  "title": "This Customer Followed Me Home",
+  "category": "schedule1",
+  "text": "This Customer Followed Me Home",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-he-followed-me-home.mp4",
+  "fixed": true
  }
 ]

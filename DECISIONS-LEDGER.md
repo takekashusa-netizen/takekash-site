@@ -453,3 +453,5 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - New category schedule1 in lib/playbook.cjs and lib/views-engine.cjs with its own search words, hashtags and questions.
 - YouTube copies upload as private until the owner makes them public.
 - Guard: tests/autofeed.test.mjs.
+- Our own series goes first: a video in shorts/ keeps its planned day on every network (30 minutes later when the backlog holds that minute) and takes the 4 daily TikTok drafts before the older interview clips. Found because the backlog had pushed the five clips to Jan 8 on YouTube.
+- Holds on this date: Instagram refuses posts until the owner reconnects it with every permission on (102 waiting); X has no API credits (138 waiting).

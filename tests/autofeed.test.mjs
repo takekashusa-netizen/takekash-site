@@ -119,7 +119,7 @@ test("Meta check names an unticked Instagram account and the Business Portfolio 
 test("Schedule 1 shorts: own words, own cover, read from the site's folder, and a post on every connected network", async () => {
   assert.equal(PB.detect({ title: "My Van Blew Up on Day One in Schedule 1" }), "schedule1");
   assert.equal(PB.detect({ title: "Our posting schedule is live" }) === "schedule1", false);
-  const planned = JSON.parse(fs.readFileSync(new URL("../content/planned-queue.json", import.meta.url), "utf8")).filter((i) => i.category === "schedule1");
+  const planned = JSON.parse(fs.readFileSync(new URL("../content/planned-queue.json", import.meta.url), "utf8")).filter((i) => i.category === "schedule1" && i.platform === "facebook");
   assert.ok(planned.length >= 5);
   for (const i of planned) { const own = thumb.short(i.mediaUrl); assert.ok(own?.video && own.cover, `${i.mediaUrl} needs its video and cover in shorts/`); assert.ok(fs.statSync(own.video).size < 20e6); }
   assert.equal(thumb.short("https://takekash.com/shorts/../lib/x.mp4"), null); assert.equal(thumb.short("https://evil.example/shorts/a.mp4"), null);
@@ -130,4 +130,13 @@ test("Schedule 1 shorts: own words, own cover, read from the site's folder, and 
   const f = async () => { throw new Error("must not download our own file"); };
   assert.equal((await Q.videoFile(f, planned[0].mediaUrl, true)).file, thumb.short(planned[0].mediaUrl).video);
   const yt = PB.compose("youtube", planned[0]); assert.match(yt.title, /Schedule 1.*#Shorts$/); assert.ok(yt.title.length <= 100); console.log(yt.title, "|", PB.compose("tiktok", planned[0]).text);
+});
+
+test("our own series keeps its day when the backlog already holds that time", async () => {
+  const s = mem(); await connect(s, ["facebook", "youtube"]);
+  const at = "2026-12-31T15:00:00Z", now = new Date("2026-12-31T12:00:00Z");
+  await Q.seed(s, [{ id: "old", platform: "youtube", text: "old", label: "old", mediaUrl: "https://takekash.com/clips/old.mp4", at: "2026-12-31T15:05:00Z" },
+    { id: "own", platform: "facebook", text: "Van", title: "Van", category: "schedule1", mediaUrl: "https://takekash.com/shorts/schedule-1-van-blew-up.mp4", at, fixed: true }]);
+  await F.mirror(s, env, now);
+  const y = (await Q.list(s)).find((i) => i.platform === "youtube" && /shorts/.test(i.mediaUrl)); assert.equal(y.at, "2026-12-31T15:35:00.000Z"); assert.equal(y.fixed, true);
 });
