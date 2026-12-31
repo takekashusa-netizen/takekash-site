@@ -477,3 +477,6 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - No tax registrations are set in Stripe, so Stripe collects no sales tax yet.
 - Client samples stay hidden until there are real client clips. No made-up clients or results.
 - Guard: tests/pros-funnel.test.mjs, tests/clients.test.mjs, tests/buy-check.test.mjs.
+
+## Dec 31, 2026: Schedule 1 shorts, third five
+- Five clips from episode 4 post Jan 2 at 9 AM, noon, 3 PM, 6 PM and 8:30 PM Central, same setup as the first ten. All footage is from the owner's own game (second save), and every dollar figure was read off the screen.
