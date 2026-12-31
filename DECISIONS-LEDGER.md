@@ -468,3 +468,4 @@ Decision: every public name on the site, in captions and in posting accounts is 
 
 ## Dec 31, 2026: Schedule 1 shorts, second five
 - Five clips from episode 3 post Jan 1 at 9 AM, noon, 3 PM, 6 PM and 8:30 PM Central, same setup as the first five. All footage is from the owner's own game (second save).
+- Instagram hold, real cause (checked with Meta): every permission is granted, but Meta lists no Instagram account linked to the TakeKash Page. The owner links it again in the Page's Linked accounts, then reconnects on /post. The hold message now says this. Earlier notes blaming permissions were wrong.

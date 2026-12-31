@@ -140,3 +140,17 @@ test("our own series keeps its day when the backlog already holds that time", as
   await F.mirror(s, env, now);
   const y = (await Q.list(s)).find((i) => i.platform === "youtube" && /shorts/.test(i.mediaUrl)); assert.equal(y.at, "2026-12-31T15:35:00.000Z"); assert.equal(y.fixed, true);
 });
+
+test("Meta check says when no Instagram account is linked to the Page, instead of blaming permissions", async () => {
+  const X = req("../lib/platforms.cjs"), auth = { id: "178", label: "@tk", access_token: "u", pageToken: "p" };
+  const fake = (page) => async (url) => {
+    const ok = (j) => ({ ok: true, json: async () => j });
+    if (url.includes("debug_token")) return ok({ data: { is_valid: true, scopes: ["instagram_basic", "instagram_content_publish", "pages_show_list", "ads_read"] } });
+    if (url.includes("me/accounts")) return ok({ data: [page] });
+    return { ok: false, status: 400, json: async () => ({ error: { message: "Object does not exist" } }) };
+  };
+  const env = { META_APP_ID: "1", META_APP_SECRET: "s" };
+  const why = X.metaWhy("instagram", await X.metaCheck(fake({ id: "1", name: "TakeKash" }), env, "instagram", auth));
+  assert.match(why, /No Instagram account is linked to the TakeKash Page/); assert.match(why, /@tk/);
+  assert.equal(X.metaWhy("instagram", await X.metaCheck(fake({ id: "1", name: "TakeKash", instagram_business_account: { id: "178" } }), env, "instagram", auth)), "");
+});
