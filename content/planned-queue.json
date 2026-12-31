@@ -608,5 +608,60 @@
   "text": "My Customer Is Now My Landlord",
   "mediaUrl": "https://takekash.com/shorts/schedule-1-my-customer-is-my-landlord.mp4",
   "fixed": true
+ },
+ {
+  "id": "s1-short-11",
+  "platform": "facebook",
+  "at": "2027-01-02T15:00:00Z",
+  "label": "He Blew Up My Van, Then Asked Me for a Deal",
+  "title": "He Blew Up My Van, Then Asked Me for a Deal",
+  "category": "schedule1",
+  "text": "He Blew Up My Van, Then Asked Me for a Deal",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-he-blew-up-my-van-and-said-sorry.mp4",
+  "fixed": true
+ },
+ {
+  "id": "s1-short-12",
+  "platform": "facebook",
+  "at": "2027-01-02T18:00:00Z",
+  "label": "My Worker Makes More Money Than Me",
+  "title": "My Worker Makes More Money Than Me",
+  "category": "schedule1",
+  "text": "My Worker Makes More Money Than Me",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-my-worker-makes-more-than-me.mp4",
+  "fixed": true
+ },
+ {
+  "id": "s1-short-13",
+  "platform": "facebook",
+  "at": "2027-01-02T21:00:00Z",
+  "label": "I Went Broke Twice and He Saved Me Both Times",
+  "title": "I Went Broke Twice and He Saved Me Both Times",
+  "category": "schedule1",
+  "text": "I Went Broke Twice and He Saved Me Both Times",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-broke-twice-saved-twice.mp4",
+  "fixed": true
+ },
+ {
+  "id": "s1-short-14",
+  "platform": "facebook",
+  "at": "2027-01-03T00:00:00Z",
+  "label": "She Wanted $1,000 Before Her First Day",
+  "title": "She Wanted $1,000 Before Her First Day",
+  "category": "schedule1",
+  "text": "She Wanted $1,000 Before Her First Day",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-she-wanted-1000-up-front.mp4",
+  "fixed": true
+ },
+ {
+  "id": "s1-short-15",
+  "platform": "facebook",
+  "at": "2027-01-03T02:30:00Z",
+  "label": "He Only Had $60 for Me",
+  "title": "He Only Had $60 for Me",
+  "category": "schedule1",
+  "text": "He Only Had $60 for Me",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-he-only-had-60-dollars.mp4",
+  "fixed": true
  }
 ]
