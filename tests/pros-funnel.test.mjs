@@ -8,7 +8,7 @@ const page = fs.readFileSync(path.join(root, "pros/index.html"), "utf8");
 
 ok(page.includes('rel="canonical" href="https://takekash.com/pros"'), "page has its canonical URL");
 ok(/\$150/.test(page) && /\$600/.test(page) && !/\$100\b/.test(page), "page sells the $150 starter pack and $600 monthly clips, and no longer the $100 plan");
-ok(page.includes("mailto:takekashusa@gmail.com"), "page shows a contact email");
+ok(page.includes("Email Take Kash, the owner, at <a href=\"mailto:takekashusa@gmail.com\""), "page names the owner next to the contact email");
 ok(/id="samples" hidden/.test(page) && /var SAMPLES=\[/.test(page), "client samples stay hidden until there are some");
 ok(/seg:'pro'/.test(page) && /kind:'podcast'/.test(page), "free-sample form tags the order as a professional, talk-mode job");
 ok(/approve/i.test(page) && /compliance reviewer/i.test(page), "page promises approval before anything posts, with a compliance reviewer");
