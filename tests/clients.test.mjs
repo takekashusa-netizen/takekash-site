@@ -19,6 +19,8 @@ const send = (obj) => { const body = JSON.stringify(obj), t = Math.floor(Date.no
 // every live store link has a sensible offer
 for (const [id, l] of Object.entries(LINKS.STORE_LINKS)) if (l.kind !== "site_ad") ok(!!C.BRIEF[C.offerFor(l).family], `brief exists for ${l.name}`);
 ok(C.offerFor({ name: "Clip Club Pro", kind: "clip_club" }).clips === 20, "Pro = 20 clips");
+{ const o = C.offerFor({ name: "Business Clips Monthly", kind: "plan" }), c = { offer: o, product: "Business Clips Monthly", active: true, brief: { business: "Acme Realty", videos: "https://youtube.com/@acme", approver: "Jane" } };
+  ok(o.family === "business" && !C.dueGrant(c) && C.plan(c).some((l) => /10 to 20 clips a month for Acme Realty/.test(l)) && !C.BRIEF.business.includes("vibe"), "business clip buyers get their own brief, with no gaming questions and no automatic grant"); }
 ok(!C.verify(C.sign("cl_1", "k").replace(/.$/, "x"), "k"), "tampered client link refused");
 
 // Clip Club purchase

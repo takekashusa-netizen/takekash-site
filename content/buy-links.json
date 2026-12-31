@@ -2,6 +2,8 @@
  "checked": "2026-12-30",
  "note": "Payment link address to Stripe id. Add a new link here and in lib/store-links.cjs.",
  "links": {
+  "https://buy.stripe.com/7sYaEXc4yd622xt7oVdMI0I": "plink_1UsdzaETAghtnxCvf2G8VABj",
+  "https://buy.stripe.com/7sYbJ17Oi9TQ2xt8sZdMI0J": "plink_1UsdzaETAghtnxCvykRvFRAv",
   "https://buy.stripe.com/7sY28rc4yc1Y5JFcJfdMI0H": "plink_1UsHluETAghtnxCvcSfcSfkH",
   "https://buy.stripe.com/eVq7sL6Ke7LIc836kRdMI0G": "plink_1UsHluETAghtnxCv8ltk8B5B",
   "https://buy.stripe.com/5kQaEX3y23vsc83fVrdMI0E": "plink_1UosgYETAghtnxCvpvbYQV7r",

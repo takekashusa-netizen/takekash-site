@@ -4,6 +4,7 @@
 
 ## Services (fixed price)
 - [Services and prices](https://takekash.com/services): All-Access $997 a year (40 clips a month, 90+ only); Clip Club $5, $10 or $15 a month; Clip Studio Grow $179 (80 clips), Scale $349 (200) or Unlimited $599 a month, clips scoring 85+; Premium clip pack $90 one time (up to 25 clips, 90+ only); Membership $12 or $24 a month; SEO Studio $19 a month; site plan $49 a month; one AI agent $100 a month.
+- [Clips for businesses and podcasts](https://takekash.com/pros): 5 clips for $150 one time, or $600 a month for 10 to 20 clips. The client approves every clip.
 - [Clip Studio](https://takekash.com/clip-studio): order done-for-you clips.
 - [Membership](https://takekash.com/membership): one plan covering the creator tools.
 

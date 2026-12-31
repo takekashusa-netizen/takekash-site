@@ -459,7 +459,6 @@ Decision: every public name on the site, in captions and in posting accounts is 
 ## Dec 31, 2026: business clip prices on /pros
 - Decision (owner: "yes update them"): /pros sells a $150 starter pack (5 clips, one time) and $600 monthly clips (10 to 20 a month). The $100 Clip Agent is off that page. The contact email is takekashusa@gmail.com.
 - Why: outreach to Texas podcasts and real estate channels quotes $150 for 5 clips, and the page has to match.
-- Orders start by email and are paid by invoice. No payment link yet, so nothing needs automatic delivery.
 - Client samples: add YouTube ids to SAMPLES in pros/index.html, with the client's OK. The section is hidden while the list is empty.
 - The free-clip delivery email and the site assistant quote the same two prices.
 - The owner is named on /pros as Take Kash (owner's choice, Dec 31, 2026).
@@ -469,3 +468,12 @@ Decision: every public name on the site, in captions and in posting accounts is 
 ## Dec 31, 2026: Schedule 1 shorts, second five
 - Five clips from episode 3 post Jan 1 at 9 AM, noon, 3 PM, 6 PM and 8:30 PM Central, same setup as the first five. All footage is from the owner's own game (second save).
 - Instagram hold, real cause (checked with Meta): every permission is granted, but Meta lists no Instagram account linked to the TakeKash Page. The owner links it again in the Page's Linked accounts, then reconnects on /post. The hold message now says this. Earlier notes blaming permissions were wrong.
+
+## Dec 31, 2026: business clips get checkout and one price everywhere
+- Decision (owner: "make them all happen"): both /pros prices have Stripe payment links, with automatic tax on like the other plans: plink_1UsdzaETAghtnxCvf2G8VABj ($150 once) and plink_1UsdzaETAghtnxCvykRvFRAv ($600 a month).
+- Buyers get the client page and a business brief (videos, platforms, captions, approver). Clips are cut by hand, so no clips are granted automatically.
+- /sermon-clips, /meeting-clips, /agents, /business, /shop, llms.txt and the assistant now send clip buyers to the /pros prices. The $100 plan covers the other agents.
+- Not changed: creator prices (Creator, Pro, Clip Club, Clip Studio) and All-Access at $997 a year, which includes 40 clips a month and so undercuts the $600 plan. Owner decision needed.
+- No tax registrations are set in Stripe, so Stripe collects no sales tax yet.
+- Client samples stay hidden until there are real client clips. No made-up clients or results.
+- Guard: tests/pros-funnel.test.mjs, tests/clients.test.mjs, tests/buy-check.test.mjs.
