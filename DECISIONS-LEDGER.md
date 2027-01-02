@@ -494,5 +494,5 @@ Decision: every public name on the site, in captions and in posting accounts is 
 
 ## Jan 1, 2027 (late): YouTube gameplay posts go public by themselves
 - The owner asked why videos weren't just scheduled to go public. They can be: four videos from the Mac uploader (NBA 2K, Dec 31 and Jan 1) went public on time, so the older note that uploads stay private until the Google project passes its audit is wrong.
-- Gameplay clips now post to YouTube as public at their planned time. Interview clips still upload as private and wait for the owner. Both can be changed per category in the rules on /post.
+- Gameplay clips now post to YouTube as public at their planned time. Interview clips, and anything not recognised as our own gameplay, still upload as private and wait for the owner. Both can be changed per category in the rules on /post.
 - The gameplay videos already sitting private on the channel, and the six Schedule 1 episodes, were given YouTube release times.
