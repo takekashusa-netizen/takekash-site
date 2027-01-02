@@ -8,6 +8,7 @@ const env = { EDGE_SECRET: "test-secret-for-autofeed", YOUTUBE_CLIENT_ID: "y", Y
 const login = (id) => ({ id, label: "@" + id, access_token: "t", pageToken: "pt", refresh_token: "r", expires_at: Date.now() + 1e9 });
 const NOW = new Date("2026-12-22T21:00:00Z");
 const connect = async (s, nets) => { for (const n of nets) await Q.saveAuth(s, env, login(n), n); };
+const game = { title: "Warzone win", video: "https://takekash.com/clips/warzone_01.mp4" };
 const clip = { title: "Kai Cenat Called Me Out Part 1", video: "https://takekash.com/clips/interview2_window01.mp4" };
 
 test("each network gets its own words, inside that network's limits", () => {
@@ -37,10 +38,10 @@ test("category is detected, and the owner's rules override it per category and p
 
 test("one clip goes to every connected network once, at free times; legal claims wait for the owner", async () => {
   const s = mem(); await connect(s, ["instagram", "facebook", "youtube"]);
-  const r = await F.fanout(s, env, clip, { now: NOW });
+  const r = await F.fanout(s, env, game, { now: NOW });
   assert.deepEqual(r.queued.map((q) => q.network).sort(), ["facebook", "instagram", "youtube"]);
-  assert.equal((await F.fanout(s, env, clip, { now: NOW })).queued.length, 0);
-  const two = await F.fanout(s, env, { ...clip, title: "Part 2", video: "https://takekash.com/clips/interview2_window02.mp4" }, { now: NOW });
+  assert.equal((await F.fanout(s, env, game, { now: NOW })).queued.length, 0);
+  const two = await F.fanout(s, env, { ...game, title: "Warzone win 2", video: "https://takekash.com/clips/warzone_02.mp4" }, { now: NOW });
   for (const q of two.queued) assert.notEqual(q.at, r.queued.find((a) => a.network === q.network).at);
   const held = await F.fanout(s, env, { title: "Rapper charged with assault", video: "https://takekash.com/clips/l.mp4" }, { now: NOW });
   assert.equal(held.held, true); assert.equal(held.queued.length, 0);
@@ -49,13 +50,22 @@ test("one clip goes to every connected network once, at free times; legal claims
 
 test("mirror gives queued videos their missing networks and a quiet TikTok calendar entry", async () => {
   const s = mem(); await connect(s, ["instagram", "facebook", "youtube"]);
-  await Q.seed(s, [{ id: "fb-a", platform: "facebook", text: "old words", label: clip.title, mediaUrl: clip.video, at: "2026-12-22T21:15:00Z" }]);
+  await Q.seed(s, [{ id: "fb-a", platform: "facebook", text: "old words", label: game.title, mediaUrl: game.video, at: "2026-12-22T21:15:00Z" }]);
   const a = await F.mirror(s, env, NOW);
   assert.deepEqual([a.queued, a.tiktok], [2, 1]);
   assert.deepEqual(await F.mirror(s, env, NOW), { queued: 0, tiktok: 0 });
   const yt = (await Q.list(s)).find((i) => i.platform === "youtube"); assert.equal(yt.at, "2026-12-22T21:20:00.000Z");
   const posts = await social.list(s); assert.deepEqual(posts[0].platforms, ["tiktok"]); assert.equal(posts[0].quiet, true);
   const mails = []; await social.runDue(s, async (p) => mails.push(p), new Date("2026-12-23T00:00:00Z")); assert.equal(mails.length, 0);
+});
+
+test("the YouTube channel is gaming only: interviews go to the other networks, never there", async () => {
+  const s = mem(); await connect(s, ["instagram", "facebook", "youtube"]);
+  const r = await F.fanout(s, env, clip, { now: NOW });
+  assert.deepEqual(r.queued.map((q) => q.network).sort(), ["facebook", "instagram"]); assert.deepEqual(r.skipped, ["youtube"]);
+  for (const c of ["interview", "podcast"]) assert.equal(PB.rules(c, "youtube").off, true, c);
+  for (const c of ["schedule1", "nba2k", "gta", "gaming"]) assert.equal(PB.rules(c, "youtube").off, false, c);
+  assert.equal(PB.rules("interview", "facebook").off, false);
 });
 
 test("a stream clip on the calendar is posted to YouTube by the queue, not a second time by the Mac bridge", async () => {
@@ -76,9 +86,9 @@ test("a text post carries the owner's words and link", async () => {
 test("the queue uploads to YouTube with its title, tags and thumbnail, renewing the hourly login first", async () => {
   const s = mem(); await Q.saveAuth(s, env, { ...login("UC1"), expires_at: Date.now() - 1 }, "youtube");
   fs.mkdirSync(path.join(process.env.DATA_DIR, "clips"), { recursive: true });
-  const file = path.join(process.env.DATA_DIR, "clips", "interview2_window01.mp4");
+  const file = path.join(process.env.DATA_DIR, "clips", "warzone_01.mp4");
   let ffmpeg = true; try { execFileSync("ffmpeg", ["-loglevel", "error", "-f", "lavfi", "-i", "color=c=navy:s=540x960:d=1", "-pix_fmt", "yuv420p", "-y", file]); } catch { ffmpeg = false; fs.writeFileSync(file, "video"); }
-  await Q.seed(s, [{ id: "yt1", platform: "youtube", text: clip.title, label: clip.title, mediaUrl: clip.video, at: "2026-12-22T20:55:00Z" }]);
+  await Q.seed(s, [{ id: "yt1", platform: "youtube", text: game.title, label: game.title, mediaUrl: game.video, at: "2026-12-22T20:55:00Z" }]);
   const calls = [];
   const f = async (url, o = {}) => {
     calls.push([url, o]); if (o.method === "HEAD") return { ok: true, status: 200 };
@@ -89,7 +99,7 @@ test("the queue uploads to YouTube with its title, tags and thumbnail, renewing 
   const r = await Q.runDue(s, { f, env, now: NOW });
   assert.equal(r.posted, 1, JSON.stringify(await s.get("xq:yt1")));
   const body = JSON.parse(calls.find(([u]) => u.includes("uploadType=resumable"))[1].body);
-  assert.match(body.snippet.title, /Part 1.*#Shorts$/); assert.ok(body.snippet.tags.length > 3); assert.equal(body.status.privacyStatus, "private");
+  assert.match(body.snippet.title, /Warzone win.*#Shorts$/); assert.ok(body.snippet.tags.length > 3); assert.equal(body.status.privacyStatus, "public");
   if (ffmpeg) assert.ok(calls.some(([u]) => u.includes("thumbnails/set?videoId=VID")));
   assert.equal((await Q.loadAuth(s, env, "youtube")).refresh_token, "r");
 });
