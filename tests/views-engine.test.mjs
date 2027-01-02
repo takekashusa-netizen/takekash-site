@@ -12,7 +12,7 @@ test("topics, titles and a tight hashtag mix", () => {
 });
 test("several games in one stream: each clip gets its own game, not the stream's title", () => {
   for (const [t, k] of [["ARC Raiders squad wipe", "arcraiders"], ["arc_pvp_1220_clip03", "arcraiders"], ["Schedule 1 Playthrough pt 8: ARC Raiders raid", "arcraiders"], ["Schedule 1 Playthrough pt 8 NBA 2K27 block", "nba2k"],
-    ["Schedule 1 Playthrough pt 8 MW4 Kill Confirmed", "mw4"], ["Schedule 1 Playthrough pt 8", "schedule1"], ["I made $2K in Schedule 1", "schedule1"], ["March madness arcade", "default"], ["Schedule 1 stream nba2k27_raquan_block", "nba2k"]]) { assert.equal(VE.topicOf(t), k, t); assert.equal(PB.detect({ title: t }), k === "default" ? "gaming" : k, t); }
+    ["Schedule 1 Playthrough pt 8 MW4 Kill Confirmed", "mw4"], ["Schedule 1 Playthrough pt 8", "schedule1"], ["I made $2K in Schedule 1", "schedule1"], ["Schedule 1 Playthrough brawlhalla_0630_ko", "brawlhalla"], ["March madness arcade", "default"], ["Schedule 1 stream nba2k27_raquan_block", "nba2k"]]) { assert.equal(VE.topicOf(t), k, t); assert.equal(PB.detect({ title: t }), k === "default" ? "gaming" : k, t); }
   assert.match(VE.compose({ title: "ARC Raiders clutch" }, [], () => 0).caption, /#arcraiders/);
 });
 test("learning picks the hook with the best average views, still explores 20%", () => {
