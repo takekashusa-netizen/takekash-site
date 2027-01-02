@@ -18,3 +18,4 @@ One line per published blog post: date (America/Chicago), slug, topic. The autom
 - 2026-12-22 | twitch-panels-and-overlays-on-a-budget | How to make Twitch panels and overlays look pro on a budget
 - 2026-12-25 | discord-server-for-streamers | How to use Discord to keep viewers coming back
 - 2026-12-29 | streaming-on-a-laptop | Streaming on a laptop: what actually works
+- 2027-01-02 | brand-deals-for-small-streamers | How to get brand deals as a small streamer
