@@ -1048,5 +1048,60 @@
   "text": "Don\u2019t Run From It",
   "mediaUrl": "https://takekash.com/shorts/brawlhalla-dont-run-from-it.mp4",
   "fixed": true
+ },
+ {
+  "id": "s1-short-31",
+  "platform": "facebook",
+  "at": "2027-01-07T15:00:00Z",
+  "label": "I Bought a $50,000 Warehouse",
+  "title": "I Bought a $50,000 Warehouse",
+  "category": "schedule1",
+  "text": "I Bought a $50,000 Warehouse",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-bought-a-50000-warehouse.mp4",
+  "fixed": true
+ },
+ {
+  "id": "s1-short-32",
+  "platform": "facebook",
+  "at": "2027-01-07T18:00:00Z",
+  "label": "I Spent $50,000 and Couldn't Buy a Soda",
+  "title": "I Spent $50,000 and Couldn't Buy a Soda",
+  "category": "schedule1",
+  "text": "I Spent $50,000 and Couldn't Buy a Soda",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-spent-50000-no-soda.mp4",
+  "fixed": true
+ },
+ {
+  "id": "s1-short-33",
+  "platform": "facebook",
+  "at": "2027-01-07T21:00:00Z",
+  "label": "He Said $710, I Said $910",
+  "title": "He Said $710, I Said $910",
+  "category": "schedule1",
+  "text": "He Said $710, I Said $910",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-he-said-710-i-said-910.mp4",
+  "fixed": true
+ },
+ {
+  "id": "s1-short-34",
+  "platform": "facebook",
+  "at": "2027-01-08T00:00:00Z",
+  "label": "He Offered $410, I Got $730",
+  "title": "He Offered $410, I Got $730",
+  "category": "schedule1",
+  "text": "He Offered $410, I Got $730",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-he-offered-410.mp4",
+  "fixed": true
+ },
+ {
+  "id": "s1-short-35",
+  "platform": "facebook",
+  "at": "2027-01-08T02:30:00Z",
+  "label": "They Got Me in the Same Spot Again",
+  "title": "They Got Me in the Same Spot Again",
+  "category": "schedule1",
+  "text": "They Got Me in the Same Spot Again",
+  "mediaUrl": "https://takekash.com/shorts/schedule-1-the-same-spot-again.mp4",
+  "fixed": true
  }
 ]
