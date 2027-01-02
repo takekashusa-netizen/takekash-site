@@ -1,6 +1,6 @@
 import test from "node:test"; import assert from "node:assert/strict"; import { createRequire } from "node:module";
 const req = createRequire(import.meta.url);
-const VE = req("../lib/views-engine.cjs"), A = req("../lib/autopost.cjs"), S = req("../lib/social.cjs");
+const VE = req("../lib/views-engine.cjs"), A = req("../lib/autopost.cjs"), PB = req("../lib/playbook.cjs"), S = req("../lib/social.cjs");
 const mem = () => { const m = new Map(); return { m, get: async (k) => m.get(k) ?? null, setJSON: async (k, v) => m.set(k, v), list: async ({ prefix = "" } = {}) => ({ blobs: [...m.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })) }) }; };
 
 test("topics, titles and a tight hashtag mix", () => {
@@ -9,6 +9,11 @@ test("topics, titles and a tight hashtag mix", () => {
   const tags = v.caption.match(/#\w+/g); assert.ok(tags.length >= 5 && tags.length <= 7);
   assert.match(v.caption, /Comment CLIPS/);
   assert.equal(VE.topicOf("NBA 2K27 park"), "nba2k"); assert.equal(VE.topicOf("random"), "default");
+});
+test("several games in one stream: each clip gets its own game, not the stream's title", () => {
+  for (const [t, k] of [["ARC Raiders squad wipe", "arcraiders"], ["arc_pvp_1220_clip03", "arcraiders"], ["Schedule 1 Playthrough pt 8: ARC Raiders raid", "arcraiders"], ["Schedule 1 Playthrough pt 8 NBA 2K27 block", "nba2k"],
+    ["Schedule 1 Playthrough pt 8 MW4 Kill Confirmed", "mw4"], ["Schedule 1 Playthrough pt 8", "schedule1"], ["I made $2K in Schedule 1", "schedule1"], ["March madness arcade", "default"], ["Schedule 1 stream nba2k27_raquan_block", "nba2k"]]) { assert.equal(VE.topicOf(t), k, t); assert.equal(PB.detect({ title: t }), k === "default" ? "gaming" : k, t); }
+  assert.match(VE.compose({ title: "ARC Raiders clutch" }, [], () => 0).caption, /#arcraiders/);
 });
 test("learning picks the hook with the best average views, still explores 20%", () => {
   const s = [...Array(3)].map(() => ({ topic: "apex", hook: 2, views: 40000 })).concat([...Array(3)].map(() => ({ topic: "apex", hook: 0, views: 2000 })));

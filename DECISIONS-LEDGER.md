@@ -483,3 +483,7 @@ Decision: every public name on the site, in captions and in posting accounts is 
 
 ## Dec 31, 2026: Schedule 1 shorts, fourth five
 - Five clips from episode 5 post Jan 3 at 9 AM, noon, 3 PM, 6 PM and 8:30 PM Central, same setup as before. All footage is from the owner's own game (second save), and every dollar figure was read off the screen.
+
+## Jan 1, 2027: one stream, several games
+- ARC Raiders is its own category for titles, captions, hashtags and post times (it used to fall under plain Gaming). Schedule 1 was added to the clip autopilot's game list.
+- The owner plays several games in one stream under one title, so a game named in the clip wins over the stream's title.
