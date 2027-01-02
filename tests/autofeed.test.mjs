@@ -26,6 +26,7 @@ test("each network gets its own words, inside that network's limits", () => {
 test("category is detected, and the owner's rules override it per category and per network", () => {
   assert.equal(PB.detect(clip), "interview"); assert.equal(PB.detect({ title: "Apex third party" }), "apex"); assert.equal(PB.detect({ title: "nice one" }), "gaming");
   assert.equal(PB.detect({ title: "nice one", category: "music" }), "music");
+  for (const c of ["schedule1", "nba2k", "arcraiders", "mw4", "brawlhalla", "gaming"]) assert.equal(PB.rules(c, "youtube").privacy, "public", c);
   const rules = PB.cleanOverrides({ interview: { hashtags: "#One, two", cta: "Sub now." }, "interview.instagram": { hashtags: ["igonly"] }, "*.youtube": { privacy: "public" }, "interview.x": { off: true }, nope: { cta: "x" }, "gaming.myspace": { cta: "x" }, "gaming": { link: "javascript:alert(1)" } });
   assert.deepEqual(Object.keys(rules).sort(), ["*.youtube", "interview", "interview.instagram", "interview.x"]);
   assert.match(PB.compose("facebook", clip, rules).text, /Sub now\.[\s\S]*#one #two/);
