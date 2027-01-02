@@ -507,3 +507,7 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - Fifteen clips from the owner's own streams, five a day at 9 AM, noon, 3 PM, 6 PM and 8:30 PM Central: Modern Warfare 4 on Jan 8, NBA 2K27 on Jan 9, Brawlhalla on Jan 10.
 - Kills were read off the kill feed, and 2K plays off the player's own stat line, which the clips now show under the picture. No menus, loadouts or turnovers. Swearing muted.
 - The other 45 go to YouTube through the Mac queue, so nothing is posted twice there.
+
+## Jan 2, 2027: Schedule 1 shorts, seventh five
+- Five clips from episode 8 post Jan 7 at 9 AM, noon, 3 PM, 6 PM and 8:30 PM Central, same setup as before, every dollar figure read off the screen.
+- The owner asked for 200 uploads a day, rain and kids videos included. Not done: YouTube's spam policy bans high volumes of similar videos made with automated tools, and it can end a channel. Gaming clips go up as fast as real plays can be cut; rain and kids videos go up daily, each one different.
