@@ -497,3 +497,8 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - Gameplay clips now post to YouTube as public at their planned time. Interview clips, and anything not recognised as our own gameplay, still upload as private and wait for the owner. Both can be changed per category in the rules on /post.
 - The gameplay videos already sitting private on the channel, and the six Schedule 1 episodes, were given YouTube release times.
 - The owner then set the rule: that YouTube channel is gaming only. Interviews and every other non-gaming category are off for YouTube by default (they still go to the other networks). Interview clips already on the channel were set to private, not deleted.
+
+## Jan 2, 2027: Schedule 1 shorts, sixth five, and the first ARC Raiders five
+- Five clips from episode 7 post Jan 5 at 9 AM, noon, 3 PM, 6 PM and 8:30 PM Central, same setup as before, every dollar figure read off the screen.
+- Five ARC Raiders clips from the owner's own streams post Jan 6 at the same times. Real fights only (no loadout or lobby screens), live game sound, swearing muted, each with its own cover.
+- The other 31 ARC Raiders clips go to YouTube through the Mac queue, so no clip is posted twice there.
