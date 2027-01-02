@@ -502,3 +502,8 @@ Decision: every public name on the site, in captions and in posting accounts is 
 - Five clips from episode 7 post Jan 5 at 9 AM, noon, 3 PM, 6 PM and 8:30 PM Central, same setup as before, every dollar figure read off the screen.
 - Five ARC Raiders clips from the owner's own streams post Jan 6 at the same times. Real fights only (no loadout or lobby screens), live game sound, swearing muted, each with its own cover.
 - The other 31 ARC Raiders clips go to YouTube through the Mac queue, so no clip is posted twice there.
+
+## Jan 2, 2027: Modern Warfare 4, NBA 2K27 and Brawlhalla clips
+- Fifteen clips from the owner's own streams, five a day at 9 AM, noon, 3 PM, 6 PM and 8:30 PM Central: Modern Warfare 4 on Jan 8, NBA 2K27 on Jan 9, Brawlhalla on Jan 10.
+- Kills were read off the kill feed, and 2K plays off the player's own stat line, which the clips now show under the picture. No menus, loadouts or turnovers. Swearing muted.
+- The other 45 go to YouTube through the Mac queue, so nothing is posted twice there.
