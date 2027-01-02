@@ -86,9 +86,9 @@ test("a text post carries the owner's words and link", async () => {
 test("the queue uploads to YouTube with its title, tags and thumbnail, renewing the hourly login first", async () => {
   const s = mem(); await Q.saveAuth(s, env, { ...login("UC1"), expires_at: Date.now() - 1 }, "youtube");
   fs.mkdirSync(path.join(process.env.DATA_DIR, "clips"), { recursive: true });
-  const file = path.join(process.env.DATA_DIR, "clips", "interview2_window01.mp4");
+  const file = path.join(process.env.DATA_DIR, "clips", "warzone_01.mp4");
   let ffmpeg = true; try { execFileSync("ffmpeg", ["-loglevel", "error", "-f", "lavfi", "-i", "color=c=navy:s=540x960:d=1", "-pix_fmt", "yuv420p", "-y", file]); } catch { ffmpeg = false; fs.writeFileSync(file, "video"); }
-  await Q.seed(s, [{ id: "yt1", platform: "youtube", text: clip.title, label: clip.title, mediaUrl: clip.video, at: "2026-12-22T20:55:00Z" }]);
+  await Q.seed(s, [{ id: "yt1", platform: "youtube", text: game.title, label: game.title, mediaUrl: game.video, at: "2026-12-22T20:55:00Z" }]);
   const calls = [];
   const f = async (url, o = {}) => {
     calls.push([url, o]); if (o.method === "HEAD") return { ok: true, status: 200 };
@@ -99,7 +99,7 @@ test("the queue uploads to YouTube with its title, tags and thumbnail, renewing 
   const r = await Q.runDue(s, { f, env, now: NOW });
   assert.equal(r.posted, 1, JSON.stringify(await s.get("xq:yt1")));
   const body = JSON.parse(calls.find(([u]) => u.includes("uploadType=resumable"))[1].body);
-  assert.match(body.snippet.title, /Part 1.*#Shorts$/); assert.ok(body.snippet.tags.length > 3); assert.equal(body.status.privacyStatus, "private");
+  assert.match(body.snippet.title, /Warzone win.*#Shorts$/); assert.ok(body.snippet.tags.length > 3); assert.equal(body.status.privacyStatus, "public");
   if (ffmpeg) assert.ok(calls.some(([u]) => u.includes("thumbnails/set?videoId=VID")));
   assert.equal((await Q.loadAuth(s, env, "youtube")).refresh_token, "r");
 });
