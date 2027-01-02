@@ -883,5 +883,170 @@
   "text": "I Got One, Then They Got Me",
   "mediaUrl": "https://takekash.com/shorts/arc-raiders-i-got-one.mp4",
   "fixed": true
+ },
+ {
+  "id": "mw-short-01",
+  "platform": "facebook",
+  "at": "2027-01-08T15:00:00Z",
+  "label": "Three Kills From the Same Spot, Two to the Head",
+  "title": "Three Kills From the Same Spot, Two to the Head",
+  "category": "mw4",
+  "text": "Three Kills From the Same Spot, Two to the Head",
+  "mediaUrl": "https://takekash.com/shorts/mw4-three-kills-same-spot.mp4",
+  "fixed": true
+ },
+ {
+  "id": "mw-short-02",
+  "platform": "facebook",
+  "at": "2027-01-08T18:00:00Z",
+  "label": "Three Kills From Inside the Bus",
+  "title": "Three Kills From Inside the Bus",
+  "category": "mw4",
+  "text": "Three Kills From Inside the Bus",
+  "mediaUrl": "https://takekash.com/shorts/mw4-inside-the-bus.mp4",
+  "fixed": true
+ },
+ {
+  "id": "mw-short-03",
+  "platform": "facebook",
+  "at": "2027-01-08T21:00:00Z",
+  "label": "Double Kill Between the Shipping Containers",
+  "title": "Double Kill Between the Shipping Containers",
+  "category": "mw4",
+  "text": "Double Kill Between the Shipping Containers",
+  "mediaUrl": "https://takekash.com/shorts/mw4-two-of-them-both-gone.mp4",
+  "fixed": true
+ },
+ {
+  "id": "mw-short-04",
+  "platform": "facebook",
+  "at": "2027-01-09T00:00:00Z",
+  "label": "Three Kills in One Run Through the Snow",
+  "title": "Three Kills in One Run Through the Snow",
+  "category": "mw4",
+  "text": "Three Kills in One Run Through the Snow",
+  "mediaUrl": "https://takekash.com/shorts/mw4-three-kills-one-run.mp4",
+  "fixed": true
+ },
+ {
+  "id": "mw-short-05",
+  "platform": "facebook",
+  "at": "2027-01-09T02:30:00Z",
+  "label": "Headshot, Then the Next One Shows Up",
+  "title": "Headshot, Then the Next One Shows Up",
+  "category": "mw4",
+  "text": "Headshot, Then the Next One Shows Up",
+  "mediaUrl": "https://takekash.com/shorts/mw4-headshot-then-another.mp4",
+  "fixed": true
+ },
+ {
+  "id": "k27-short-01",
+  "platform": "facebook",
+  "at": "2027-01-09T15:00:00Z",
+  "label": "Down 19 to 12 and I Had a Hand in 8 Straight",
+  "title": "Down 19 to 12 and I Had a Hand in 8 Straight",
+  "category": "nba2k",
+  "text": "Down 19 to 12 and I Had a Hand in 8 Straight",
+  "mediaUrl": "https://takekash.com/shorts/nba-2k27-down-19-to-12.mp4",
+  "fixed": true
+ },
+ {
+  "id": "k27-short-02",
+  "platform": "facebook",
+  "at": "2027-01-09T18:00:00Z",
+  "label": "Bucket, Board, Assist, One After Another",
+  "title": "Bucket, Board, Assist, One After Another",
+  "category": "nba2k",
+  "text": "Bucket, Board, Assist, One After Another",
+  "mediaUrl": "https://takekash.com/shorts/nba-2k27-bucket-board-assist.mp4",
+  "fixed": true
+ },
+ {
+  "id": "k27-short-03",
+  "platform": "facebook",
+  "at": "2027-01-09T21:00:00Z",
+  "label": "Block, Board, Bucket Before They Got Back",
+  "title": "Block, Board, Bucket Before They Got Back",
+  "category": "nba2k",
+  "text": "Block, Board, Bucket Before They Got Back",
+  "mediaUrl": "https://takekash.com/shorts/nba-2k27-block-board-bucket.mp4",
+  "fixed": true
+ },
+ {
+  "id": "k27-short-04",
+  "platform": "facebook",
+  "at": "2027-01-10T00:00:00Z",
+  "label": "Rebound to Assist in Five Seconds",
+  "title": "Rebound to Assist in Five Seconds",
+  "category": "nba2k",
+  "text": "Rebound to Assist in Five Seconds",
+  "mediaUrl": "https://takekash.com/shorts/nba-2k27-board-to-dime.mp4",
+  "fixed": true
+ },
+ {
+  "id": "k27-short-05",
+  "platform": "facebook",
+  "at": "2027-01-10T02:30:00Z",
+  "label": "Offensive Board Turned Into Three Points",
+  "title": "Offensive Board Turned Into Three Points",
+  "category": "nba2k",
+  "text": "Offensive Board Turned Into Three Points",
+  "mediaUrl": "https://takekash.com/shorts/nba-2k27-board-three-points.mp4",
+  "fixed": true
+ },
+ {
+  "id": "br-short-01",
+  "platform": "facebook",
+  "at": "2027-01-10T15:00:00Z",
+  "label": "Last Hit for the Win With Thor",
+  "title": "Last Hit for the Win With Thor",
+  "category": "brawlhalla",
+  "text": "Last Hit for the Win With Thor",
+  "mediaUrl": "https://takekash.com/shorts/brawlhalla-last-hit-for-the-win.mp4",
+  "fixed": true
+ },
+ {
+  "id": "br-short-02",
+  "platform": "facebook",
+  "at": "2027-01-10T18:00:00Z",
+  "label": "Don\u2019t Let Him Jump Again",
+  "title": "Don\u2019t Let Him Jump Again",
+  "category": "brawlhalla",
+  "text": "Don\u2019t Let Him Jump Again",
+  "mediaUrl": "https://takekash.com/shorts/brawlhalla-dont-let-him-jump.mp4",
+  "fixed": true
+ },
+ {
+  "id": "br-short-03",
+  "platform": "facebook",
+  "at": "2027-01-10T21:00:00Z",
+  "label": "He Went Under the Stage and Never Came Back",
+  "title": "He Went Under the Stage and Never Came Back",
+  "category": "brawlhalla",
+  "text": "He Went Under the Stage and Never Came Back",
+  "mediaUrl": "https://takekash.com/shorts/brawlhalla-under-the-map.mp4",
+  "fixed": true
+ },
+ {
+  "id": "br-short-04",
+  "platform": "facebook",
+  "at": "2027-01-11T00:00:00Z",
+  "label": "Queen Nai Sends Him Flying",
+  "title": "Queen Nai Sends Him Flying",
+  "category": "brawlhalla",
+  "text": "Queen Nai Sends Him Flying",
+  "mediaUrl": "https://takekash.com/shorts/brawlhalla-queen-nai-ko.mp4",
+  "fixed": true
+ },
+ {
+  "id": "br-short-05",
+  "platform": "facebook",
+  "at": "2027-01-11T02:30:00Z",
+  "label": "Don\u2019t Run From It",
+  "title": "Don\u2019t Run From It",
+  "category": "brawlhalla",
+  "text": "Don\u2019t Run From It",
+  "mediaUrl": "https://takekash.com/shorts/brawlhalla-dont-run-from-it.mp4",
+  "fixed": true
  }
 ]
