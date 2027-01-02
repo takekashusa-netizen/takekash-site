@@ -28,6 +28,7 @@
   .plat { background:var(--bg3); border:1px solid var(--border); border-radius:10px; padding:14px; }
   .plat b { display:block; margin-bottom:4px; } .plat small { color:var(--muted); display:block; min-height:18px; }
   .plat .btn, .plat .ghost { margin-top:10px; font-size:13px; padding:8px 12px; }
+  .acct { margin-top:10px; border-top:1px solid var(--border); padding-top:8px; } .acct small { min-height:0; word-break:break-word; } .acct .ghost { margin:6px 6px 0 0; padding:6px 10px; }
   .off { opacity:.45; }
   .grid { display:grid; grid-template-columns:260px 1fr; gap:22px; } @media (max-width:760px){ .grid { grid-template-columns:1fr; } }
   video { width:100%; aspect-ratio:9/16; background:#000; border-radius:10px; object-fit:contain; }
@@ -77,6 +78,7 @@
   <div class="card">
     <label class="f" style="margin-top:0">Your account</label>
     <div class="plats" id="plats"></div>
+    <p class="note ownerOnly" style="display:none">Posts go to the account marked <b>in use</b>; scheduled posts go to the one marked <b>auto-posts</b>. To add a second account, switch accounts inside that app first (it can stay signed in to both), then press Add account. One Facebook login adds every Page and Instagram you allow. TikTok drafts only go out while one of your own TikTok accounts is in use. Accounts are saved in this browser.</p>
     <p id="loginNote" class="note" style="display:none">Log in with TikTok to post your own video.
       <a class="btn" href="/api/tiktok/login" style="margin-left:8px">Log in with TikTok</a></p>
   </div>
@@ -193,6 +195,8 @@ let wantDesk = q.get("desk") === "1" || !!q.get("missing") || (!!q.get("connecte
 try { if (q.get("desk") === "0") localStorage.removeItem("tk-desk"); else if (wantDesk) localStorage.setItem("tk-desk", "1"); else wantDesk = localStorage.getItem("tk-desk") === "1"; } catch {}
 const notice = { connected: (p) => `${p} connected.`, expired: "That login link expired. Please try again.", denied: "Access wasn't approved, so nothing was connected.", login: "Login didn't finish. Please try again.", scope: "Please allow posting permission so TakeKash can publish your videos." };
 if (q.get("missing")) show(`${q.get("connected")} is signed in but cannot post yet: Meta did not grant ${q.get("missing").replace(/[^a-z_,]/g, "").replaceAll(",", ", ")}. Press Disconnect, then Connect again and leave every permission switched on.`, false);
+else if (q.get("added")) show(`Another ${q.get("connected")} account was added. Press "Use this one" on it when you want to post with it.`, true);
+else if (q.get("kept")) show(`${q.get("connected")} connected. Scheduled posts still go to your other account: press "Use this one" to move them.`, true);
 else if (q.get("connected")) show(notice.connected(q.get("connected")), true);
 else if (q.get("error")) show(notice[q.get("error")] || "Please try again.", false);
 function show(t, ok) { const m = $("msg"); m.style.display = "block"; m.innerHTML = `<span class="${ok ? "ok" : "err"}"></span>`; m.firstChild.textContent = t; }
@@ -206,19 +210,24 @@ async function load() {
     if (p.id === "tiktok" || !desk) continue;
     const d = document.createElement("div"); d.className = "plat" + (p.configured ? "" : " off");
     const action = !p.configured ? `<small>Not switched on yet</small>`
-      : p.connected ? `<small>Connected as ${escapeHtml(p.label || "")}</small><a class="ghost" href="#" data-dc="${p.id}">Disconnect</a>`
-      : `<small>Not connected</small><a class="btn" href="/api/social/login?p=${p.id}">Connect</a>`;
+      : (p.accounts || []).length ? accountRows(p.id, p.accounts, p.autoLabel) + `<a class="btn" href="/api/social/login?p=${p.id}">Add account</a>`
+      : `<small>Not connected</small>${p.autoLabel ? `<small>Auto-posts go to ${escapeHtml(p.autoLabel)}</small>` : ""}<a class="btn" href="/api/social/login?p=${p.id}">Connect</a>`;
     d.innerHTML = `<b>${p.name}</b>${action}`; $("plats").appendChild(d);
   }
   const tc = document.createElement("div"); tc.className = "plat" + (td.configured === false ? " off" : "");
+  const ta = st.tiktokAccounts || [];
   tc.innerHTML = td.configured === false ? `<b>TikTok</b><small>Not switched on yet</small>`
+    : ta.length && (desk || ta.length > 1) ? `<b>TikTok</b>${accountRows("tiktok", ta)}<a class="btn" href="/api/tiktok/login">Add account</a>`
     : tt ? `<b>TikTok</b><small>Connected as @${escapeHtml(tt.creator_username || "")}</small><a class="ghost" href="#" data-dc="tiktok">Disconnect</a>`
     : `<b>TikTok</b><small>Not connected</small><a class="btn" href="/api/tiktok/login">Connect</a>`;
   $("plats").prepend(tc);
   $("plats").onclick = async (e) => {
-    const a = e.target.closest("[data-dc]"); if (!a) return; e.preventDefault();
-    if (a.dataset.dc === "tiktok") await fetch("/api/tiktok/logout", { method: "POST", credentials: "same-origin" });
-    else await fetch("/api/social/disconnect?p=" + a.dataset.dc, { method: "POST", credentials: "same-origin" });
+    const a = e.target.closest("[data-dc],[data-use]"); if (!a) return; e.preventDefault();
+    const pid = a.dataset.dc || a.dataset.use, acct = a.dataset.a ? "a=" + encodeURIComponent(a.dataset.a) : "";
+    const path = a.dataset.use ? (pid === "tiktok" ? `/api/tiktok/use?${acct}` : `/api/social/use?p=${pid}&${acct}`)
+      : pid === "tiktok" ? `/api/tiktok/logout?${acct}` : `/api/social/disconnect?p=${pid}&${acct}`;
+    const r = await fetch(path, { method: "POST", credentials: "same-origin" });
+    if (!r.ok) show(((await r.json().catch(() => ({}))).errors || ["That didn't work. Try again."]).join(" "), false);
     load();
   };
   $("loginNote").style.display = tt ? "none" : "block";
@@ -303,6 +312,10 @@ $("aqueue").onclick = async () => {
   const d = await r.json().catch(() => ({}));
   $("ares").textContent = !r.ok ? (d.errors || ["Could not queue it."]).join(" ") : d.held ? "Held for your review: the title mentions a legal claim." : d.queued.length ? "Queued: " + d.queued.map((q) => `${NETS[q.network]} ${new Date(q.at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`).join(" · ") : "Already queued on every connected network.";
 };
+function accountRows(pid, accounts, autoLabel) {
+  const rows = accounts.map((a) => `<div class="acct"><small>${escapeHtml(a.label)}${a.active ? ' · <b style="display:inline;color:var(--ok)">in use</b>' : ""}${a.auto ? " · auto-posts" : ""}</small>${a.active && (a.auto || !autoLabel) ? "" : `<a class="ghost" href="#" data-use="${pid}" data-a="${escapeHtml(a.id)}">Use this one</a>`}<a class="ghost" href="#" data-dc="${pid}" data-a="${escapeHtml(a.id)}">Disconnect</a></div>`).join("");
+  return rows + (autoLabel && !accounts.some((a) => a.auto) ? `<div class="acct"><small>Auto-posts go to ${escapeHtml(autoLabel)}</small></div>` : "");
+}
 function escapeHtml(s) { return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function pick(c) {
   if (clip && clip.file && clip !== c) URL.revokeObjectURL(clip.url);
