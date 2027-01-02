@@ -34,11 +34,39 @@ export default async (req) => {
       const tokens = await T.exchangeCode(fetch, env(), url.searchParams.get("code"));
       if (!String(tokens.scope || "").includes("video.publish")) return back("?error=scope");
       const creator = await T.creatorInfo(fetch, tokens.access_token);
-      T.put(id, { ...s, state: null, tokens, owner: T.isOwner(creator.creator_username) }); return back("");
+      const label = "@" + (creator.creator_username || "");
+      // A second account is saved beside the one in use; /api/tiktok/use switches between them.
+      if (s.tokens?.open_id && tokens.open_id && s.tokens.open_id !== tokens.open_id) {
+        T.put(id, { ...s, state: null, owner: !!s.owner || T.isOwner(creator.creator_username), ttSaved: { ...s.ttSaved, [tokens.open_id]: { tokens, label } } });
+        return back("?connected=tiktok&added=1");
+      }
+      const ttSaved = { ...s.ttSaved }; delete ttSaved[tokens.open_id];
+      T.put(id, { ...s, state: null, tokens, ttLabel: label, ttSaved, owner: (!!s.owner && Object.keys(ttSaved).length > 0) || T.isOwner(creator.creator_username) }); return back("");
+    }
+    if (p === "/api/tiktok/use" && req.method === "POST") {
+      const next = s?.ttSaved?.[url.searchParams.get("a") || ""];
+      if (!s?.tokens || !next) return json({ errors: ["That account isn't connected in this browser"] }, 404);
+      const ttSaved = { ...s.ttSaved }; delete ttSaved[next.tokens.open_id];
+      ttSaved[s.tokens.open_id] = { tokens: s.tokens, label: s.ttLabel || (s.creator?.creator_username ? "@" + s.creator.creator_username : "TikTok account") };
+      T.put(id, { ...s, tokens: next.tokens, ttLabel: next.label, ttSaved, creator: null });
+      return json({ ok: true });
     }
     if (p === "/api/tiktok/logout") {
       // Creators: revoke on TikTok too. The owner's grant is shared with unattended drafts, so only this login is dropped.
-      if (s && s.tokens && !s.owner) await T.revoke(fetch, env(), s.tokens.access_token).catch(() => false);
+      const which = url.searchParams.get("a") || s?.tokens?.open_id, other = which && which !== s?.tokens?.open_id;
+      const going = other ? s?.ttSaved?.[which]?.tokens : s?.tokens;
+      if (other && !going) return json({ errors: ["That account isn't connected in this browser"] }, 404);
+      if (going && !s.owner) await T.revoke(fetch, env(), going.access_token).catch(() => false);
+      // Other saved accounts stay signed in: drop only this one.
+      const [promoted, ...rest] = Object.entries(s?.ttSaved || {}).filter(([k]) => k !== which).map(([, a]) => a);
+      if (s?.tokens && (other || promoted)) {
+        const keep = (list) => Object.fromEntries(list.map((a) => [a.tokens.open_id, a]));
+        const next = other ? { ...s, ttSaved: keep([promoted, ...rest].filter(Boolean)) } : { ...s, tokens: promoted.tokens, ttLabel: promoted.label, ttSaved: keep(rest), creator: null };
+        // Owner rights last only while one of TakeKash's own accounts is still connected.
+        next.owner = !!s.owner && [next.ttLabel, ...Object.values(next.ttSaved).map((a) => a.label)].some((l) => !l || T.isOwner(l.replace(/^@/, "")));
+        T.put(id, next);
+        return json({ ok: true });
+      }
       if (id) { U.dropSession(id); T.drop(id); }
       return json({ ok: true }, 200, { "set-cookie": T.cookie("x".repeat(24), 0) });
     }
@@ -105,4 +133,4 @@ export default async (req) => {
     return json({ errors: [msg], code: e.code || null }, 502);
   }
 };
-export const config = { path: ["/api/tiktok/login", "/api/tiktok/callback", "/api/tiktok/logout", "/api/tiktok/me", "/api/tiktok/clip", "/api/tiktok/post", "/api/tiktok/status", "/api/tiktok/draft", "/api/tiktok/drafts"] };
+export const config = { path: ["/api/tiktok/login", "/api/tiktok/callback", "/api/tiktok/logout", "/api/tiktok/use", "/api/tiktok/me", "/api/tiktok/clip", "/api/tiktok/post", "/api/tiktok/status", "/api/tiktok/draft", "/api/tiktok/drafts"] };

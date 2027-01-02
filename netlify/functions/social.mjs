@@ -1,8 +1,9 @@
 // /api/social/* — post a TakeKash clip to YouTube, Instagram, Facebook Pages, X, LinkedIn and Threads (lib/platforms.cjs).
 // Tokens live in server memory with the owner's session (lib/tiktok.cjs). Only the owner's login can post.
+// Each network can hold several accounts (lib/accounts.cjs); one is in use at a time.
 import fs from "fs"; import path from "path"; import { createRequire } from "module";
 const req = createRequire(import.meta.url);
-const T = req("../../lib/tiktok.cjs"), X = req("../../lib/platforms.cjs"), Q = req("../../lib/xqueue.cjs");
+const T = req("../../lib/tiktok.cjs"), X = req("../../lib/platforms.cjs"), Q = req("../../lib/xqueue.cjs"), A = req("../../lib/accounts.cjs");
 import { getStore } from "@netlify/blobs";
 const json = (o, status = 200, extra = {}) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...extra } });
 const env = () => ({ ...process.env, TIKTOK_CLIENT_KEY: process.env.TIKTOK_CLIENT_KEY || "awmxxmojgt8r931f" });
@@ -23,7 +24,7 @@ async function freshToken(id, s, pid) {
 
 export default async (request) => {
   const url = new URL(request.url), p = url.pathname.replace(/\/$/, ""), id = T.cookieId(request), s0 = T.session(id) || {};
-  const s = { accounts: {}, pending: {}, ...s0 };
+  const s = { accounts: {}, saved: {}, pending: {}, ...s0 };
   try {
     if (p === "/api/social/login") {
       const pid = url.searchParams.get("p") || "";
@@ -44,18 +45,46 @@ export default async (request) => {
       if (!pend || !X.P[pid]) return back("?error=expired");
       if (url.searchParams.get("error")) return back("?error=denied");
       const tokens = await X.P[pid].exchange(fetch, env(), url.searchParams.get("code"), { verifier: pend.verifier, challenge: undefined });
-      const who = await X.P[pid].account(fetch, tokens.access_token);
-      const accounts = { ...s.accounts, [pid]: { ...tokens, ...who } };
-      T.put(id, { ...s, pending, accounts });
-      if (Q.PLAT[pid] && s.owner) await Q.saveAuth(getStore("social"), env(), accounts[pid], pid).then(() => Q.release(getStore("social"), pid)).catch((e) => console.error(pid, "queue login not saved:", e.message));   // the unattended queue uses this copy
+      const { others = [], ...who } = await X.P[pid].account(fetch, tokens.access_token);   // Meta can return several at once
+      let next = { ...s, pending }, used = false;
+      for (const w of [who, ...others]) { const r = A.add(next, pid, { ...tokens, ...w }); next = r.s; used ||= r.used; }
+      T.put(id, next);
+      let queueKept = null;
+      if (used && Q.PLAT[pid] && s.owner) {   // the unattended queue uses this copy; a different account already there stays until the owner switches
+        const st = getStore("social"), acct = next.accounts[pid];
+        const queued = await Q.loadAuth(st, env(), pid);
+        if (queued && queued.id !== acct.id) queueKept = queued.label || null;
+        else await Q.saveAuth(st, env(), acct, pid).then(() => Q.release(st, pid)).catch((e) => console.error(pid, "queue login not saved:", e.message));
+      }
       const missing = await X.missingPerms(fetch, pid, tokens.access_token);
-      return back(`?connected=${pid}${missing.length ? `&missing=${missing.join(",")}` : ""}`);
+      return back(`?connected=${pid}${used ? "" : "&added=1"}${queueKept ? "&kept=1" : ""}${missing.length ? `&missing=${missing.join(",")}` : ""}`);
+    }
+
+    if (p === "/api/social/use" && request.method === "POST") {   // switch which saved account this network posts with
+      const pid = url.searchParams.get("p") || "", want = url.searchParams.get("a") || "";
+      if (!X.P[pid] || !id) return json({ errors: ["Unknown account"] }, 404);
+      const st = getStore("social"), queued = s.owner && Q.PLAT[pid] ? await Q.loadAuth(st, env(), pid) : null;
+      // The queue may have renewed a login since this browser saved it (X replaces the refresh token each time).
+      const newest = (a) => (a && queued && queued.id === a.id && (queued.expires_at || 0) > (a.expires_at || 0) ? { ...a, ...queued } : a);
+      const synced = { ...s, accounts: { ...s.accounts, ...(s.accounts[pid] ? { [pid]: newest(s.accounts[pid]) } : {}) }, saved: { ...s.saved, [pid]: Object.fromEntries(Object.entries(s.saved[pid] || {}).map(([k, a]) => [k, newest(a)])) } };
+      const next = A.use(synced, pid, want);
+      if (!next) return json({ errors: ["That account isn't connected in this browser"] }, 404);
+      T.put(id, next);
+      if (s.owner && Q.PLAT[pid]) {
+        try { await Q.saveAuth(st, env(), await freshToken(id, next, pid), pid); await Q.release(st, pid); }
+        catch (e) { console.error(pid, "queue login not saved:", e.message); return json({ errors: [`Switched here, but auto-posts did not: ${e.message}`] }, 502); }
+      }
+      return json({ ok: true });
     }
 
     if (p === "/api/social/disconnect") {
       const pid = url.searchParams.get("p") || "";
-      const accounts = { ...s.accounts }; delete accounts[pid];
-      if (id) T.put(id, { ...s, accounts });
+      const r = A.remove(s, pid, url.searchParams.get("a") || "");
+      if (id) T.put(id, r.s);
+      if (r.removed && r.promoted && s.owner && Q.PLAT[pid]) {   // auto-posts follow to the account that took its place
+        const st = getStore("social");
+        if ((await Q.loadAuth(st, env(), pid))?.id === r.removed.id) await Q.saveAuth(st, env(), r.promoted, pid).catch((e) => console.error(pid, "queue login not saved:", e.message));
+      }
       return json({ ok: true });
     }
 
@@ -66,8 +95,14 @@ export default async (request) => {
         try { const st = getStore("social"); if (!(await Q.authStatus(st, env(), pid)).connected) { await Q.saveAuth(st, env(), await freshToken(id, s, pid), pid); await Q.release(st, pid); } }
         catch (e) { console.error(pid, "queue login not saved:", e.message); }
       }
-      const platforms = X.ids().map((pid) => ({ id: pid, name: X.P[pid].name, configured: X.configured(pid, env()), connected: !!s.accounts[pid], label: s.accounts[pid]?.label || null }));
-      return json({ owner: !!s.owner, platforms, clips: s.owner ? clipList() : [] });
+      const platforms = await Promise.all(X.ids().map(async (pid) => {
+        const queued = s.owner && Q.PLAT[pid] ? await Q.loadAuth(getStore("social"), env(), pid).catch(() => null) : null;
+        return { id: pid, name: X.P[pid].name, configured: X.configured(pid, env()), connected: !!s.accounts[pid], label: s.accounts[pid]?.label || null,
+          accounts: A.list(s, pid).map((a) => ({ ...a, auto: !!queued && String(queued.id) === a.id })), autoLabel: queued?.label || null };
+      }));
+      const tiktokAccounts = s.tokens?.open_id ? [{ id: s.tokens.open_id, label: s.ttLabel || (s.creator?.creator_username ? "@" + s.creator.creator_username : "TikTok account"), active: true },
+        ...Object.values(s.ttSaved || {}).map((a) => ({ id: a.tokens.open_id, label: a.label, active: false }))].sort((a, b) => a.label.localeCompare(b.label)) : [];
+      return json({ owner: !!s.owner, platforms, tiktokAccounts, clips: s.owner ? clipList() : [] });
     }
 
     if (p === "/api/social/queue-link" && request.method === "POST") {   // owner only: copy this browser's connected X/Threads/LinkedIn/Facebook/Instagram logins into the unattended queue
@@ -131,4 +166,4 @@ export default async (request) => {
     return json({ errors: [e.message || "Request failed"] }, 502);
   }
 };
-export const config = { path: ["/api/social/login", "/api/social/callback", "/api/social/disconnect", "/api/social/status", "/api/social/xqueue", "/api/social/queue-link", "/api/social/post", "/api/social/meta-check"] };
+export const config = { path: ["/api/social/login", "/api/social/callback", "/api/social/disconnect", "/api/social/use", "/api/social/status", "/api/social/xqueue", "/api/social/queue-link", "/api/social/post", "/api/social/meta-check"] };
